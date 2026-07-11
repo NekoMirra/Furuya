@@ -219,7 +219,7 @@ async def graceful_shutdown(main_system: MainSystem | None = None):  # sourcery 
             if main_system is not None and main_system.webui_server is not None:
                 await main_system.webui_server.shutdown()
         except Exception as e:
-            logger.warning(f"关闭 WebUI 服务器时出错: {e}")
+            logger.warning("关闭 WebUI 服务器时出错", error=e)
 
         from src.core.event_bus import event_bus
         from src.core.types import EventType
@@ -279,12 +279,12 @@ async def _await_shutdown_step(awaitable, *, timeout: float, step_name: str):
     try:
         return await asyncio.wait_for(awaitable, timeout=timeout)
     except asyncio.TimeoutError:
-        logger.warning(f"{step_name} 超时，继续执行后续关停步骤")
+        logger.warning("关停步骤超时，继续执行后续关停步骤", step_name=step_name)
         return None
     except asyncio.CancelledError:
         raise
     except Exception as exc:
-        logger.warning(f"{step_name} 失败，继续执行后续关停步骤: {exc}", exc_info=True)
+        logger.warning("关停步骤失败，继续执行后续关停步骤", step_name=step_name, error=exc, exc_info=True)
         return None
 
 

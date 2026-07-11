@@ -244,7 +244,7 @@ async def _invoke_send_hook(
         try:
             mutated_message = deserialize_session_message(raw_message)
         except Exception as exc:
-            logger.warning(f"Hook {hook_name} 返回的 message 无法反序列化，已忽略: {exc}")
+            logger.warning("Hook 返回的 message 无法反序列化，已忽略", hook_name=hook_name, error=exc)
     return hook_result, mutated_message
 
 
@@ -535,12 +535,12 @@ def _build_outbound_session_message(
     """
     target_stream = _chat_manager.get_session_by_session_id(stream_id)
     if target_stream is None:
-        logger.error(f"[SendService] 未找到聊天流: {stream_id}")
+        logger.error("[SendService] 未找到聊天流", stream_id=stream_id)
         return None
 
     bot_user_id = get_bot_account(target_stream.platform)
     if not bot_user_id:
-        logger.error(f"[SendService] 平台 {target_stream.platform} 未配置机器人账号，无法发送消息")
+        logger.error("[SendService] 平台未配置机器人账号，无法发送消息", platform=target_stream.platform)
         return None
 
     current_time = time.time()
@@ -740,7 +740,7 @@ async def _dispatch_adapter_callbacks(delivery_batch: DeliveryBatch) -> None:
 
                 await handler(payload)
     except Exception as exc:
-        logger.warning(f"[SendService] 分发适配器回调失败: {exc}")
+        logger.warning("[SendService] 分发适配器回调失败", error=exc)
 
 
 async def _notify_memory_automation_on_message_sent(message: SessionMessage) -> None:
@@ -755,7 +755,7 @@ async def _notify_memory_automation_on_message_sent(message: SessionMessage) -> 
         await memory_automation_service.on_message_sent(message)
     except Exception as exc:
         session_id = message.session_id or "unknown-session"
-        logger.warning(f"[{session_id}] 长期记忆人物事实写回注册失败: {exc}")
+        logger.warning("长期记忆人物事实写回注册失败", session_id=session_id, error=exc)
 
 
 def _record_sent_emoji_usage(message: SessionMessage) -> None:
@@ -775,7 +775,7 @@ def _record_sent_emoji_usage(message: SessionMessage) -> None:
         for emoji_hash in emoji_hashes:
             emoji_manager.update_emoji_usage_by_hash(emoji_hash, log_missing=False)
     except Exception as exc:
-        logger.warning(f"[SendService] 记录表情包使用次数失败: {exc}")
+        logger.warning("[SendService] 记录表情包使用次数失败", error=exc)
 
 
 def _sync_sent_message_to_maisaka_history(
@@ -797,7 +797,7 @@ def _sync_sent_message_to_maisaka_history(
             return
         runtime.append_sent_message_to_chat_history(message, source_kind=source_kind)
     except Exception as exc:
-        logger.warning(f"[SendService] 同步消息到 Maisaka 历史失败: session_id={session_id} error={exc}")
+        logger.warning("[SendService] 同步消息到 Maisaka 历史失败", session_id=session_id, error=exc)
 
 
 def _log_platform_io_failures(delivery_batch: DeliveryBatch) -> None:
@@ -813,7 +813,7 @@ def _log_platform_io_failures(delivery_batch: DeliveryBatch) -> None:
         )
         or "未命中任何发送路由"
     )
-    logger.warning(f"[SendService] Platform IO 发送失败: platform={delivery_batch.route_key.platform} {failed_details}")
+    logger.warning("[SendService] Platform IO 发送失败", platform=delivery_batch.route_key.platform, failed_details=failed_details)
 
 
 async def _send_via_platform_io(
@@ -849,7 +849,7 @@ async def _send_via_platform_io(
         show_log=show_log,
     )
     if before_send_result.aborted:
-        logger.info(f"[SendService] 消息 {message.message_id} 在发送前被 Hook 中止")
+        logger.info("[SendService] 消息在发送前被 Hook 中止", message_id=message.message_id)
         return None
 
     before_kwargs = before_send_result.kwargs
@@ -864,14 +864,14 @@ async def _send_via_platform_io(
     try:
         await platform_io_manager.ensure_send_pipeline_ready()
     except Exception as exc:
-        logger.error(f"[SendService] 准备 Platform IO 发送管线失败: {exc}")
+        logger.error("[SendService] 准备 Platform IO 发送管线失败", error=exc)
         logger.debug(traceback.format_exc())
         return None
 
     try:
         route_key = platform_io_manager.build_route_key_from_message(message)
     except Exception as exc:
-        logger.warning(f"[SendService] 根据消息构造 Platform IO 路由键失败: {exc}")
+        logger.warning("[SendService] 根据消息构造 Platform IO 路由键失败", error=exc)
         return None
 
     try:
@@ -888,7 +888,7 @@ async def _send_via_platform_io(
             metadata={"show_log": False},
         )
     except Exception as exc:
-        logger.error(f"[SendService] Platform IO 发送异常: {exc}")
+        logger.error("[SendService] Platform IO 发送异常", error=exc)
         logger.debug(traceback.format_exc())
         return None
 
@@ -1077,7 +1077,7 @@ async def _send_to_target_with_message(
             return None
 
         if show_log:
-            logger.debug(f"[SendService] 发送{_describe_message_sequence(message_sequence)}消息到 {stream_id}")
+            logger.debug("[SendService] 发送消息", sequence=_describe_message_sequence(message_sequence), stream_id=stream_id)
 
         outbound_message = _build_outbound_session_message(
             message_sequence=message_sequence,
@@ -1100,7 +1100,7 @@ async def _send_to_target_with_message(
             show_log=show_log,
         )
         if after_build_result.aborted:
-            logger.info(f"[SendService] 消息 {outbound_message.message_id} 在构建后被 Hook 中止")
+            logger.info("[SendService] 消息在构建后被 Hook 中止", message_id=outbound_message.message_id)
             return None
 
         after_build_kwargs = after_build_result.kwargs
@@ -1121,13 +1121,13 @@ async def _send_to_target_with_message(
             maisaka_source_kind=maisaka_source_kind,
         )
         if sent_message is not None:
-            logger.debug(f"[SendService] 成功发送消息到 {stream_id}")
+            logger.debug("[SendService] 成功发送消息", stream_id=stream_id)
             return sent_message
 
         logger.error("[SendService] 发送消息失败")
         return None
     except Exception as exc:
-        logger.error(f"[SendService] 发送消息时出错: {exc}")
+        logger.error("[SendService] 发送消息时出错", error=exc)
         traceback.print_exc()
         return None
 

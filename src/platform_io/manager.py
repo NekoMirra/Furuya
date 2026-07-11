@@ -21,6 +21,9 @@ logger = get_logger("platform_io.manager")
 
 InboundDispatcher = Callable[[InboundMessageEnvelope], Awaitable[None]]
 
+# 入站后台任务有界背压：超过上限时丢弃最旧任务，避免洪峰无界 create_task。
+INBOUND_DISPATCH_MAX_TASKS = 256
+
 
 class PlatformIOManager:
     """统一协调平台消息 IO 的路由、去重与状态跟踪。
@@ -43,6 +46,7 @@ class PlatformIOManager:
         self._outbound_tracker = OutboundTracker()
         self._inbound_dispatcher: Optional[InboundDispatcher] = None
         self._inbound_dispatch_tasks: Set[asyncio.Task[None]] = set()
+        self._inbound_dropped_count: int = 0
         self._started = False
 
     @property
@@ -460,8 +464,9 @@ class PlatformIOManager:
 
         if not self._receive_route_table.has_binding_for_driver(envelope.route_key, envelope.driver_id):
             logger.info(
-                f"忽略未登记到接收路由表的入站消息: route={envelope.route_key} "
-                f"driver={envelope.driver_id}"
+                "忽略未登记到接收路由表的入站消息",
+                route=str(envelope.route_key),
+                driver=envelope.driver_id,
             )
             return False
 
@@ -472,7 +477,7 @@ class PlatformIOManager:
         dedupe_key = self._build_inbound_dedupe_key(envelope)
         if dedupe_key is not None:
             if not self._deduplicator.mark_seen(dedupe_key):
-                logger.info(f"忽略重复入站消息: dedupe_key={dedupe_key}")
+                logger.info("忽略重复入站消息", dedupe_key=dedupe_key)
                 return False
 
         self._schedule_inbound_dispatch(envelope)
@@ -481,11 +486,28 @@ class PlatformIOManager:
     def _schedule_inbound_dispatch(self, envelope: InboundMessageEnvelope) -> None:
         """将已验收的入站消息投递到后台处理任务。
 
+        任务数量受 ``INBOUND_DISPATCH_MAX_TASKS`` 有界控制；超过上限时
+        取消最旧未完成任务（drop-oldest），避免洪峰下无界 create_task。
+
         Args:
             envelope: 已通过路由和去重检查的入站消息。
         """
         if self._inbound_dispatcher is None:
             return
+
+        # drop-oldest：优先保护最新消息
+        while len(self._inbound_dispatch_tasks) >= INBOUND_DISPATCH_MAX_TASKS:
+            oldest = next(iter(self._inbound_dispatch_tasks), None)
+            if oldest is None:
+                break
+            oldest.cancel()
+            self._inbound_dispatch_tasks.discard(oldest)
+            self._inbound_dropped_count += 1
+            logger.warning(
+                "入站任务达到上限，丢弃最旧任务",
+                max_tasks=INBOUND_DISPATCH_MAX_TASKS,
+                dropped_total=self._inbound_dropped_count,
+            )
 
         task = asyncio.create_task(self._inbound_dispatcher(envelope))
         self._inbound_dispatch_tasks.add(task)

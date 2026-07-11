@@ -89,9 +89,9 @@ class ChatManager:
         """初始化聊天管理器"""
         try:
             await self.load_all_sessions_from_db()
-            logger.debug(f"已加载 {len(self.sessions)} 个会话记录到内存中")
+            logger.debug("已加载会话记录到内存中", session_count=len(self.sessions))
         except Exception as e:
-            logger.error(f"初始化聊天管理器出现错误: {e}")
+            logger.error("初始化聊天管理器出现错误", error=e)
 
     async def get_or_create_session(
         self,
@@ -154,7 +154,7 @@ class ChatManager:
                     self.sessions[session.session_id] = session
                     return session
         except Exception as e:
-            logger.error(f"从数据库获取会话时发生错误: {e}")
+            logger.error("从数据库获取会话时发生错误", error=e)
             raise e
 
         # 都没有就创建新的
@@ -240,7 +240,7 @@ class ChatManager:
         try:
             await asyncio.to_thread(self._load_sessions_from_db)
         except Exception as e:
-            logger.error(f"从数据库加载会话记录时发生错误: {e}")
+            logger.error("从数据库加载会话记录时发生错误", error=e)
             self.sessions.clear()
             raise e
 
@@ -255,16 +255,16 @@ class ChatManager:
             try:
                 await asyncio.to_thread(self.save_all_sessions)
             except Exception as e:
-                logger.error(f"定期保存会话记录时发生错误: {e}")
+                logger.error("定期保存会话记录时发生错误", error=e)
 
     def save_all_sessions(self):
         """将内存中的全部会话记录保存到数据库"""
         try:
             for session in self.sessions.values():
                 self._save_session(session)
-            logger.info(f"共 {len(self.sessions)} 个会话已经保存到数据库中")
+            logger.info("会话记录已保存到数据库", session_count=len(self.sessions))
         except Exception as e:
-            logger.error(f"保存会话记录到数据库时发生错误: {e}")
+            logger.error("保存会话记录到数据库时发生错误", error=e)
             raise e
 
     def get_session_name(self, session_id: str) -> Optional[str]:
@@ -369,8 +369,11 @@ class ChatManager:
                     matched_sessions[session.session_id] = session
         except Exception as e:
             logger.error(
-                f"按目标解析聊天流失败: platform={normalized_platform} "
-                f"target_id={normalized_target_id} chat_type={normalized_chat_type} error={e}"
+                "按目标解析聊天流失败",
+                platform=normalized_platform,
+                target_id=normalized_target_id,
+                chat_type=normalized_chat_type,
+                error=e,
             )
 
         return list(matched_sessions.values())
@@ -466,7 +469,11 @@ class ChatManager:
                     session.set_context(self.last_messages[session.session_id])
                 return session
         except Exception as e:
-            logger.error(f"从数据库获取已有会话失败: session_id={normalized_session_id} error={e}")
+            logger.error(
+                "从数据库获取已有会话失败",
+                session_id=normalized_session_id,
+                error=e,
+            )
             return None
 
     def _load_sessions_from_db(self):
