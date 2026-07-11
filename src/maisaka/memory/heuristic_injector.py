@@ -10,7 +10,7 @@ from src.chat.message_receive.chat_manager import BotChatSession, chat_manager
 from src.chat.message_receive.message import SessionMessage
 from src.common.data_models.message_component_data_model import AtComponent, ReplyComponent
 from src.common.logger import get_logger
-from src.common.message_repository import count_messages, find_messages
+from src.common.message_repository import count_messages_async, find_messages_async
 from src.common.prompt_i18n import load_prompt
 from src.config.config import global_config
 from src.person_info.person_info import get_person_id
@@ -79,7 +79,7 @@ class HeuristicMemoryInjector:
             return ""
 
         window_size = max(1, int(getattr(config, "heuristic_memory_recall_window_size", 20) or 20))
-        total_message_count = count_messages(session_id=session.session_id)
+        total_message_count = await count_messages_async(session_id=session.session_id)
         if total_message_count < window_size:
             self.clear_session_reference(session.session_id)
             return ""
@@ -106,7 +106,7 @@ class HeuristicMemoryInjector:
             self.clear_session_reference(session.session_id)
             return ""
 
-        recent_messages = find_messages(
+        recent_messages = await find_messages_async(
             session_id=session.session_id,
             limit=window_size,
             limit_mode="latest",

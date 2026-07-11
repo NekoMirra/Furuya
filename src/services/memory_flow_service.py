@@ -11,7 +11,7 @@ import pickle
 import time
 
 from src.common.logger import get_logger
-from src.common.message_repository import count_messages, find_messages
+from src.common.message_repository import count_messages, count_messages_async, find_messages, find_messages_async
 from src.chat.utils.utils import is_bot_self
 from src.config.config import global_config
 from src.person_info.person_info import Person, get_person_id, store_person_memory_from_answer
@@ -144,7 +144,7 @@ class PersonFactWritebackService:
         reply_to = str(getattr(message, "reply_to", "") or "").strip()
         if reply_to:
             try:
-                replies = find_messages(message_id=reply_to, limit=1)
+                replies = await find_messages_async(message_id=reply_to, limit=1)
             except Exception as exc:
                 logger.debug(f"查询 reply_to 目标失败: {exc}")
                 replies = []
@@ -162,7 +162,7 @@ class PersonFactWritebackService:
         if not session_id:
             return None
         try:
-            candidates = find_messages(
+            candidates = await find_messages_async(
                 session_id=session_id,
                 before_time=timestamp,
                 limit=6,
@@ -207,7 +207,7 @@ class PersonFactWritebackService:
         reply_to = str(getattr(message, "reply_to", "") or "").strip()
         if reply_to:
             try:
-                replies = find_messages(message_id=reply_to, limit=1)
+                replies = await find_messages_async(message_id=reply_to, limit=1)
             except Exception as exc:
                 logger.debug("查询人物事实 reply_to 证据失败: %s", exc)
                 replies = []
@@ -218,7 +218,7 @@ class PersonFactWritebackService:
             return PersonFactEvidence(target_messages=target_messages[:3], context_messages=context_messages)
 
         try:
-            candidates = find_messages(
+            candidates = await find_messages_async(
                 session_id=session_id,
                 before_time=timestamp,
                 limit=6,
@@ -236,7 +236,7 @@ class PersonFactWritebackService:
     def _collect_context_messages(self, *, session_id: str, trigger_message: Any, limit: int = 8) -> List[Any]:
         timestamp = self._extract_message_timestamp(trigger_message)
         try:
-            return find_messages(
+            return await find_messages_async(
                 session_id=session_id,
                 before_time=timestamp,
                 limit=max(1, int(limit)),
@@ -481,7 +481,7 @@ class ChatSummaryWritebackService:
             return
 
         message_time = self._extract_message_timestamp(message)
-        total_message_count = self._count_messages_until_trigger(session_id=session_id, message_time=message_time)
+        total_message_count = await self._count_messages_until_trigger_async(session_id=session_id, message_time=message_time)
         if total_message_count <= 0:
             return
 

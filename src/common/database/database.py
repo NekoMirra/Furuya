@@ -47,6 +47,37 @@ def set_sqlite_pragma(dbapi_connection: "SQLite3Connection", connection_record):
     cursor.close()
 
 
+# 慢查询观测阈值（毫秒）。仅记录，不改变查询行为。
+SLOW_SQL_THRESHOLD_MS = 50.0
+_query_start_times: dict[int, float] = {}
+
+
+@event.listens_for(Engine, "before_cursor_execute")
+def _before_cursor_execute(conn, cursor, statement, parameters, context, executemany):  # noqa: ANN001
+    context._query_start_time = perf_counter()
+
+
+@event.listens_for(Engine, "after_cursor_execute")
+def _after_cursor_execute(conn, cursor, statement, parameters, context, executemany):  # noqa: ANN001
+    start = getattr(context, "_query_start_time", None)
+    if start is None:
+        return
+    elapsed_ms = (perf_counter() - start) * 1000.0
+    if elapsed_ms < SLOW_SQL_THRESHOLD_MS:
+        return
+    # 截断 statement，避免日志爆炸
+    sql_preview = " ".join(str(statement).split())
+    if len(sql_preview) > 240:
+        sql_preview = sql_preview[:240] + "..."
+    logger.warning(
+        "慢 SQL 查询",
+        elapsed_ms=round(elapsed_ms, 1),
+        threshold_ms=SLOW_SQL_THRESHOLD_MS,
+        sql=sql_preview,
+        executemany=bool(executemany),
+    )
+
+
 # 连接数据库
 engine = create_engine(
     DATABASE_URL,

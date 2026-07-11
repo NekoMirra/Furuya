@@ -76,6 +76,7 @@ select = [
     "E", # pycodestyle 错误
     "F", # pyflakes
     "B", # flake8-bugbear
+    "G", # flake8-logging-format（禁止 logger f-string 等）
 ]
 
 ignore = ["E711", "E501"]

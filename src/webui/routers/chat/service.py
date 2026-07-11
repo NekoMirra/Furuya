@@ -16,7 +16,7 @@ from src.chat.utils.utils import is_bot_self
 from src.common.database.database import get_db_session
 from src.common.database.database_model import Messages, PersonInfo
 from src.common.logger import get_logger
-from src.common.message_repository import find_messages
+from src.common.message_repository import find_messages, find_messages_async
 from src.common.utils.utils_session import SessionUtils
 from src.config.config import global_config
 
