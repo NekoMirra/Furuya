@@ -62,7 +62,7 @@ class MessageGateway:
         try:
             session_message = self.build_session_message(external_message)
         except Exception as e:
-            logger.error(f"转换外部消息失败: {e}")
+            logger.error("转换外部消息失败: {e}", e=e)
             return
 
         from src.chat.message_receive.bot import chat_bot
@@ -112,5 +112,5 @@ class MessageGateway:
 
                 await MessageUtils.store_message_to_db_async(internal_message)
             except Exception as e:
-                logger.error(f"保存消息到数据库失败: {e}")
+                logger.error("保存消息到数据库失败: {e}", e=e)
         return True

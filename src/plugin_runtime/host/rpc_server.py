@@ -284,7 +284,7 @@ class RPCServer:
                 logger.info("Runner staged 握手成功")
                 self._connection = conn
         except Exception as e:
-            logger.error(f"握手失败: {e}")
+            logger.error("握手失败: {e}", e=e)
             await conn.close()
             return
 
@@ -292,7 +292,7 @@ class RPCServer:
         try:
             await self._recv_loop(conn)
         except Exception as e:
-            logger.error(f"连接异常断开: {e}")
+            logger.error("连接异常断开: {e}", e=e)
         finally:
             should_fail_pending_requests = False
             async with self._connection_lock:
@@ -308,7 +308,7 @@ class RPCServer:
         data = await asyncio.wait_for(conn.recv_frame(), timeout=10.0)
         envelope = self._codec.decode_envelope(data)
         if envelope.method != "runner.hello":
-            logger.error(f"期望 runner.hello，收到 {envelope.method}")
+            logger.error("期望 runner.hello，收到 {envelope_method}", envelope_method=envelope.method)
             self._last_handshake_rejection_reason = "首条消息必须为 runner.hello"
             error_resp = envelope.make_error_response(
                 ErrorCode.E_PROTOCOL_MISMATCH.value,
@@ -339,7 +339,7 @@ class RPCServer:
 
         # 校验 SDK 版本
         if not self._check_sdk_version(hello.sdk_version):
-            logger.error(f"SDK 版本不兼容: {hello.sdk_version}")
+            logger.error("SDK 版本不兼容: {hello_sdk_version}", hello_sdk_version=hello.sdk_version)
             self._last_handshake_rejection_reason = (
                 f"SDK 版本 {hello.sdk_version} 不在支持范围 [{MIN_SDK_VERSION}, {MAX_SDK_VERSION}]"
             )
@@ -378,13 +378,13 @@ class RPCServer:
                 logger.info("Runner 连接已断开")
                 break
             except Exception as e:
-                logger.error(f"接收帧失败: {e}")
+                logger.error("接收帧失败: {e}", e=e)
                 break
 
             try:
                 envelope = self._codec.decode_envelope(data)
             except Exception as e:
-                logger.error(f"解码消息失败: {e}")
+                logger.error("解码消息失败: {e}", e=e)
                 continue
 
             # 分发消息
@@ -400,7 +400,7 @@ class RPCServer:
                 self._tasks.append(task)
                 task.add_done_callback(lambda t: self._tasks.remove(t) if t in self._tasks else None)
             else:
-                logger.warning(f"未知的消息类型: {envelope.message_type}")
+                logger.warning("未知的消息类型: {envelope_message_type}", envelope_message_type=envelope.message_type)
                 continue
 
     # ====== 接收循环内部方法 ======
@@ -435,7 +435,7 @@ class RPCServer:
             error_resp = envelope.make_error_response(e.code.value, e.message, e.details)
             await conn.send_frame(self._codec.encode_envelope(error_resp))
         except Exception as e:
-            logger.error(f"处理请求 {envelope.method} 异常: {e}", exc_info=True)
+            logger.error("处理请求 {envelope_method} 异常: {e}", envelope_method=envelope.method, e=e, exc_info=True)
             error_resp = envelope.make_error_response(ErrorCode.E_UNKNOWN.value, str(e))
             await conn.send_frame(self._codec.encode_envelope(error_resp))
 
@@ -447,7 +447,7 @@ class RPCServer:
                 if result.error:
                     logger.warning(f"事件 {envelope.method} handler 返回错误: {result.error.get('message', '')}")
             except Exception as e:
-                logger.error(f"处理事件 {envelope.method} 异常: {e}", exc_info=True)
+                logger.error("处理事件 {envelope_method} 异常: {e}", envelope_method=envelope.method, e=e, exc_info=True)
 
     def _fail_pending_requests(self, error_code: ErrorCode, message: str) -> int:
         """失败所有等待中的请求（如连接断开时）"""

@@ -314,7 +314,7 @@ class ComponentQueryService:
             component_name: 发生冲突的组件名称。
         """
 
-        logger.warning(f"检测到重复{component_type.value}名称 {component_name}，将只保留首个匹配项")
+        logger.warning("检测到重复{component_type_value}名称 {component_name}，将只保留首个匹配项", component_type_value=component_type.value, component_name=component_name)
 
     def _get_unique_component_entry(
         self,
@@ -452,7 +452,7 @@ class ComponentQueryService:
                     timeout_ms=rpc_timeout_ms,
                 )
             except Exception as exc:
-                logger.error(f"运行时 Action {plugin_id}.{component_name} 执行失败: {exc}", exc_info=True)
+                logger.error("运行时 Action {plugin_id}.{component_name} 执行失败: {exc}", plugin_id=plugin_id, component_name=component_name, exc=exc, exc_info=True)
                 return False, str(exc)
 
             payload = response.payload if isinstance(response.payload, dict) else {}
@@ -531,7 +531,7 @@ class ComponentQueryService:
                     timeout_ms=rpc_timeout_ms,
                 )
             except Exception as exc:
-                logger.error(f"运行时 Command {plugin_id}.{component_name} 执行失败: {exc}", exc_info=True)
+                logger.error("运行时 Command {plugin_id}.{component_name} 执行失败: {exc}", plugin_id=plugin_id, component_name=component_name, exc=exc, exc_info=True)
                 return False, str(exc), True
 
             payload = response.payload if isinstance(response.payload, dict) else {}
@@ -590,7 +590,7 @@ class ComponentQueryService:
                     timeout_ms=rpc_timeout_ms,
                 )
             except Exception as exc:
-                logger.error(f"运行时 Tool {plugin_id}.{component_name} 执行失败: {exc}", exc_info=True)
+                logger.error("运行时 Tool {plugin_id}.{component_name} 执行失败: {exc}", plugin_id=plugin_id, component_name=component_name, exc=exc, exc_info=True)
                 return {"content": f"工具 {component_name} 执行失败: {exc}"}
 
             payload = response.payload if isinstance(response.payload, dict) else {}
@@ -947,7 +947,7 @@ class ComponentQueryService:
                 timeout_ms=resolve_component_rpc_timeout_ms(tool_entry.timeout_ms),
             )
         except Exception as exc:
-            logger.error(f"运行时工具 {tool_entry.plugin_id}.{tool_entry.name} 执行失败: {exc}", exc_info=True)
+            logger.error("运行时工具 {tool_entry_plugin_id}.{tool_entry_name} 执行失败: {exc}", tool_entry_plugin_id=tool_entry.plugin_id, tool_entry_name=tool_entry.name, exc=exc, exc_info=True)
             return ToolExecutionResult(
                 tool_name=tool_entry.name,
                 success=False,
@@ -1004,7 +1004,7 @@ class ComponentQueryService:
         try:
             supervisor = runtime_manager._get_supervisor_for_plugin(plugin_name)
         except RuntimeError as exc:
-            logger.error(f"读取插件配置失败: {exc}")
+            logger.error("读取插件配置失败: {exc}", exc=exc)
             return None
 
         if supervisor is None:
@@ -1013,7 +1013,7 @@ class ComponentQueryService:
         try:
             return runtime_manager._load_plugin_config_for_supervisor(supervisor, plugin_name)
         except Exception as exc:
-            logger.error(f"读取插件 {plugin_name} 配置失败: {exc}", exc_info=True)
+            logger.error("读取插件 {plugin_name} 配置失败: {exc}", plugin_name=plugin_name, exc=exc, exc_info=True)
             return None
 
     def get_plugin_default_config(self, plugin_name: str) -> Optional[dict]:
@@ -1030,7 +1030,7 @@ class ComponentQueryService:
         try:
             supervisor = runtime_manager._get_supervisor_for_plugin(plugin_name)
         except RuntimeError as exc:
-            logger.error(f"读取插件默认配置失败: {exc}")
+            logger.error("读取插件默认配置失败: {exc}", exc=exc)
             return None
 
         if supervisor is None:
@@ -1055,7 +1055,7 @@ class ComponentQueryService:
         try:
             supervisor = runtime_manager._get_supervisor_for_plugin(plugin_name)
         except RuntimeError as exc:
-            logger.error(f"读取插件配置 Schema 失败: {exc}")
+            logger.error("读取插件配置 Schema 失败: {exc}", exc=exc)
             return None
 
         if supervisor is None:

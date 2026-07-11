@@ -132,13 +132,13 @@ class APIRegistry:
 
         normalized_name = str(name or "").strip()
         if not normalized_name:
-            logger.warning(f"插件 {plugin_id} 存在空 API 名称声明，已忽略")
+            logger.warning("插件 {plugin_id} 存在空 API 名称声明，已忽略", plugin_id=plugin_id)
             return False
 
         entry = APIEntry.from_metadata(name=normalized_name, plugin_id=plugin_id, metadata=metadata)
         existing_entry = self._apis.get(entry.registry_key)
         if existing_entry is not None:
-            logger.warning(f"API {entry.registry_key} 已存在，覆盖旧条目")
+            logger.warning("API {entry_registry_key} 已存在，覆盖旧条目", entry_registry_key=entry.registry_key)
             self._remove_entry(existing_entry)
 
         self._apis[entry.registry_key] = entry

@@ -441,7 +441,7 @@ class PluginRuntimeManager(
                     shutil.rmtree(plugin_path, onerror=remove_readonly)
                     removed_paths.append(plugin_path)
                 except Exception as exc:
-                    logger.warning(f"清理插件加载残留目录失败: {plugin_path}: {exc}")
+                    logger.warning("清理插件加载残留目录失败: {plugin_path}: {exc}", plugin_path=plugin_path, exc=exc)
 
         if removed_paths:
             cleaned_names = ", ".join(path.name for path in removed_paths)
@@ -551,22 +551,22 @@ class PluginRuntimeManager(
                 f"{plugin_id}: {', '.join(str(path) for path in paths)}"
                 for plugin_id, paths in sorted(duplicate_plugin_ids.items())
             )
-            logger.error(f"检测到重复插件 ID，拒绝执行 Supervisor 重启: {details}")
+            logger.error("检测到重复插件 ID，拒绝执行 Supervisor 重启: {details}", details=details)
             return False
 
-        logger.info(f"开始重启插件运行时 Supervisor: {reason}")
+        logger.info("开始重启插件运行时 Supervisor: {reason}", reason=reason)
         await self._stop_supervisors()
         self._build_supervisors(builtin_dirs, third_party_dirs)
 
         try:
             await self._start_supervisors(builtin_dirs, third_party_dirs)
         except Exception as exc:
-            logger.error(f"重启插件运行时 Supervisor 失败: {exc}", exc_info=True)
+            logger.error("重启插件运行时 Supervisor 失败: {exc}", exc=exc, exc_info=True)
             await self._stop_supervisors()
             return False
 
         self._refresh_plugin_config_watch_subscriptions()
-        logger.info(f"插件运行时 Supervisor 已重启完成: {reason}")
+        logger.info("插件运行时 Supervisor 已重启完成: {reason}", reason=reason)
         return True
 
     # ─── 生命周期 ─────────────────────────────────────────────
@@ -590,7 +590,7 @@ class PluginRuntimeManager(
                 f"{plugin_id}: {', '.join(str(p) for p in paths)}"
                 for plugin_id, paths in sorted(duplicate_plugin_ids.items())
             )
-            logger.error(f"检测到重复插件 ID，拒绝启动插件运行时: {details}")
+            logger.error("检测到重复插件 ID，拒绝启动插件运行时: {details}", details=details)
             return
 
         if not builtin_dirs and not third_party_dirs:
@@ -617,7 +617,7 @@ class PluginRuntimeManager(
             self._started = True
             logger.info(f"插件运行时已启动 — 内置: {builtin_dirs or '无'}, 第三方: {third_party_dirs or '无'}")
         except Exception as e:
-            logger.error(f"插件运行时启动失败: {e}", exc_info=True)
+            logger.error("插件运行时启动失败: {e}", e=e, exc_info=True)
             await self._stop_plugin_file_watcher()
             if self._config_reload_callback_registered:
                 config_manager.unregister_reload_callback(self._config_reload_callback)
@@ -627,7 +627,7 @@ class PluginRuntimeManager(
             try:
                 await platform_io_manager.stop()
             except Exception as platform_io_exc:
-                logger.warning(f"Platform IO 停止失败: {platform_io_exc}")
+                logger.warning("Platform IO 停止失败: {platform_io_exc}", platform_io_exc=platform_io_exc)
             await self._hook_dispatcher.stop()
             self._started = False
             self._builtin_supervisor = None
@@ -975,7 +975,7 @@ class PluginRuntimeManager(
         try:
             sv = self._get_supervisor_for_plugin(plugin_id)
         except RuntimeError as exc:
-            logger.error(f"推送插件配置更新失败: {exc}")
+            logger.error("推送插件配置更新失败: {exc}", exc=exc)
             return False
 
         if sv is None:
@@ -1012,7 +1012,7 @@ class PluginRuntimeManager(
         try:
             supervisor = self._get_supervisor_for_plugin(plugin_id)
         except RuntimeError as exc:
-            logger.warning(f"插件 {plugin_id} 配置校验路由失败，将回退到静态 Schema: {exc}")
+            logger.warning("插件 {plugin_id} 配置校验路由失败，将回退到静态 Schema: {exc}", plugin_id=plugin_id, exc=exc)
             return None
 
         if supervisor is None:
@@ -1025,7 +1025,7 @@ class PluginRuntimeManager(
         except ValueError:
             raise
         except Exception as exc:
-            logger.warning(f"插件 {plugin_id} 运行时配置校验不可用，将回退到静态 Schema: {exc}")
+            logger.warning("插件 {plugin_id} 运行时配置校验不可用，将回退到静态 Schema: {exc}", plugin_id=plugin_id, exc=exc)
             return None
 
     async def inspect_plugin_config(
@@ -1056,7 +1056,7 @@ class PluginRuntimeManager(
         try:
             supervisor = self._get_supervisor_for_plugin(plugin_id)
         except RuntimeError as exc:
-            logger.warning(f"插件 {plugin_id} 配置解析路由失败: {exc}")
+            logger.warning("插件 {plugin_id} 配置解析路由失败: {exc}", plugin_id=plugin_id, exc=exc)
             return None
 
         if supervisor is None:
@@ -1073,7 +1073,7 @@ class PluginRuntimeManager(
         except ValueError:
             raise
         except Exception as exc:
-            logger.warning(f"插件 {plugin_id} 配置解析不可用: {exc}")
+            logger.warning("插件 {plugin_id} 配置解析不可用: {exc}", plugin_id=plugin_id, exc=exc)
             return None
 
     @staticmethod
@@ -1113,7 +1113,7 @@ class PluginRuntimeManager(
                     config_scope=scope,
                 )
                 if not delivered:
-                    logger.warning(f"向插件 {plugin_id} 广播 {scope} 配置热重载失败")
+                    logger.warning("向插件 {plugin_id} 广播 {scope} 配置热重载失败", plugin_id=plugin_id, scope=scope)
 
     async def _handle_main_config_reload(self, changed_scopes: Sequence[str]) -> None:
         """处理 bot/model 主配置热重载广播。
@@ -1175,7 +1175,7 @@ class PluginRuntimeManager(
                 if not cont:
                     return False, modified
             except Exception as e:
-                logger.error(f"事件 {new_event_type} 分发失败: {e}", exc_info=True)
+                logger.error("事件 {new_event_type} 分发失败: {e}", new_event_type=new_event_type, e=e, exc_info=True)
 
         return True, modified
 
@@ -1257,7 +1257,7 @@ class PluginRuntimeManager(
         try:
             route_key = platform_io_manager.build_route_key_from_message(message)
         except Exception as exc:
-            logger.warning(f"根据消息构造 Platform IO 路由键失败: {exc}")
+            logger.warning("根据消息构造 Platform IO 路由键失败: {exc}", exc=exc)
             return None
 
         if not platform_io_manager.resolve_drivers(route_key):
@@ -1571,7 +1571,7 @@ class PluginRuntimeManager(
         try:
             supervisor = self._get_supervisor_for_plugin(plugin_id)
         except RuntimeError as exc:
-            logger.warning(f"插件 {plugin_id} 配置监听匹配失败: {exc}")
+            logger.warning("插件 {plugin_id} 配置监听匹配失败: {exc}", plugin_id=plugin_id, exc=exc)
             return
 
         if supervisor is None:
@@ -1584,7 +1584,7 @@ class PluginRuntimeManager(
         try:
             snapshot = await supervisor.inspect_plugin_config(plugin_id)
         except Exception as exc:
-            logger.warning(f"插件 {plugin_id} 配置文件变更解析失败: {exc}")
+            logger.warning("插件 {plugin_id} 配置文件变更解析失败: {exc}", plugin_id=plugin_id, exc=exc)
             return
 
         try:
@@ -1596,24 +1596,24 @@ class PluginRuntimeManager(
                     config_scope="self",
                 )
                 if not delivered:
-                    logger.warning(f"插件 {plugin_id} 配置文件变更后通知失败")
+                    logger.warning("插件 {plugin_id} 配置文件变更后通知失败", plugin_id=plugin_id)
                 return
 
             if plugin_is_loaded and not snapshot.enabled:
                 reloaded = await self.reload_plugins_globally([plugin_id], reason="config_disabled")
                 if not reloaded:
-                    logger.warning(f"插件 {plugin_id} 禁用配置已写入，但运行时卸载失败")
+                    logger.warning("插件 {plugin_id} 禁用配置已写入，但运行时卸载失败", plugin_id=plugin_id)
                 return
 
             if not snapshot.enabled:
-                logger.info(f"插件 {plugin_id} 当前处于禁用状态，跳过自动加载")
+                logger.info("插件 {plugin_id} 当前处于禁用状态，跳过自动加载", plugin_id=plugin_id)
                 return
 
             loaded = await self.load_plugin_globally(plugin_id, reason="config_enabled")
             if not loaded:
-                logger.warning(f"插件 {plugin_id} 配置文件变更后自动加载失败")
+                logger.warning("插件 {plugin_id} 配置文件变更后自动加载失败", plugin_id=plugin_id)
         except Exception as exc:
-            logger.warning(f"插件 {plugin_id} 配置文件变更处理失败: {exc}")
+            logger.warning("插件 {plugin_id} 配置文件变更处理失败: {exc}", plugin_id=plugin_id, exc=exc)
 
     async def _handle_plugin_source_changes(self, changes: Sequence[FileChange]) -> None:
         """处理插件源码相关变化。
@@ -1631,7 +1631,7 @@ class PluginRuntimeManager(
                 f"{plugin_id}: {', '.join(str(path) for path in paths)}"
                 for plugin_id, paths in sorted(duplicate_plugin_ids.items())
             )
-            logger.error(f"检测到重复插件 ID，跳过本次插件热重载: {details}")
+            logger.error("检测到重复插件 ID，跳过本次插件热重载: {details}", details=details)
             return
 
         relevant_source_changes = [
@@ -1651,7 +1651,7 @@ class PluginRuntimeManager(
 
         restarted = await self._restart_supervisors(restart_reason)
         if not restarted:
-            logger.warning(f"插件源码变更后重启 Supervisor 失败: {restart_reason}")
+            logger.warning("插件源码变更后重启 Supervisor 失败: {restart_reason}", restart_reason=restart_reason)
 
     @staticmethod
     def _plugin_dir_matches(path: Path, plugin_dir: Path) -> bool:

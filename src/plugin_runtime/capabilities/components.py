@@ -448,7 +448,7 @@ class RuntimeComponentCapabilityMixin:
         for sv in self.supervisors:
             for pid, reg in sv._registered_plugins.items():
                 if pid in result:
-                    logger.error(f"检测到重复插件 ID {pid}，component.get_all_plugins 结果已拒绝聚合")
+                    logger.error("检测到重复插件 ID {pid}，component.get_all_plugins 结果已拒绝聚合", pid=pid)
                     return {"success": False, "error": f"检测到重复插件 ID: {pid}"}
                 comps = sv.component_registry.get_components_by_plugin(pid, enabled_only=False)
                 components_list = [
@@ -582,14 +582,14 @@ class RuntimeComponentCapabilityMixin:
         except ValueError as exc:
             return {"success": False, "error": str(exc)}
         except Exception as exc:
-            logger.error(f"插件 {target_plugin_id} 配置更新失败: {exc}", exc_info=True)
+            logger.error("插件 {target_plugin_id} 配置更新失败: {exc}", target_plugin_id=target_plugin_id, exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
         try:
             config_path.parent.mkdir(parents=True, exist_ok=True)
             save_toml_with_format(config_data, str(config_path))
         except Exception as exc:
-            logger.error(f"插件 {target_plugin_id} 配置写入失败: {exc}", exc_info=True)
+            logger.error("插件 {target_plugin_id} 配置写入失败: {exc}", target_plugin_id=target_plugin_id, exc=exc, exc_info=True)
             return {"success": False, "error": f"配置写入失败: {exc}"}
 
         delivered = await self.notify_plugin_config_updated(target_plugin_id, config_data=config_data)
@@ -763,7 +763,7 @@ class RuntimeComponentCapabilityMixin:
         try:
             loaded = await self.load_plugin_globally(plugin_name, reason=f"load {plugin_name}")
         except Exception as e:
-            logger.error(f"[cap.component.load_plugin] 热重载失败: {e}")
+            logger.error("[cap.component.load_plugin] 热重载失败: {e}", e=e)
             return {"success": False, "error": str(e)}
 
         if loaded:
@@ -792,7 +792,7 @@ class RuntimeComponentCapabilityMixin:
         try:
             reloaded = await self.reload_plugins_globally([plugin_name], reason=f"reload {plugin_name}")
         except Exception as e:
-            logger.error(f"[cap.component.reload_plugin] 热重载失败: {e}")
+            logger.error("[cap.component.reload_plugin] 热重载失败: {e}", e=e)
             return {"success": False, "error": str(e)}
 
         if reloaded:
@@ -841,7 +841,7 @@ class RuntimeComponentCapabilityMixin:
                 timeout_ms=resolve_component_rpc_timeout_ms(entry.timeout_ms),
             )
         except Exception as exc:
-            logger.error(f"[cap.api.call] 调用 API {entry.full_name} 失败: {exc}", exc_info=True)
+            logger.error("[cap.api.call] 调用 API {entry_full_name} 失败: {exc}", entry_full_name=entry.full_name, exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
         if response.error:

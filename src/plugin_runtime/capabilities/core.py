@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from typing import Any, Dict, List
 
 import base64
@@ -213,7 +213,7 @@ class RuntimeCoreCapabilityMixin:
                 "source_kind": source_kind,
             }
         except Exception as exc:
-            logger.error(f"[cap.maisaka.context.append] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.maisaka.context.append] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_maisaka_proactive_trigger(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -246,7 +246,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return {"success": True, **result}
         except Exception as exc:
-            logger.error(f"[cap.maisaka.proactive.trigger] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.maisaka.proactive.trigger] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_send_text(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -282,7 +282,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return {"success": result}
         except Exception as exc:
-            logger.error(f"[cap.send.text] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.send.text] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_send_emoji(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -316,7 +316,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return {"success": result}
         except Exception as exc:
-            logger.error(f"[cap.send.emoji] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.send.emoji] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_send_image(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -350,7 +350,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return {"success": result}
         except Exception as exc:
-            logger.error(f"[cap.send.image] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.send.image] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     @staticmethod
@@ -410,7 +410,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return {"success": result}
         except Exception as exc:
-            logger.error(f"[cap.send.hybrid] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.send.hybrid] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_send_forward(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -464,7 +464,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return {"success": result}
         except Exception as exc:
-            logger.error(f"[cap.send.forward] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.send.forward] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_send_command(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -500,7 +500,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return {"success": result}
         except Exception as exc:
-            logger.error(f"[cap.send.command] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.send.command] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_send_custom(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -540,7 +540,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return {"success": result}
         except Exception as exc:
-            logger.error(f"[cap.send.custom] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.send.custom] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_llm_generate(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -571,7 +571,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return result.to_capability_payload()
         except Exception as exc:
-            logger.error(f"[cap.llm.generate] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.llm.generate] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_llm_generate_with_tools(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -607,7 +607,7 @@ class RuntimeCoreCapabilityMixin:
             )
             return result.to_capability_payload()
         except Exception as exc:
-            logger.error(f"[cap.llm.generate_with_tools] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.llm.generate_with_tools] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_llm_embed(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -647,7 +647,7 @@ class RuntimeCoreCapabilityMixin:
                 "results": [_embedding_result_to_payload(result) for result in results],
             }
         except Exception as exc:
-            logger.error(f"[cap.llm.embed] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.llm.embed] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_llm_transcribe_audio(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -676,7 +676,7 @@ class RuntimeCoreCapabilityMixin:
                 "content": text,
             }
         except Exception as exc:
-            logger.error(f"[cap.llm.transcribe_audio] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.llm.transcribe_audio] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_llm_get_available_models(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -697,7 +697,7 @@ class RuntimeCoreCapabilityMixin:
             models = llm_api.get_available_models()
             return {"success": True, "models": list(models.keys())}
         except Exception as exc:
-            logger.error(f"[cap.llm.get_available_models] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.llm.get_available_models] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}
 
     async def _cap_config_get(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:

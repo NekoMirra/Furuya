@@ -133,11 +133,11 @@ class RPCClient:
         resp_payload = HelloResponsePayload.model_validate(response.payload)
 
         if not resp_payload.accepted:
-            logger.error(f"握手被拒绝: {resp_payload.reason}")
+            logger.error("握手被拒绝: {resp_payload_reason}", resp_payload_reason=resp_payload.reason)
             await self.disconnect()
             return False
 
-        logger.info(f"握手成功: host_version={resp_payload.host_version}")
+        logger.info("握手成功: host_version={resp_payload_host_version}", resp_payload_host_version=resp_payload.host_version)
         self._running = True
         self._recv_task = asyncio.create_task(self._recv_loop(), name="RPCClient.recv")
         return True
@@ -254,13 +254,13 @@ class RPCClient:
             except asyncio.CancelledError:
                 break
             except Exception as exc:
-                logger.error(f"接收帧失败: {exc}")
+                logger.error("接收帧失败: {exc}", exc=exc)
                 break
 
             try:
                 envelope = self._codec.decode_envelope(data)
             except Exception as exc:
-                logger.error(f"解码消息失败: {exc}")
+                logger.error("解码消息失败: {exc}", exc=exc)
                 continue
 
             if envelope.is_response():
@@ -292,7 +292,7 @@ class RPCClient:
         """
         connection = self._connection
         if connection is None or connection.is_closed:
-            logger.warning(f"处理请求 {envelope.method} 时连接已关闭，跳过响应")
+            logger.warning("处理请求 {envelope_method} 时连接已关闭，跳过响应", envelope_method=envelope.method)
             return
 
         handler = self._method_handlers.get(envelope.method)
@@ -311,7 +311,7 @@ class RPCClient:
             error_resp = envelope.make_error_response(exc.code.value, exc.message, exc.details)
             await connection.send_frame(self._codec.encode_envelope(error_resp))
         except Exception as exc:
-            logger.error(f"处理请求 {envelope.method} 异常: {exc}", exc_info=True)
+            logger.error("处理请求 {envelope_method} 异常: {exc}", envelope_method=envelope.method, exc=exc, exc_info=True)
             error_resp = envelope.make_error_response(ErrorCode.E_UNKNOWN.value, str(exc))
             await connection.send_frame(self._codec.encode_envelope(error_resp))
 
@@ -328,7 +328,7 @@ class RPCClient:
         try:
             await handler(envelope)
         except Exception as exc:
-            logger.error(f"处理广播 {envelope.method} 异常: {exc}", exc_info=True)
+            logger.error("处理广播 {envelope_method} 异常: {exc}", envelope_method=envelope.method, exc=exc, exc_info=True)
 
     def _track_background_task(self, task: asyncio.Task[Any]) -> None:
         """持有后台任务强引用直到其结束。

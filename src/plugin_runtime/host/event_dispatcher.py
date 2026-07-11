@@ -166,7 +166,7 @@ class EventDispatcher:
             else:
                 modified_message_obj = None
         except Exception as e:
-            logger.error(f"构建修改后的 SessionMessage 失败: {e}")
+            logger.error("构建修改后的 SessionMessage 失败: {e}", e=e)
             modified_message_obj = None
         return should_continue, modified_message_obj
 
@@ -205,10 +205,10 @@ class EventDispatcher:
         except RPCError as e:
             if self._should_record_circuit_failure(e):
                 get_plugin_circuit_breaker().record_failure(circuit_permit, str(e))
-            logger.error(f"EventHandler {handler_entry.full_name} 执行失败: {e}", exc_info=True)
+            logger.error("EventHandler {handler_entry_full_name} 执行失败: {e}", handler_entry_full_name=handler_entry.full_name, e=e, exc_info=True)
             result = EventResult(handler_name=handler_entry.full_name, success=False, continue_processing=True)
         except Exception as e:
-            logger.error(f"EventHandler {handler_entry.full_name} 执行失败: {e}", exc_info=True)
+            logger.error("EventHandler {handler_entry_full_name} 执行失败: {e}", handler_entry_full_name=handler_entry.full_name, e=e, exc_info=True)
             result = EventResult(handler_name=handler_entry.full_name, success=False, continue_processing=True)
 
         if event_type in self._history_enabled:

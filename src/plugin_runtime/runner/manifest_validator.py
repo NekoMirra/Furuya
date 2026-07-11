@@ -1181,9 +1181,9 @@ class ManifestValidator:
         error_key = (source_key, tuple(self.errors))
         if error_key in self._logged_error_keys:
             if source:
-                logger.debug(f"Manifest 校验失败 [{source}] 重复出现，已抑制重复错误日志: {error_summary}")
+                logger.debug("Manifest 校验失败 [{source}] 重复出现，已抑制重复错误日志: {error_summary}", source=source, error_summary=error_summary)
                 return
-            logger.debug(f"Manifest 校验失败重复出现，已抑制重复错误日志: {error_summary}")
+            logger.debug("Manifest 校验失败重复出现，已抑制重复错误日志: {error_summary}", error_summary=error_summary)
             return
 
         self._logged_error_keys.add(error_key)
@@ -1212,7 +1212,7 @@ class ManifestValidator:
         warning_summary = "；".join(pending_warnings)
         if source:
             if len(pending_warnings) < 2:
-                logger.info(f"插件 [{source}]: {warning_summary}")
+                logger.info("插件 [{source}]: {warning_summary}", source=source, warning_summary=warning_summary)
             else:
                 logger.info(f"插件 [{source}]: 共 {len(pending_warnings)} 项，{warning_summary}")
             return

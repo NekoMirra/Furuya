@@ -380,7 +380,7 @@ def _get_path_summary(path: Path) -> tuple[int, int, float]:
         try:
             file_stat = path.stat()
         except OSError:
-            logger.warning(f"读取文件信息失败: {path}")
+            logger.warning("读取文件信息失败: {path}", path=path)
             return 0, 0, 0.0
         return 1, file_stat.st_size, file_stat.st_mtime
 
@@ -391,7 +391,7 @@ def _get_path_summary(path: Path) -> tuple[int, int, float]:
         try:
             file_stat = file_path.stat()
         except OSError:
-            logger.warning(f"读取目录文件信息失败: {file_path}")
+            logger.warning("读取目录文件信息失败: {file_path}", file_path=file_path)
             continue
         file_count += 1
         total_size += file_stat.st_size
@@ -463,7 +463,7 @@ def _build_data_entries_response(relative_path: str) -> LocalCacheDataEntriesRes
         try:
             entries.append(_build_data_entry(child, root_path))
         except (OSError, RuntimeError, ValueError) as exc:
-            logger.warning(f"读取 data 条目信息失败: {child}, error={exc}")
+            logger.warning("读取 data 条目信息失败: {child}, error={exc}", child=child, exc=exc)
 
     file_count = sum(entry.file_count for entry in entries)
     total_size = sum(entry.total_size for entry in entries)
@@ -574,7 +574,7 @@ def _build_cache_image_items(target: CacheImageTarget) -> list[LocalCacheImageIt
             resolved_path = file_path.resolve()
             relative_path = resolved_path.relative_to(root_path).as_posix()
         except (OSError, RuntimeError, ValueError) as exc:
-            logger.warning(f"读取缓存图片信息失败: {file_path}, error={exc}")
+            logger.warning("读取缓存图片信息失败: {file_path}, error={exc}", file_path=file_path, exc=exc)
             continue
 
         record = next(iter(records_by_path.get(resolved_path, [])), None)
@@ -650,7 +650,7 @@ def _get_files_stats(files: list[Path]) -> tuple[int, int, float]:
         try:
             file_stat = file_path.stat()
         except OSError:
-            logger.warning(f"读取缓存文件信息失败: {file_path}")
+            logger.warning("读取缓存文件信息失败: {file_path}", file_path=file_path)
             continue
 
         file_count += 1
@@ -686,7 +686,7 @@ def _build_log_directory_items() -> list[LocalCacheLogDirectoryItem]:
             resolved_path = directory.resolve()
             relative_path = resolved_path.relative_to(root_path).as_posix()
         except (OSError, RuntimeError, ValueError) as exc:
-            logger.warning(f"读取日志目录信息失败: {directory}, error={exc}")
+            logger.warning("读取日志目录信息失败: {directory}, error={exc}", directory=directory, exc=exc)
             continue
 
         file_count, total_size, modified_time = _get_files_stats(_iter_files(directory))
@@ -767,7 +767,7 @@ def _get_database_files() -> list[DatabaseFileStats]:
             try:
                 size = db_path.stat().st_size
             except OSError:
-                logger.warning(f"读取数据库文件大小失败: {db_path}")
+                logger.warning("读取数据库文件大小失败: {db_path}", db_path=db_path)
         result.append(DatabaseFileStats(path=str(db_path), exists=exists, size=size))
     return result
 
@@ -787,7 +787,7 @@ def _get_database_page_stats() -> tuple[int, int, int]:
             page_count = int(connection.execute("PRAGMA page_count").fetchone()[0] or 0)
             freelist_count = int(connection.execute("PRAGMA freelist_count").fetchone()[0] or 0)
     except sqlite3.Error as exc:
-        logger.warning(f"读取数据库分页统计失败: {exc}")
+        logger.warning("读取数据库分页统计失败: {exc}", exc=exc)
         return 0, 0, 0
     return page_size, page_count, freelist_count
 
@@ -812,7 +812,7 @@ def _get_dbstat_table_sizes(connection, table_names: list[str]) -> dict[str, int
             text("SELECT name, SUM(pgsize) AS size FROM temp.local_cache_dbstat GROUP BY name")
         ).fetchall()
     except Exception as exc:
-        logger.debug(f"当前 SQLite 环境不支持 dbstat，数据库表大小将使用估算值: {exc}")
+        logger.debug("当前 SQLite 环境不支持 dbstat，数据库表大小将使用估算值: {exc}", exc=exc)
         return None
 
     object_sizes = {str(row[0]): int(row[1] or 0) for row in rows}
@@ -1058,7 +1058,7 @@ def _delete_data_entry_response(request: LocalCacheDataEntryDeleteRequest) -> Lo
             file_size = target_path.stat().st_size
             target_path.unlink()
         except OSError as exc:
-            logger.warning(f"删除 data 文件失败: {target_path}, error={exc}")
+            logger.warning("删除 data 文件失败: {target_path}, error={exc}", target_path=target_path, exc=exc)
             raise HTTPException(status_code=500, detail="删除 data 文件失败") from exc
         return LocalCacheCleanupResponse(
             success=True,
@@ -1075,7 +1075,7 @@ def _delete_data_entry_response(request: LocalCacheDataEntryDeleteRequest) -> Lo
     try:
         target_path.rmdir()
     except OSError as exc:
-        logger.warning(f"删除 data 文件夹失败: {target_path}, error={exc}")
+        logger.warning("删除 data 文件夹失败: {target_path}, error={exc}", target_path=target_path, exc=exc)
         raise HTTPException(status_code=500, detail="删除 data 文件夹失败，可能仍有文件被占用") from exc
 
     return LocalCacheCleanupResponse(
@@ -1097,7 +1097,7 @@ def _checkpoint_database() -> tuple[int, int, int]:
             connection.execute(f"PRAGMA busy_timeout={_SQLITE_BUSY_TIMEOUT_SECONDS * 1000}")
             row = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
     except sqlite3.Error as exc:
-        logger.warning(f"数据库 WAL checkpoint 失败: {exc}")
+        logger.warning("数据库 WAL checkpoint 失败: {exc}", exc=exc)
         return 0, 0, 0
 
     if row is None:
@@ -1118,7 +1118,7 @@ def _vacuum_database_response() -> LocalCacheDatabaseVacuumResponse:
             connection.execute(f"PRAGMA busy_timeout={_SQLITE_BUSY_TIMEOUT_SECONDS * 1000}")
             connection.execute("VACUUM")
     except sqlite3.Error as exc:
-        logger.warning(f"数据库 VACUUM 失败: {exc}")
+        logger.warning("数据库 VACUUM 失败: {exc}", exc=exc)
         raise HTTPException(status_code=500, detail=f"数据库 VACUUM 失败: {exc}") from exc
 
     checkpoint_busy, checkpoint_log, checkpointed = _checkpoint_database()
@@ -1204,7 +1204,7 @@ def _remove_directory_contents(directory: Path) -> tuple[int, int]:
             removed_files += 1
             removed_bytes += file_size
         except OSError as exc:
-            logger.warning(f"删除缓存文件失败: {file_path}, error={exc}")
+            logger.warning("删除缓存文件失败: {file_path}, error={exc}", file_path=file_path, exc=exc)
 
     for child in sorted(directory.rglob("*"), key=lambda item: len(item.parts), reverse=True):
         if child.is_dir():
@@ -1230,7 +1230,7 @@ def _remove_direct_files(directory: Path) -> tuple[int, int]:
             removed_files += 1
             removed_bytes += file_size
         except OSError as exc:
-            logger.warning(f"删除缓存文件失败: {file_path}, error={exc}")
+            logger.warning("删除缓存文件失败: {file_path}, error={exc}", file_path=file_path, exc=exc)
     return removed_files, removed_bytes
 
 
@@ -1262,7 +1262,7 @@ def _delete_emoji_thumbnail_files(image_hashes: set[str]) -> tuple[int, int]:
             removed_files += 1
             removed_bytes += file_size
         except OSError as exc:
-            logger.warning(f"删除表情包缩略图缓存失败: {thumbnail_path}, error={exc}")
+            logger.warning("删除表情包缩略图缓存失败: {thumbnail_path}, error={exc}", thumbnail_path=thumbnail_path, exc=exc)
     return removed_files, removed_bytes
 
 
@@ -1276,7 +1276,7 @@ def _remove_emoji_hashes_from_memory(image_hashes: set[str]) -> None:
         emoji_manager.emojis = [emoji for emoji in emoji_manager.emojis if emoji.file_hash not in image_hashes]
         emoji_manager._emoji_num = len(emoji_manager.emojis)
     except Exception as exc:
-        logger.warning(f"同步移除内存表情包失败: {exc}")
+        logger.warning("同步移除内存表情包失败: {exc}", exc=exc)
 
 
 def _delete_image_records_for_file(image_type: ImageType, file_path: Path) -> tuple[int, set[str]]:
@@ -1307,7 +1307,7 @@ def _delete_cache_image_file(target: CacheImageTarget, relative_path: str) -> tu
         file_size = file_path.stat().st_size
         file_path.unlink()
     except OSError as exc:
-        logger.warning(f"删除{label}缓存文件失败: {file_path}, error={exc}")
+        logger.warning("删除{label}缓存文件失败: {file_path}, error={exc}", label=label, file_path=file_path, exc=exc)
         raise HTTPException(status_code=500, detail=f"删除{label}缓存文件失败") from exc
 
     removed_records, removed_hashes = _delete_image_records_for_file(image_type, file_path)
@@ -1397,21 +1397,21 @@ async def _stop_runtime_before_restart() -> None:
 
         await event_bus.emit(event_type=EventType.ON_STOP)
     except Exception as exc:
-        logger.warning(f"WebUI 重启前触发 ON_STOP 事件失败: {exc}")
+        logger.warning("WebUI 重启前触发 ON_STOP 事件失败: {exc}", exc=exc)
 
     try:
         from src.plugin_runtime.integration import get_plugin_runtime_manager
 
         await get_plugin_runtime_manager().stop()
     except Exception as exc:
-        logger.error(f"WebUI 重启前停止插件运行时失败: {exc}", exc_info=True)
+        logger.error("WebUI 重启前停止插件运行时失败: {exc}", exc=exc, exc_info=True)
 
     try:
         from src.manager.async_task_manager import async_task_manager
 
         await async_task_manager.stop_and_wait_all_tasks()
     except Exception as exc:
-        logger.warning(f"WebUI 重启前停止异步任务失败: {exc}")
+        logger.warning("WebUI 重启前停止异步任务失败: {exc}", exc=exc)
 
 
 async def _delayed_restart() -> None:
@@ -1422,9 +1422,9 @@ async def _delayed_restart() -> None:
     try:
         await run_on_main_loop(_stop_runtime_before_restart())
     except Exception as exc:
-        logger.error(f"WebUI 重启前清理运行时失败，将继续退出以触发外部 runner 重启: {exc}", exc_info=True)
+        logger.error("WebUI 重启前清理运行时失败，将继续退出以触发外部 runner 重启: {exc}", exc=exc, exc_info=True)
     finally:
-        logger.info(f"WebUI 请求重启，退出代码 {_RESTART_EXIT_CODE}")
+        logger.info("WebUI 请求重启，退出代码 {_RESTART_EXIT_CODE}", _RESTART_EXIT_CODE=_RESTART_EXIT_CODE)
         os._exit(_RESTART_EXIT_CODE)
 
 
@@ -1488,7 +1488,7 @@ async def get_update_notice() -> UpdateNoticeResponse:
             content=notice.content,
         )
     except Exception as e:
-        logger.exception(f"获取更新公告失败: {e}")
+        logger.exception("获取更新公告失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取更新公告失败: {str(e)}") from e
 
 
@@ -1500,7 +1500,7 @@ async def ack_update_notice() -> UpdateNoticeAckResponse:
         mark_update_notice_seen("webui", current_version=MMC_VERSION)
         return UpdateNoticeAckResponse(success=True, message="更新公告已确认", version=MMC_VERSION)
     except Exception as e:
-        logger.exception(f"确认更新公告失败: {e}")
+        logger.exception("确认更新公告失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"确认更新公告失败: {str(e)}") from e
 
 
@@ -1515,7 +1515,7 @@ async def get_local_cache_stats():
         response = await asyncio.to_thread(_build_local_cache_stats_response)
         return _store_local_cache_stats_response(response)
     except Exception as e:
-        logger.exception(f"获取本地缓存统计失败: {e}")
+        logger.exception("获取本地缓存统计失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取本地缓存统计失败: {str(e)}") from e
 
 
@@ -1530,7 +1530,7 @@ async def get_local_cache_database_stats() -> DatabaseStorageStats:
         response = await asyncio.to_thread(_build_database_stats, True)
         return _store_database_stats_response(response)
     except Exception as e:
-        logger.exception(f"获取数据库存储统计失败: {e}")
+        logger.exception("获取数据库存储统计失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取数据库存储统计失败: {str(e)}") from e
 
 
@@ -1544,7 +1544,7 @@ async def vacuum_local_cache_database() -> LocalCacheDatabaseVacuumResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"数据库 VACUUM 失败: {e}")
+        logger.exception("数据库 VACUUM 失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"数据库 VACUUM 失败: {str(e)}") from e
 
 
@@ -1558,7 +1558,7 @@ async def list_local_cache_data_entries(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取 data 目录条目失败: {e}")
+        logger.exception("获取 data 目录条目失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取 data 目录条目失败: {str(e)}") from e
 
 
@@ -1572,7 +1572,7 @@ async def delete_local_cache_data_entry(request: LocalCacheDataEntryDeleteReques
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"删除 data 目录条目失败: {e}")
+        logger.exception("删除 data 目录条目失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"删除 data 目录条目失败: {str(e)}") from e
 
 
@@ -1597,7 +1597,7 @@ async def list_local_cache_images(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取本地缓存图片列表失败: {e}")
+        logger.exception("获取本地缓存图片列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取本地缓存图片列表失败: {str(e)}") from e
 
 
@@ -1631,7 +1631,7 @@ async def delete_local_cache_image(request: LocalCacheImageDeleteRequest) -> Loc
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"删除本地缓存图片失败: {e}")
+        logger.exception("删除本地缓存图片失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"删除本地缓存图片失败: {str(e)}") from e
 
 
@@ -1645,7 +1645,7 @@ async def delete_local_cache_images_bulk(request: LocalCacheImageBulkDeleteReque
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"批量删除本地缓存图片失败: {e}")
+        logger.exception("批量删除本地缓存图片失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"批量删除本地缓存图片失败: {str(e)}") from e
 
 
@@ -1655,7 +1655,7 @@ async def list_local_cache_log_directories() -> LocalCacheLogDirectoryListRespon
     try:
         return await asyncio.to_thread(_build_local_cache_log_directory_list_response)
     except Exception as e:
-        logger.exception(f"获取日志目录列表失败: {e}")
+        logger.exception("获取日志目录列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取日志目录列表失败: {str(e)}") from e
 
 
@@ -1669,7 +1669,7 @@ async def delete_local_cache_log_directory(request: LocalCacheLogDirectoryDelete
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"清理日志目录失败: {e}")
+        logger.exception("清理日志目录失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"清理日志目录失败: {str(e)}") from e
 
 
@@ -1683,7 +1683,7 @@ async def cleanup_local_cache(request: LocalCacheCleanupRequest):
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"清理本地缓存失败: {e}")
+        logger.exception("清理本地缓存失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"清理本地缓存失败: {str(e)}") from e
 
 

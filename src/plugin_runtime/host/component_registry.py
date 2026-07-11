@@ -158,7 +158,7 @@ class CommandEntry(ComponentEntry):
             try:
                 self.compiled_pattern = re.compile(pattern)
             except (re.error, TypeError) as e:
-                logger.warning(f"命令 {self.full_name} 正则编译失败: {e}")
+                logger.warning("命令 {full_name} 正则编译失败: {e}", full_name=self.full_name, e=e)
 
 
 class ToolEntry(ComponentEntry):
@@ -764,7 +764,7 @@ class ComponentRegistry:
         if component.full_name not in self._components:
             return
 
-        logger.warning(f"组件 {component.full_name} 已存在，覆盖")
+        logger.warning("组件 {component_full_name} 已存在，覆盖", component_full_name=component.full_name)
         old_component = self._components[component.full_name]
         old_list = self._by_plugin.get(old_component.plugin_id)
         if old_list is not None:
@@ -997,7 +997,7 @@ class ComponentRegistry:
         try:
             comp_type = self._normalize_component_type(component_type)
         except ValueError:
-            logger.error(f"组件类型 {component_type} 不存在")
+            logger.error("组件类型 {component_type} 不存在", component_type=component_type)
             raise
 
         if comp_type == ComponentTypes.ACTION:

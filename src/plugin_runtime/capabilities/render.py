@@ -127,5 +127,5 @@ class RuntimeRenderCapabilityMixin:
             result = await get_html_render_service().render_html_to_png(request)
             return {"success": True, "result": result.to_payload()}
         except Exception as exc:
-            logger.error(f"[cap.render.html2png] 执行失败: {exc}", exc_info=True)
+            logger.error("[cap.render.html2png] 执行失败: {exc}", exc=exc, exc_info=True)
             return {"success": False, "error": str(exc)}

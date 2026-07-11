@@ -339,7 +339,7 @@ def _install_shutdown_signal_handlers(
         except Exception as exc:
             if not isinstance(exc, (NotImplementedError, RuntimeError)):
                 raise
-            logger.debug(f"当前事件循环不支持注册 Runner 信号处理器: {exc}")
+            logger.debug("当前事件循环不支持注册 Runner 信号处理器: {exc}", exc=exc)
             return
 
 
@@ -414,7 +414,7 @@ class PluginRunner:
     async def run(self) -> None:
         """运行 Runner 主循环。"""
         # 1. 连接 Host
-        logger.info(f"Runner 启动，连接 Host: {self._host_address}")
+        logger.info("Runner 启动，连接 Host: {host_address}", host_address=self._host_address)
         ok = await self._rpc_client.connect_and_handshake()
         if not ok:
             logger.error("握手失败，退出")
@@ -587,7 +587,7 @@ class PluginRunner:
             with open(debug_file, "a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
         except Exception as exc:
-            logger.warning(f"写入 Runner RPC 诊断文件失败: {exc}")
+            logger.warning("写入 Runner RPC 诊断文件失败: {exc}", exc=exc)
 
     async def _write_debug_event(self, event: str, payload: Dict[str, Any]) -> None:
         """异步追加 Runner 诊断事件，避免诊断文件 IO 阻塞事件循环。"""
@@ -699,7 +699,7 @@ class PluginRunner:
         try:
             from maibot_sdk.context import PluginContext
         except ImportError:
-            logger.warning(f"maibot_sdk 不可用，无法为插件 {plugin_id} 创建 PluginContext")
+            logger.warning("maibot_sdk 不可用，无法为插件 {plugin_id} 创建 PluginContext", plugin_id=plugin_id)
             return
 
         rpc_client = self._rpc_client
@@ -717,7 +717,7 @@ class PluginRunner:
             始终绑定为当前插件实例，避免伪造其他插件身份申请能力。
             """
             if plugin_id and plugin_id != bound_plugin_id:
-                logger.warning(f"插件 {bound_plugin_id} 尝试以 {plugin_id} 身份发起 RPC，已强制绑定回自身身份")
+                logger.warning("插件 {bound_plugin_id} 尝试以 {plugin_id} 身份发起 RPC，已强制绑定回自身身份", bound_plugin_id=bound_plugin_id, plugin_id=plugin_id)
             normalized_method = str(method or "").strip()
             if normalized_method not in _PLUGIN_ALLOWED_RAW_HOST_METHODS:
                 raise PermissionError(
@@ -767,7 +767,7 @@ class PluginRunner:
         self._warn_legacy_plugin_data_dir(plugin_id, plugin_dir, plugin_paths.data_dir)
         self._ensure_context_llm_helpers(ctx)
         cast(_ContextAwarePlugin, instance)._set_context(ctx)
-        logger.debug(f"已为插件 {plugin_id} 注入 PluginContext")
+        logger.debug("已为插件 {plugin_id} 注入 PluginContext", plugin_id=plugin_id)
 
     @staticmethod
     def _create_plugin_context(
@@ -893,7 +893,7 @@ class PluginRunner:
             try:
                 cast(_ConfigAwarePlugin, instance).set_plugin_config(plugin_config)
             except Exception as exc:
-                logger.warning(f"插件 {meta.plugin_id} 配置注入失败: {exc}")
+                logger.warning("插件 {meta_plugin_id} 配置注入失败: {exc}", meta_plugin_id=meta.plugin_id, exc=exc)
         return plugin_config
 
     def _normalize_plugin_config(
@@ -935,7 +935,7 @@ class PluginRunner:
         except Exception as exc:
             if not suppress_errors:
                 raise
-            logger.warning(f"插件配置版本检查失败，将回退为原始配置: {exc}")
+            logger.warning("插件配置版本检查失败，将回退为原始配置: {exc}", exc=exc)
             return PluginConfigNormalizationResult(
                 normalized_config=raw_config,
                 changed=False,
@@ -956,7 +956,7 @@ class PluginRunner:
         except Exception as exc:
             if not suppress_errors:
                 raise
-            logger.warning(f"插件配置归一化失败，将回退为原始配置: {exc}")
+            logger.warning("插件配置归一化失败，将回退为原始配置: {exc}", exc=exc)
             return PluginConfigNormalizationResult(
                 normalized_config=raw_config,
                 changed=False,
@@ -996,7 +996,7 @@ class PluginRunner:
 
         current_version = extract_plugin_config_version(raw_config)
         if compare_versions(current_version, latest_version):
-            logger.info(f"检测到插件配置版本升级: {current_version} -> {latest_version}")
+            logger.info("检测到插件配置版本升级: {current_version} -> {latest_version}", current_version=current_version, latest_version=latest_version)
             return rebuild_plugin_config_data(default_config, raw_config), True
 
         return rebuild_plugin_config_data(raw_config, {}), False
@@ -1106,7 +1106,7 @@ class PluginRunner:
                         handle.write(tomlkit.dumps(existing_document))
                     return
             except Exception as exc:
-                logger.warning(f"保留插件配置注释失败，将回退为整文件重写: {config_path}: {exc}")
+                logger.warning("保留插件配置注释失败，将回退为整文件重写: {config_path}: {exc}", config_path=config_path, exc=exc)
 
         with config_path.open("w", encoding="utf-8") as handle:
             handle.write(tomlkit.dumps(config_data))
@@ -1123,7 +1123,7 @@ class PluginRunner:
             with config_path.open("rb") as handle:
                 loaded = tomllib.load(handle)
         except Exception as exc:
-            logger.warning(f"读取插件配置失败 {config_path}: {exc}")
+            logger.warning("读取插件配置失败 {config_path}: {exc}", config_path=config_path, exc=exc)
             return {}
 
         return loaded if isinstance(loaded, dict) else {}
@@ -1307,7 +1307,7 @@ class PluginRunner:
                 raise RuntimeError(response.error.get("message", "插件 bootstrap 失败"))
             return True
         except Exception as e:
-            logger.error(f"插件 {meta.plugin_id} bootstrap 失败: {e}")
+            logger.error("插件 {meta_plugin_id} bootstrap 失败: {e}", meta_plugin_id=meta.plugin_id, e=e)
             return False
 
     async def _deactivate_plugin(self, meta: PluginMeta) -> None:
@@ -1419,10 +1419,10 @@ class PluginRunner:
             response_payload = response.payload if isinstance(response.payload, dict) else {}
             if not bool(response_payload.get("accepted", True)):
                 raise RuntimeError(str(response_payload.get("reason", "插件注册失败")))
-            logger.info(f"插件 {meta.plugin_id} 注册完成")
+            logger.info("插件 {meta_plugin_id} 注册完成", meta_plugin_id=meta.plugin_id)
             return True
         except Exception as e:
-            logger.error(f"插件 {meta.plugin_id} 注册失败: {e}")
+            logger.error("插件 {meta_plugin_id} 注册失败: {e}", meta_plugin_id=meta.plugin_id, e=e)
             return False
 
     @staticmethod
@@ -1441,7 +1441,7 @@ class PluginRunner:
         try:
             default_config = cast(_ConfigAwarePlugin, instance).get_default_config()
         except Exception as exc:
-            logger.warning(f"读取插件默认配置失败: {exc}")
+            logger.warning("读取插件默认配置失败: {exc}", exc=exc)
             return {}
         return default_config if isinstance(default_config, dict) else {}
 
@@ -1468,7 +1468,7 @@ class PluginRunner:
                 plugin_author=meta.manifest.author.name,
             )
         except Exception as exc:
-            logger.warning(f"构造插件配置 Schema 失败: {exc}")
+            logger.warning("构造插件配置 Schema 失败: {exc}", exc=exc)
             return {}
         return schema if isinstance(schema, dict) else {}
 
@@ -1488,7 +1488,7 @@ class PluginRunner:
                 timeout_ms=10000,
             )
         except Exception as exc:
-            logger.warning(f"插件 {plugin_id} 注销通知失败: {exc}")
+            logger.warning("插件 {plugin_id} 注销通知失败: {exc}", plugin_id=plugin_id, exc=exc)
 
     async def _invoke_plugin_on_load(self, meta: PluginMeta) -> bool:
         """执行插件的 ``on_load`` 生命周期。
@@ -1507,7 +1507,7 @@ class PluginRunner:
             await self._invoke_plugin_callable(instance.on_load)
             return True
         except Exception as exc:
-            logger.error(f"插件 {meta.plugin_id} on_load 失败: {exc}", exc_info=True)
+            logger.error("插件 {meta_plugin_id} on_load 失败: {exc}", meta_plugin_id=meta.plugin_id, exc=exc, exc_info=True)
             return False
 
     async def _invoke_plugin_on_unload(self, meta: PluginMeta) -> None:
@@ -1523,7 +1523,7 @@ class PluginRunner:
         try:
             await self._invoke_plugin_callable(instance.on_unload)
         except Exception as exc:
-            logger.error(f"插件 {meta.plugin_id} on_unload 失败: {exc}", exc_info=True)
+            logger.error("插件 {meta_plugin_id} on_unload 失败: {exc}", meta_plugin_id=meta.plugin_id, exc=exc, exc_info=True)
 
     async def _activate_plugin(self, meta: PluginMeta) -> PluginActivationStatus:
         """完成插件注入、授权、生命周期和组件注册。
@@ -1538,15 +1538,15 @@ class PluginRunner:
         try:
             plugin_config = self._apply_plugin_config(meta)
         except PluginConfigVersionError as exc:
-            logger.error(f"插件 {meta.plugin_id} 配置版本非法: {exc}")
+            logger.error("插件 {meta_plugin_id} 配置版本非法: {exc}", meta_plugin_id=meta.plugin_id, exc=exc)
             self._loader.purge_plugin_modules(meta.plugin_id, meta.plugin_dir)
             return PluginActivationStatus.FAILED
         except Exception as exc:
-            logger.error(f"插件 {meta.plugin_id} 配置加载失败: {exc}", exc_info=True)
+            logger.error("插件 {meta_plugin_id} 配置加载失败: {exc}", meta_plugin_id=meta.plugin_id, exc=exc, exc_info=True)
             self._loader.purge_plugin_modules(meta.plugin_id, meta.plugin_dir)
             return PluginActivationStatus.FAILED
         if not self._is_plugin_enabled(plugin_config):
-            logger.info(f"插件 {meta.plugin_id} 已在配置中禁用，跳过激活")
+            logger.info("插件 {meta_plugin_id} 已在配置中禁用，跳过激活", meta_plugin_id=meta.plugin_id)
             self._loader.purge_plugin_modules(meta.plugin_id, meta.plugin_dir)
             return PluginActivationStatus.INACTIVE
 
@@ -1990,7 +1990,7 @@ class PluginRunner:
                     resp_payload = InvokeResultPayload(success=True, result=result)
                     return envelope.make_response(payload=resp_payload.model_dump())
                 except Exception as e:
-                    logger.error(f"插件 {plugin_id} 组件 {component_name} (legacy) 执行异常: {e}", exc_info=True)
+                    logger.error("插件 {plugin_id} 组件 {component_name} (legacy) 执行异常: {e}", plugin_id=plugin_id, component_name=component_name, e=e, exc_info=True)
                     resp_payload = InvokeResultPayload(success=False, result=str(e))
                     return envelope.make_response(payload=resp_payload.model_dump())
 
@@ -2005,7 +2005,7 @@ class PluginRunner:
                 resp_payload = InvokeResultPayload(success=True, result=result)
                 return envelope.make_response(payload=resp_payload.model_dump())
             except Exception as e:
-                logger.error(f"插件 {plugin_id} 组件 {component_name} 执行异常: {e}", exc_info=True)
+                logger.error("插件 {plugin_id} 组件 {component_name} 执行异常: {e}", plugin_id=plugin_id, component_name=component_name, e=e, exc_info=True)
                 resp_payload = InvokeResultPayload(success=False, result=str(e))
                 return envelope.make_response(payload=resp_payload.model_dump())
         finally:
@@ -2111,7 +2111,7 @@ class PluginRunner:
 
             return envelope.make_response(payload=result)
         except Exception as e:
-            logger.error(f"插件 {plugin_id} event_handler {component_name} 执行异常: {e}", exc_info=True)
+            logger.error("插件 {plugin_id} event_handler {component_name} 执行异常: {e}", plugin_id=plugin_id, component_name=component_name, e=e, exc_info=True)
             return envelope.make_response(payload={"success": False, "continue_processing": True})
         finally:
             self._finish_inflight_rpc(inflight)
@@ -2151,7 +2151,7 @@ class PluginRunner:
             try:
                 raw = await self._invoke_plugin_callable(handler_method, **invoke.args)
             except Exception as exc:
-                logger.error(f"插件 {plugin_id} hook_handler {component_name} 执行异常: {exc}", exc_info=True)
+                logger.error("插件 {plugin_id} hook_handler {component_name} 执行异常: {exc}", plugin_id=plugin_id, component_name=component_name, exc=exc, exc_info=True)
                 return envelope.make_response(
                     payload={
                         "success": False,
@@ -2237,7 +2237,7 @@ class PluginRunner:
                     payload.config_version,
                 )
             except Exception as e:
-                logger.error(f"插件 {plugin_id} 配置更新失败: {e}")
+                logger.error("插件 {plugin_id} 配置更新失败: {e}", plugin_id=plugin_id, e=e)
                 return envelope.make_error_response(ErrorCode.E_UNKNOWN.value, str(e))
             finally:
                 self._finish_inflight_rpc(inflight)
@@ -2397,7 +2397,7 @@ async def _async_main() -> None:
     trusted_plugin_dirs_str = os.environ.get(ENV_TRUSTED_PLUGIN_DIRS, "")
 
     if not host_address or not session_token:
-        logger.error(f"缺少必要的环境变量: {ENV_IPC_ADDRESS}, {ENV_SESSION_TOKEN}")
+        logger.error("缺少必要的环境变量: {ENV_IPC_ADDRESS}, {ENV_SESSION_TOKEN}", ENV_IPC_ADDRESS=ENV_IPC_ADDRESS, ENV_SESSION_TOKEN=ENV_SESSION_TOKEN)
         sys.exit(1)
 
     plugin_dirs = [d for d in plugin_dirs_str.split(os.pathsep) if d]

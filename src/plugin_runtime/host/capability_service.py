@@ -47,7 +47,7 @@ class CapabilityService:
             impl: 实现函数
         """
         self._implementations[name] = impl
-        logger.debug(f"注册能力实现: {name}")
+        logger.debug("注册能力实现: {name}", name=name)
 
     async def handle_capability_request(self, envelope: Envelope) -> Envelope:
         """处理能力调用请求（作为 RPC Server 的 method handler）
@@ -83,7 +83,7 @@ class CapabilityService:
         except RPCError as e:
             return envelope.make_error_response(e.code.value, e.message, e.details)
         except Exception as e:
-            logger.error(f"能力 {capability} 执行异常: {e}", exc_info=True)
+            logger.error("能力 {capability} 执行异常: {e}", capability=capability, e=e, exc_info=True)
             return envelope.make_error_response(ErrorCode.E_CAPABILITY_FAILED.value, str(e))
 
     def list_capabilities(self) -> List[str]:

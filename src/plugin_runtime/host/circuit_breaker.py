@@ -84,7 +84,7 @@ class PluginCircuitBreaker:
         if state.state == "open" and now >= state.opened_until:
             state.state = "half_open"
             state.half_open_inflight = False
-            logger.info(f"插件 {normalized_plugin_id} 熔断冷却结束，进入半开测试")
+            logger.info("插件 {normalized_plugin_id} 熔断冷却结束，进入半开测试", normalized_plugin_id=normalized_plugin_id)
 
         if state.state == "half_open":
             if state.half_open_inflight:
@@ -128,7 +128,7 @@ class PluginCircuitBreaker:
         if was_half_open:
             state.state = "closed"
             state.last_recovered_at = now
-            logger.info(f"插件 {permit.plugin_id} 半开测试成功，熔断已恢复")
+            logger.info("插件 {permit_plugin_id} 半开测试成功，熔断已恢复", permit_plugin_id=permit.plugin_id)
             return
 
     def record_failure(self, permit: CircuitPermit, reason: str) -> None:

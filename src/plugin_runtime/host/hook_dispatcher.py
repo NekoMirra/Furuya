@@ -544,7 +544,7 @@ class HookDispatcher:
 
         normalized_value = str(raw_value or "").strip().lower() or "continue"
         if normalized_value not in {"continue", "abort"}:
-            logger.warning(f"未知的 Hook action: {raw_value}，已按 continue 处理")
+            logger.warning("未知的 Hook action: {raw_value}，已按 continue 处理", raw_value=raw_value)
             return "continue"
         return normalized_value
 
@@ -588,7 +588,7 @@ class HookDispatcher:
             if hook_spec.allow_abort:
                 dispatch_result.aborted = True
                 dispatch_result.stopped_by = target.entry.full_name
-                logger.info(f"HookHandler {target.entry.full_name} 中止了 Hook {dispatch_result.hook_name}")
+                logger.info("HookHandler {target_entry_full_name} 中止了 Hook {dispatch_result_hook_name}", target_entry_full_name=target.entry.full_name, dispatch_result_hook_name=dispatch_result.hook_name)
             else:
                 error_message = (
                     f"Hook {dispatch_result.hook_name} 不允许 abort，"
@@ -646,7 +646,7 @@ class HookDispatcher:
         """
 
         if not hook_spec.allow_observe:
-            logger.warning(f"Hook {hook_name} 不允许 observe 处理器，已跳过 {target.entry.full_name}")
+            logger.warning("Hook {hook_name} 不允许 observe 处理器，已跳过 {target_entry_full_name}", hook_name=hook_name, target_entry_full_name=target.entry.full_name)
             return
         if is_shutdown_requested():
             return
@@ -693,9 +693,9 @@ class HookDispatcher:
             return
 
         if execution_result.modified_kwargs is not None:
-            logger.warning(f"观察型 HookHandler {target.entry.full_name} 返回了 modified_kwargs，已忽略")
+            logger.warning("观察型 HookHandler {target_entry_full_name} 返回了 modified_kwargs，已忽略", target_entry_full_name=target.entry.full_name)
         if execution_result.action == "abort":
-            logger.warning(f"观察型 HookHandler {target.entry.full_name} 请求 abort，已忽略")
+            logger.warning("观察型 HookHandler {target_entry_full_name} 请求 abort，已忽略", target_entry_full_name=target.entry.full_name)
 
     def _handle_background_task_done(self, task: asyncio.Task[Any]) -> None:
         """处理观察任务完成回调。
@@ -708,4 +708,4 @@ class HookDispatcher:
         with contextlib.suppress(asyncio.CancelledError):
             exception = task.exception()
             if exception is not None:
-                logger.error(f"观察型 Hook 后台任务执行失败: {exception}")
+                logger.error("观察型 Hook 后台任务执行失败: {exception}", exception=exception)

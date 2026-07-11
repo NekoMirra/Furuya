@@ -243,7 +243,7 @@ class PluginRunnerSupervisor:
             with open(debug_file, "a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
         except Exception as exc:
-            logger.warning(f"写入插件运行时 Host 诊断文件失败: {exc}")
+            logger.warning("写入插件运行时 Host 诊断文件失败: {exc}", exc=exc)
 
     async def _write_debug_event(self, event: str, payload: Dict[str, Any]) -> None:
         """异步写入 Host 侧插件运行时诊断事件。"""
@@ -628,7 +628,7 @@ class PluginRunnerSupervisor:
             bool: 是否重载成功。
         """
         if is_shutdown_requested():
-            logger.info(f"插件 {plugin_id} 重载请求已跳过：主程序正在关停")
+            logger.info("插件 {plugin_id} 重载请求已跳过：主程序正在关停", plugin_id=plugin_id)
             return False
 
         try:
@@ -643,7 +643,7 @@ class PluginRunnerSupervisor:
                 timeout_ms=max(int(self._runner_spawn_timeout * 1000), 10000),
             )
         except Exception as exc:
-            logger.error(f"插件 {plugin_id} 重载请求失败: {exc}")
+            logger.error("插件 {plugin_id} 重载请求失败: {exc}", plugin_id=plugin_id, exc=exc)
             return False
 
         result = ReloadPluginResultPayload.model_validate(response.payload)
@@ -653,7 +653,7 @@ class PluginRunnerSupervisor:
             failed_plugins=result.failed_plugins,
         )
         if not result.success:
-            logger.warning(f"插件 {plugin_id} 重载失败: {result.failed_plugins}")
+            logger.warning("插件 {plugin_id} 重载失败: {result_failed_plugins}", plugin_id=plugin_id, result_failed_plugins=result.failed_plugins)
         return result.success
 
     async def reload_plugins(
@@ -700,7 +700,7 @@ class PluginRunnerSupervisor:
                 timeout_ms=max(int(self._runner_spawn_timeout * 1000), 10000),
             )
         except Exception as exc:
-            logger.error(f"插件批量重载请求失败: {exc}")
+            logger.error("插件批量重载请求失败: {exc}", exc=exc)
             return False
 
         result = ReloadPluginsResultPayload.model_validate(response.payload)
@@ -710,7 +710,7 @@ class PluginRunnerSupervisor:
             failed_plugins=result.failed_plugins,
         )
         if not result.success:
-            logger.warning(f"插件批量重载失败: {result.failed_plugins}")
+            logger.warning("插件批量重载失败: {result_failed_plugins}", result_failed_plugins=result.failed_plugins)
         return result.success
 
     async def notify_plugin_config_updated(
@@ -732,13 +732,13 @@ class PluginRunnerSupervisor:
             bool: 请求是否成功送达并被 Runner 接受。
         """
         if is_shutdown_requested():
-            logger.info(f"插件 {plugin_id} 配置更新通知已跳过：主程序正在关停")
+            logger.info("插件 {plugin_id} 配置更新通知已跳过：主程序正在关停", plugin_id=plugin_id)
             return False
 
         try:
             normalized_scope = ConfigReloadScope(config_scope)
         except ValueError:
-            logger.warning(f"插件 {plugin_id} 配置更新通知失败: 非法的 config_scope={config_scope}")
+            logger.warning("插件 {plugin_id} 配置更新通知失败: 非法的 config_scope={config_scope}", plugin_id=plugin_id, config_scope=config_scope)
             return False
 
         payload = ConfigUpdatedPayload(
@@ -755,7 +755,7 @@ class PluginRunnerSupervisor:
                 timeout_ms=10000,
             )
         except Exception as exc:
-            logger.warning(f"插件 {plugin_id} 配置更新通知失败: {exc}")
+            logger.warning("插件 {plugin_id} 配置更新通知失败: {exc}", plugin_id=plugin_id, exc=exc)
             return False
 
         return bool(response.payload.get("acknowledged", False))
@@ -995,7 +995,7 @@ class PluginRunnerSupervisor:
                     [provider.client_type for provider in payload.llm_providers],
                 )
             except Exception as exc:
-                logger.error(f"插件 {payload.plugin_id} LLM Provider 注册校验失败: {exc}")
+                logger.error("插件 {payload_plugin_id} LLM Provider 注册校验失败: {exc}", payload_plugin_id=payload.plugin_id, exc=exc)
                 return envelope.make_error_response(
                     ErrorCode.E_BAD_PAYLOAD.value,
                     str(exc),
@@ -1011,7 +1011,7 @@ class PluginRunnerSupervisor:
                 runtime_components,
             )
         except Exception as exc:
-            logger.error(f"插件 {payload.plugin_id} 组件注册失败: {exc}")
+            logger.error("插件 {payload_plugin_id} 组件注册失败: {exc}", payload_plugin_id=payload.plugin_id, exc=exc)
             return envelope.make_error_response(
                 ErrorCode.E_BAD_PAYLOAD.value,
                 str(exc),
@@ -1691,7 +1691,7 @@ class PluginRunnerSupervisor:
                 name="PluginRunnerSupervisor.stderr",
             )
 
-        logger.info(f"Runner 已拉起，pid={self._runner_process.pid}")
+        logger.info("Runner 已拉起，pid={runner_process_pid}", runner_process_pid=self._runner_process.pid)
 
     async def _drain_runner_stderr(self, stream: asyncio.StreamReader) -> None:
         """持续排空 Runner 的 stderr。
@@ -1705,11 +1705,11 @@ class PluginRunnerSupervisor:
                 if not line:
                     return
                 if message := line.decode("utf-8", errors="replace").rstrip():
-                    logger.warning(f"[runner-stderr] {message}")
+                    logger.warning("[runner-stderr] {message}", message=message)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            logger.warning(f"排空 Runner stderr 失败: {exc}")
+            logger.warning("排空 Runner stderr 失败: {exc}", exc=exc)
 
     async def _shutdown_runner(self, reason: str = "normal") -> None:
         """优雅关闭 Runner 子进程。
@@ -1726,7 +1726,7 @@ class PluginRunnerSupervisor:
         terminate_timeout_sec = 2.0 if shutdown_requested else 5.0
         kill_timeout_sec = 1.0 if shutdown_requested else 5.0
         payload = ShutdownPayload(reason=reason, drain_timeout_ms=drain_timeout_ms)
-        logger.info(f"准备关闭 Runner: reason={reason}")
+        logger.info("准备关闭 Runner: reason={reason}", reason=reason)
 
         if process.returncode is None and self._rpc_server.is_connected:
             try:
@@ -1736,7 +1736,7 @@ class PluginRunnerSupervisor:
                     timeout_ms=payload.drain_timeout_ms,
                 )
             except Exception as exc:
-                logger.warning(f"Runner prepare_shutdown 请求失败: reason={reason} error={exc}")
+                logger.warning("Runner prepare_shutdown 请求失败: reason={reason} error={exc}", reason=reason, exc=exc)
                 await self._write_debug_event(
                     "host_prepare_shutdown_failed",
                     {
@@ -1752,7 +1752,7 @@ class PluginRunnerSupervisor:
                     timeout_ms=payload.drain_timeout_ms,
                 )
             except Exception as exc:
-                logger.warning(f"Runner shutdown 请求失败: reason={reason} error={exc}")
+                logger.warning("Runner shutdown 请求失败: reason={reason} error={exc}", reason=reason, exc=exc)
                 await self._write_debug_event(
                     "host_shutdown_failed",
                     {
@@ -1825,7 +1825,7 @@ class PluginRunnerSupervisor:
             except asyncio.CancelledError:
                 return
             except (RPCError, Exception) as exc:
-                logger.warning(f"Runner 健康检查失败: {exc}")
+                logger.warning("Runner 健康检查失败: {exc}", exc=exc)
                 await self._write_debug_event(
                     "host_health_check_failed",
                     {
@@ -1865,19 +1865,19 @@ class PluginRunnerSupervisor:
         if not self._running:
             return False
         if is_shutdown_requested():
-            logger.info(f"已进入关停流程，跳过 Runner 自动重启: reason={reason}")
+            logger.info("已进入关停流程，跳过 Runner 自动重启: reason={reason}", reason=reason)
             return False
 
         if self._restart_count >= self._max_restart_attempts:
-            logger.error(f"Runner 自动重启次数已达上限，停止重启。reason={reason}")
+            logger.error("Runner 自动重启次数已达上限，停止重启。reason={reason}", reason=reason)
             return False
 
         self._restart_count += 1
-        logger.warning(f"准备重启 Runner，第 {self._restart_count} 次，reason={reason}")
+        logger.warning("准备重启 Runner，第 {restart_count} 次，reason={reason}", restart_count=self._restart_count, reason=reason)
 
         await self._shutdown_runner(reason=reason)
         if is_shutdown_requested():
-            logger.info(f"关停流程已开始，取消 Runner 重启: reason={reason}")
+            logger.info("关停流程已开始，取消 Runner 重启: reason={reason}", reason=reason)
             return False
 
         try:
@@ -1886,7 +1886,7 @@ class PluginRunnerSupervisor:
             await self._wait_for_runner_ready(timeout_sec=self._runner_spawn_timeout)
         except Exception as exc:
             await self._shutdown_runner(reason="restart_failed")
-            logger.error(f"Runner 重启失败: {exc}", exc_info=True)
+            logger.error("Runner 重启失败: {exc}", exc=exc, exc_info=True)
             return False
 
         self._restart_count = 0

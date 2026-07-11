@@ -194,7 +194,7 @@ class PluginMessageUtils:
                 return ""
             return base64.b64encode(image_path.read_bytes()).decode("utf-8")
         except Exception as exc:
-            logger.debug(f"通过 hash 加载历史媒体失败: type={image_type} hash={binary_hash} error={exc}")
+            logger.debug("通过 hash 加载历史媒体失败: type={image_type} hash={binary_hash} error={exc}", image_type=image_type, binary_hash=binary_hash, exc=exc)
             return ""
 
     @staticmethod
@@ -299,7 +299,7 @@ class PluginMessageUtils:
             if isinstance(raw_forward_nodes, list):
                 for node in raw_forward_nodes:
                     if not isinstance(node, dict):
-                        logger.info(f"解析转发节点时跳过非字典节点: {node!r}")
+                        logger.info("解析转发节点时跳过非字典节点: {node}", node=node)
                         continue
                     raw_content = node.get("content", [])
                     node_components: List[StandardMessageComponents] = []

@@ -133,7 +133,7 @@ class RuntimeDataCapabilityMixin:
                 return {"success": False, "error": f"不支持的 query_type: {query_type}"}
             return result
         except Exception as e:
-            logger.error(f"[cap.database.query] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.database.query] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_database_save(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -159,7 +159,7 @@ class RuntimeDataCapabilityMixin:
             )
             return result
         except Exception as e:
-            logger.error(f"[cap.database.save] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.database.save] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_database_get(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -185,7 +185,7 @@ class RuntimeDataCapabilityMixin:
             )
             return result
         except Exception as e:
-            logger.error(f"[cap.database.get] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.database.get] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_database_delete(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -208,7 +208,7 @@ class RuntimeDataCapabilityMixin:
             result = await database_service.db_delete(model_class=model_class, filters=filters)
             return result
         except Exception as e:
-            logger.error(f"[cap.database.delete] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.database.delete] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_database_count(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -228,7 +228,7 @@ class RuntimeDataCapabilityMixin:
             result = await database_service.db_count(model_class=model_class, filters=args.get("filters"))
             return result
         except Exception as e:
-            logger.error(f"[cap.database.count] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.database.count] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     def _list_sessions(self, platform: str, is_group_session: Optional[bool] = None) -> List["BotChatSession"]:
@@ -273,7 +273,7 @@ class RuntimeDataCapabilityMixin:
             streams = self._list_sessions(platform=platform)
             return {"success": True, "streams": [self._serialize_stream(item) for item in streams]}
         except Exception as e:
-            logger.error(f"[cap.chat.get_all_streams] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.chat.get_all_streams] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_chat_get_group_streams(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -282,7 +282,7 @@ class RuntimeDataCapabilityMixin:
             streams = self._list_sessions(platform=platform, is_group_session=True)
             return {"success": True, "streams": [self._serialize_stream(item) for item in streams]}
         except Exception as e:
-            logger.error(f"[cap.chat.get_group_streams] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.chat.get_group_streams] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_chat_get_private_streams(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -291,7 +291,7 @@ class RuntimeDataCapabilityMixin:
             streams = self._list_sessions(platform=platform, is_group_session=False)
             return {"success": True, "streams": [self._serialize_stream(item) for item in streams]}
         except Exception as e:
-            logger.error(f"[cap.chat.get_private_streams] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.chat.get_private_streams] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_chat_open_session(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -336,7 +336,7 @@ class RuntimeDataCapabilityMixin:
                 **serialized_stream,
             }
         except Exception as e:
-            logger.error(f"[cap.chat.open_session] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.chat.open_session] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_chat_get_stream_by_group_id(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -356,7 +356,7 @@ class RuntimeDataCapabilityMixin:
             )
             return {"success": True, "stream": None if stream is None else self._serialize_stream(stream)}
         except Exception as e:
-            logger.error(f"[cap.chat.get_stream_by_group_id] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.chat.get_stream_by_group_id] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_chat_get_stream_by_user_id(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -376,7 +376,7 @@ class RuntimeDataCapabilityMixin:
             )
             return {"success": True, "stream": None if stream is None else self._serialize_stream(stream)}
         except Exception as e:
-            logger.error(f"[cap.chat.get_stream_by_user_id] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.chat.get_stream_by_user_id] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     @staticmethod
@@ -418,7 +418,7 @@ class RuntimeDataCapabilityMixin:
             )
             return {"success": True, "message": serialized_message}
         except Exception as e:
-            logger.error(f"[cap.message.get_by_id] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.message.get_by_id] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_message_get_by_time(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -440,7 +440,7 @@ class RuntimeDataCapabilityMixin:
                 ),
             }
         except Exception as e:
-            logger.error(f"[cap.message.get_by_time] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.message.get_by_time] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_message_get_by_time_in_chat(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -468,7 +468,7 @@ class RuntimeDataCapabilityMixin:
                 ),
             }
         except Exception as e:
-            logger.error(f"[cap.message.get_by_time_in_chat] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.message.get_by_time_in_chat] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_message_get_recent(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -499,7 +499,7 @@ class RuntimeDataCapabilityMixin:
                 ),
             }
         except Exception as e:
-            logger.error(f"[cap.message.get_recent] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.message.get_recent] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_message_count_new(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -519,7 +519,7 @@ class RuntimeDataCapabilityMixin:
             )
             return {"success": True, "count": count}
         except Exception as e:
-            logger.error(f"[cap.message.count_new] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.message.count_new] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_message_build_readable(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -545,7 +545,7 @@ class RuntimeDataCapabilityMixin:
             )
             return {"success": True, "text": readable}
         except Exception as e:
-            logger.error(f"[cap.message.build_readable] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.message.build_readable] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_person_get_id(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -560,7 +560,7 @@ class RuntimeDataCapabilityMixin:
             pid = Person(platform=platform, user_id=str(user_id)).person_id
             return {"success": True, "person_id": pid}
         except Exception as e:
-            logger.error(f"[cap.person.get_id] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.person.get_id] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_person_get_value(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -578,7 +578,7 @@ class RuntimeDataCapabilityMixin:
                 value = args.get("default")
             return {"success": True, "value": value}
         except Exception as e:
-            logger.error(f"[cap.person.get_value] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.person.get_value] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_person_get_id_by_name(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -592,7 +592,7 @@ class RuntimeDataCapabilityMixin:
             pid = Person(person_name=person_name).person_id
             return {"success": True, "person_id": pid}
         except Exception as e:
-            logger.error(f"[cap.person.get_id_by_name] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.person.get_id_by_name] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_emoji_get_by_description(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -614,7 +614,7 @@ class RuntimeDataCapabilityMixin:
                 "emoji": serialized,
             }
         except Exception as e:
-            logger.error(f"[cap.emoji.get_by_description] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.emoji.get_by_description] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_emoji_get_random(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -639,7 +639,7 @@ class RuntimeDataCapabilityMixin:
                     emojis.append(serialized)
             return {"success": True, "emojis": emojis}
         except Exception as e:
-            logger.error(f"[cap.emoji.get_random] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.emoji.get_random] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_emoji_get_count(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -648,7 +648,7 @@ class RuntimeDataCapabilityMixin:
 
             return {"success": True, "count": len(emoji_manager.emojis)}
         except Exception as e:
-            logger.error(f"[cap.emoji.get_count] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.emoji.get_count] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_emoji_get_emotions(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -667,7 +667,7 @@ class RuntimeDataCapabilityMixin:
             )
             return {"success": True, "emotions": emotions}
         except Exception as e:
-            logger.error(f"[cap.emoji.get_emotions] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.emoji.get_emotions] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_emoji_get_all(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -683,7 +683,7 @@ class RuntimeDataCapabilityMixin:
                     emojis.append(serialized)
             return {"success": True, "emojis": emojis}
         except Exception as e:
-            logger.error(f"[cap.emoji.get_all] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.emoji.get_all] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_emoji_get_info(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -701,7 +701,7 @@ class RuntimeDataCapabilityMixin:
                 },
             }
         except Exception as e:
-            logger.error(f"[cap.emoji.get_info] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.emoji.get_info] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_emoji_register(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -760,7 +760,7 @@ class RuntimeDataCapabilityMixin:
                 "hash": None if new_emoji is None else new_emoji.file_hash,
             }
         except Exception as e:
-            logger.error(f"[cap.emoji.register] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.emoji.register] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_emoji_delete(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -785,7 +785,7 @@ class RuntimeDataCapabilityMixin:
             emoji_manager._emoji_num = len(emoji_manager.emojis)
             return {"success": True, "message": f"成功删除表情包: {emoji_hash}", "hash": emoji_hash, "keep_desc": keep_desc}
         except Exception as e:
-            logger.error(f"[cap.emoji.delete] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.emoji.delete] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     @staticmethod
@@ -806,7 +806,7 @@ class RuntimeDataCapabilityMixin:
             value = self._get_frequency_adjust_value(chat_id) * ChatConfigUtils.get_talk_value(chat_id)
             return {"success": True, "value": value}
         except Exception as e:
-            logger.error(f"[cap.frequency.get_current_talk_value] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.frequency.get_current_talk_value] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_frequency_set_adjust(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -821,7 +821,7 @@ class RuntimeDataCapabilityMixin:
             heartflow_manager.adjust_talk_frequency(chat_id, float(value))
             return {"success": True}
         except Exception as e:
-            logger.error(f"[cap.frequency.set_adjust] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.frequency.set_adjust] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_frequency_get_adjust(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -833,7 +833,7 @@ class RuntimeDataCapabilityMixin:
             value = self._get_frequency_adjust_value(chat_id)
             return {"success": True, "value": value}
         except Exception as e:
-            logger.error(f"[cap.frequency.get_adjust] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.frequency.get_adjust] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     async def _cap_tool_get_definitions(self, plugin_id: str, capability: str, args: Dict[str, Any]) -> Any:
@@ -846,7 +846,7 @@ class RuntimeDataCapabilityMixin:
                 "tools": [{"name": name, "definition": info.get_llm_definition()} for name, info in tools.items()],
             }
         except Exception as e:
-            logger.error(f"[cap.tool.get_definitions] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.tool.get_definitions] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}
 
     @staticmethod
@@ -1377,5 +1377,5 @@ class RuntimeDataCapabilityMixin:
             content = f"你知道这些知识: {knowledge_info}" if knowledge_info else f"你不太了解有关{query}的知识"
             return {"success": True, "content": content}
         except Exception as e:
-            logger.error(f"[cap.knowledge.search] 执行失败: {e}", exc_info=True)
+            logger.error("[cap.knowledge.search] 执行失败: {e}", e=e, exc_info=True)
             return {"success": False, "error": str(e)}

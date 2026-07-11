@@ -161,7 +161,7 @@ class PluginLoader:
         for base_dir_str in plugin_dirs:
             base_dir = Path(base_dir_str)
             if not base_dir.is_dir():
-                logger.warning(f"插件目录不存在: {base_dir}")
+                logger.warning("插件目录不存在: {base_dir}", base_dir=base_dir)
                 continue
 
             for plugin_dir in sorted(
@@ -199,7 +199,7 @@ class PluginLoader:
             if plugin_id is not None:
                 self._failed_plugins[plugin_id] = f"manifest 校验失败: {errors}"
             else:
-                logger.error(f"插件 {plugin_dir.name} manifest 校验失败，但 manifest 未声明 id，无法按插件 ID 上报: {errors}")
+                logger.error("插件 {plugin_dir_name} manifest 校验失败，但 manifest 未声明 id，无法按插件 ID 上报: {errors}", plugin_dir_name=plugin_dir.name, errors=errors)
             return None
 
         plugin_id = manifest.id
@@ -207,7 +207,7 @@ class PluginLoader:
             return None
         if blocked_reason := self.get_blocked_plugin_reason(plugin_id):
             self._failed_plugins[plugin_id] = blocked_reason
-            logger.warning(f"插件 {plugin_id} 已被 Host 依赖流水线阻止加载: {blocked_reason}")
+            logger.warning("插件 {plugin_id} 已被 Host 依赖流水线阻止加载: {blocked_reason}", plugin_id=plugin_id, blocked_reason=blocked_reason)
             return None
 
         return plugin_id, (plugin_dir, manifest, plugin_path)
@@ -245,7 +245,7 @@ class PluginLoader:
             with open(manifest_path, "r", encoding="utf-8") as file_obj:
                 manifest_data = json.load(file_obj)
         except Exception as exc:
-            logger.warning(f"读取插件 {plugin_dir.name} manifest ID 失败，无法按插件 ID 上报失败原因: {exc}")
+            logger.warning("读取插件 {plugin_dir_name} manifest ID 失败，无法按插件 ID 上报失败原因: {exc}", plugin_dir_name=plugin_dir.name, exc=exc)
             return None
 
         if isinstance(manifest_data, dict):
@@ -267,7 +267,7 @@ class PluginLoader:
         """记录依赖解析失败信息。"""
         for plugin_id, reason in failed_deps.items():
             self._failed_plugins[plugin_id] = reason
-            logger.error(f"插件 {plugin_id} 依赖解析失败: {reason}")
+            logger.error("插件 {plugin_id} 依赖解析失败: {reason}", plugin_id=plugin_id, reason=reason)
 
     def _load_plugins_in_order(
         self,
@@ -283,7 +283,7 @@ class PluginLoader:
                     results.append(meta)
             except Exception as e:
                 self._failed_plugins[plugin_id] = str(e)
-                logger.error(f"加载插件失败 [{plugin_id}]: {e}", exc_info=True)
+                logger.error("加载插件失败 [{plugin_id}]: {e}", plugin_id=plugin_id, e=e, exc_info=True)
 
         return results
 
@@ -525,7 +525,7 @@ class PluginLoader:
             submodule_search_locations=[str(plugin_dir)],
         )
         if spec is None or spec.loader is None:
-            logger.error(f"无法创建模块 spec: {plugin_path}")
+            logger.error("无法创建模块 spec: {plugin_path}", plugin_path=plugin_path)
             return None
 
         module = importlib.util.module_from_spec(spec)
@@ -543,7 +543,7 @@ class PluginLoader:
                     if create_plugin is not None:
                         instance = create_plugin()
                         self._validate_sdk_plugin_contract(plugin_id, instance)
-                        logger.info(f"插件 {plugin_id} v{manifest.version} 加载成功")
+                        logger.info("插件 {plugin_id} v{manifest_version} 加载成功", plugin_id=plugin_id, manifest_version=manifest.version)
                         return PluginMeta(
                             plugin_id=plugin_id,
                             plugin_dir=str(plugin_dir),
@@ -569,7 +569,7 @@ class PluginLoader:
             sys.modules.pop(module_name, None)
             raise
 
-        logger.error(f"插件 {plugin_id} 缺少 create_plugin 工厂函数且未检测到旧版 BasePlugin")
+        logger.error("插件 {plugin_id} 缺少 create_plugin 工厂函数且未检测到旧版 BasePlugin", plugin_id=plugin_id)
         return None
 
     @staticmethod
@@ -660,5 +660,5 @@ class PluginLoader:
             legacy_instance = legacy_cls()
             return LegacyPluginAdapter(legacy_instance)
         except Exception as e:
-            logger.error(f"旧版插件 {plugin_id} 适配失败: {e}", exc_info=True)
+            logger.error("旧版插件 {plugin_id} 适配失败: {e}", plugin_id=plugin_id, e=e, exc_info=True)
             return None
