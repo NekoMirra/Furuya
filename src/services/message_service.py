@@ -1,5 +1,6 @@
 """消息服务模块。"""
 
+import asyncio
 import re
 from datetime import datetime
 from typing import List, Optional, Tuple
@@ -10,7 +11,7 @@ from src.chat.message_receive.message import SessionMessage
 from src.common.data_models.tool_record_data_model import MaiToolRecord
 from src.common.database.database import get_db_session
 from src.common.database.database_model import Images, ImageType, ToolRecord
-from src.common.message_repository import count_messages, find_messages
+from src.common.message_repository import count_messages, count_messages_async, find_messages, find_messages_async
 from src.common.utils.math_utils import translate_timestamp_to_human_readable
 from src.common.utils.utils_action import ActionUtils
 from src.config.config import global_config
@@ -293,3 +294,117 @@ def translate_pid_to_description(pid: str) -> str:
         )
         image = session.exec(statement).first() if statement is not None else None
     return image.description.strip() if image and image.description and image.description.strip() else "[图片]"
+
+async def get_messages_by_time_async(
+    start_time: float, end_time: float, limit: int = 0, limit_mode: str = "latest", filter_mai: bool = False
+) -> List[SessionMessage]:
+    """异步版时间窗消息查询。"""
+    messages = await find_messages_async(
+        start_time=start_time,
+        end_time=end_time,
+        limit=limit,
+        limit_mode=limit_mode,
+        filter_bot=filter_mai,
+    )
+    return _normalize_messages(messages)
+
+
+async def get_messages_by_time_in_chat_async(
+    chat_id: str,
+    start_time: float,
+    end_time: float,
+    limit: int = 0,
+    limit_mode: str = "latest",
+    filter_mai: bool = False,
+    filter_command: bool = False,
+    filter_intercept_message_level: Optional[int] = None,
+) -> List[SessionMessage]:
+    """异步版会话时间窗消息查询。"""
+    messages = await find_messages_async(
+        session_id=chat_id,
+        start_time=start_time,
+        end_time=end_time,
+        limit=limit,
+        limit_mode=limit_mode,
+        filter_bot=filter_mai,
+        filter_command=filter_command,
+        filter_intercept_message_level=filter_intercept_message_level,
+    )
+    return _normalize_messages(messages)
+
+
+async def get_message_by_id_async(message_id: str, chat_id: Optional[str] = None) -> Optional[SessionMessage]:
+    """异步版按消息 ID 查询。"""
+    normalized_message_id = str(message_id or "").strip()
+    if not normalized_message_id:
+        raise ValueError("message_id 不能为空")
+    normalized_chat_id = str(chat_id or "").strip()
+    messages = await find_messages_async(
+        session_id=normalized_chat_id or None,
+        message_id=normalized_message_id,
+        limit=1,
+        limit_mode="latest",
+    )
+    normalized_messages = _normalize_messages(messages)
+    return normalized_messages[0] if normalized_messages else None
+
+
+async def get_messages_before_time_async(
+    timestamp: float, limit: int = 0, filter_mai: bool = False
+) -> List[SessionMessage]:
+    """异步版：时间点之前的消息。"""
+    messages = await find_messages_async(
+        before_time=timestamp,
+        limit=limit,
+        limit_mode="latest",
+        filter_bot=filter_mai,
+    )
+    return _normalize_messages(messages)
+
+
+async def get_messages_before_time_in_chat_async(
+    chat_id: str,
+    timestamp: float,
+    limit: int = 0,
+    filter_mai: bool = False,
+    filter_intercept_message_level: Optional[int] = None,
+) -> List[SessionMessage]:
+    """异步版：会话内时间点之前的消息。"""
+    messages = await find_messages_async(
+        session_id=chat_id,
+        before_time=timestamp,
+        limit=limit,
+        limit_mode="latest",
+        filter_bot=filter_mai,
+        filter_intercept_message_level=filter_intercept_message_level,
+    )
+    return _normalize_messages(messages)
+
+
+async def count_new_messages_async(
+    chat_id: str, start_time: float = 0.0, end_time: Optional[float] = None
+) -> int:
+    """异步版新消息计数。"""
+    return await count_messages_async(session_id=chat_id, after_time=start_time, end_time=end_time)
+
+
+async def get_actions_by_timestamp_with_chat_async(
+    chat_id: str,
+    timestamp_start: float,
+    timestamp_end: float,
+    limit: Optional[int] = None,
+) -> List[MaiToolRecord]:
+    """异步版动作记录查询。"""
+    return await asyncio.to_thread(
+        get_actions_by_timestamp_with_chat,
+        chat_id,
+        timestamp_start,
+        timestamp_end,
+        limit,
+    )
+
+
+async def translate_pid_to_description_async(pid: str) -> str:
+    """异步版图片描述查询。"""
+    return await asyncio.to_thread(translate_pid_to_description, pid)
+
