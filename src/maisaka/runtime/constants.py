@@ -1,0 +1,18 @@
+"""Maisaka runtime 常量。"""
+
+MAX_INTERNAL_ROUNDS = 10
+MAX_RETAINED_MESSAGE_CACHE_SIZE = 200
+CONTEXT_RESTORE_FILL_RATIO = 0.5
+CONTEXT_RESTORE_SHORT_RESTART_SECONDS = 5 * 60
+CONTEXT_RESTORE_SHORT_OFFLINE_SECONDS = 30 * 60
+CONTEXT_RESTORE_LONG_SLEEP_SECONDS = 6 * 60 * 60
+CONTEXT_RESTORE_DAY_SECONDS = 24 * 60 * 60
+EXTERNAL_MESSAGE_INTERVAL_SAMPLE_WINDOW_SECONDS = 1800.0
+# 低于该间隔的相邻外部消息视为同一阵「连发」抖动，不计入平均消息间隔统计，
+# 避免连发把平均间隔严重拉低、令空窗补偿过早触发。
+# 注意：判定只看时间间隔、不区分发言者——同一人连续敲几条短消息是常见成因，
+# 但跨发言者的快速对答同样会被过滤。
+EXTERNAL_MESSAGE_BURST_INTERVAL_SECONDS = 5.0
+# 空窗补偿所用平均消息间隔的下限：即便统计值偏小也不会低于该值，
+# 限制「沉默时间」被折算成消息的速度，避免低活跃群聊里反复触发回复。
+IDLE_COMPENSATION_MIN_AVERAGE_INTERVAL_SECONDS = 30.0
