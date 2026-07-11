@@ -20,7 +20,7 @@ from src.plugin_runtime.protocol.errors import ErrorCode
 from src.plugin_runtime.runner.plugin_loader import PluginCandidate, PluginMeta
 from src.plugin_runtime.runner.plugin_paths import PluginPaths, build_plugin_paths
 
-from .runner_types import PluginActivationStatus
+from .runner_types import PluginActivationStatus, PluginConfigVersionError
 
 logger = get_logger("plugin_runtime.runner.main")
 
