@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from math import log1p
-from typing import Sequence
+from typing import Any, Sequence
 import re
 
 REPLY_NECESSITY_TRIGGER_SCORE = 80
@@ -48,6 +48,8 @@ class ReplyNecessityScore:
     score: int
     detail: str
     pressure_score: int
+    components: dict
+    force_trigger: bool = False
 
 
 def strip_reply_necessity_noise(text: str) -> str:
@@ -136,12 +138,15 @@ def get_reply_necessity_opinion_reason(text: str, *, is_direct_context: bool) ->
 def score_reply_necessity(score_input: ReplyNecessityInput) -> ReplyNecessityScore:
     """计算回复必要性评分。"""
     normalized_threshold = max(1, score_input.trigger_threshold)
+    force_trigger = False
     if score_input.has_at:
         relevance_score = 100
         relevance_reason = "@"
+        force_trigger = True
     elif score_input.has_mention:
         relevance_score = 80
         relevance_reason = "提及"
+        force_trigger = True
     elif not score_input.is_group_chat:
         relevance_score = 40
         relevance_reason = "私聊"
@@ -172,26 +177,51 @@ def score_reply_necessity(score_input: ReplyNecessityInput) -> ReplyNecessitySco
     )
     presence_penalty = recent_presence_penalty
     raw_score = relevance_score + content_score + pressure_score - presence_penalty
-    effective_frequency = min(1.0, score_input.effective_frequency)
-    frequency_factor = 0.5 + 0.5 * effective_frequency
-    final_score = max(0, int(round(raw_score * frequency_factor)))
+    effective_frequency = min(1.0, max(0.0, score_input.effective_frequency))
+    # S2: 去掉 frequency 倍率，避免与消息阈值双重惩罚；频率仅写入观测字段
+    final_score = max(0, int(round(raw_score)))
+    components = {
+        "relevance": relevance_score,
+        "relevance_reason": relevance_reason,
+        "content": content_score,
+        "content_reasons": list(content_reasons),
+        "pressure": pressure_score,
+        "presence_penalty": presence_penalty,
+        "raw": raw_score,
+        "final": final_score,
+        "trigger_threshold_score": REPLY_NECESSITY_TRIGGER_SCORE,
+        "pending_count": score_input.pending_count,
+        "message_trigger_threshold": normalized_threshold,
+        "effective_frequency": effective_frequency,
+        "idle_seconds": score_input.idle_seconds,
+        "idle_reached_average": score_input.idle_reached_average,
+        "recent_self_replies": score_input.recent_self_replies,
+        "recent_window_messages": score_input.recent_window_messages,
+        "force_trigger": force_trigger,
+        "would_trigger": force_trigger or final_score >= REPLY_NECESSITY_TRIGGER_SCORE,
+    }
     detail_parts = [f"最终={final_score}", f"原始={raw_score}"]
     if relevance_score != 0:
         detail_parts.append(f"强相关={relevance_score}({relevance_reason})")
     if content_score != 0:
         detail_parts.append(f"内容={content_score}({','.join(content_reasons)})")
+    if pressure_score != 0:
+        detail_parts.append(f"压力={pressure_score}")
     if presence_penalty != 0:
         detail_parts.append(
             f"存在感=-{presence_penalty}(5min={score_input.recent_self_replies}/"
             f"{score_input.recent_window_messages})"
         )
-    detail_parts.extend(
-        [
-            f"频率={effective_frequency:.3f}",
-            f"倍率={frequency_factor:.2f}",
-        ]
+    detail_parts.append(f"频率={effective_frequency:.3f}")
+    if force_trigger:
+        detail_parts.append("强制触发=是")
+    return ReplyNecessityScore(
+        score=final_score,
+        detail=" ".join(detail_parts),
+        pressure_score=pressure_score,
+        components=components,
+        force_trigger=force_trigger,
     )
-    return ReplyNecessityScore(score=final_score, detail=" ".join(detail_parts), pressure_score=pressure_score)
 
 
 def _calculate_recent_presence_penalty(*, recent_self_replies: int, recent_window_messages: int) -> int:

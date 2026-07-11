@@ -29,6 +29,7 @@ class TurnGateResult:
     detail: str
     delay_seconds: Optional[float] = None
     pressure_score: Optional[int] = None
+    score_result: object = None
 
     @property
     def should_trigger(self) -> bool:
@@ -94,9 +95,15 @@ class ReplyNecessityTurnGate:
             pending_messages=pending_messages,
             trigger_threshold=trigger_threshold,
         )
-        decision = "trigger" if score_result.score >= REPLY_NECESSITY_TRIGGER_SCORE else "wait"
+        should = score_result.force_trigger or score_result.score >= REPLY_NECESSITY_TRIGGER_SCORE
+        decision = "trigger" if should else "wait"
         gate_detail = f"必要性: {score_result.detail} 评分阈值={REPLY_NECESSITY_TRIGGER_SCORE}"
-        return TurnGateResult(decision=decision, detail=gate_detail, pressure_score=score_result.pressure_score)
+        return TurnGateResult(
+            decision=decision,
+            detail=gate_detail,
+            pressure_score=score_result.pressure_score,
+            score_result=score_result,
+        )
 
     def _count_recent_presence_messages(self, window_seconds: float = 300.0) -> tuple[int, int]:
         """统计最近一段时间内麦麦发言数和总消息数。"""

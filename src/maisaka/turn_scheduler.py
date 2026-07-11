@@ -51,12 +51,19 @@ class MessageTurnScheduler:
             trigger_threshold=trigger_threshold,
         )
         decision_label = "进入Planner" if result.should_trigger else "等待更多消息"
-        schedule_detail = (
-            f"[频率: {formatted_frequency}]"
-            f"[{pending_count}/{trigger_threshold} 消息 | 压力: {result.pressure_score}]"
-        )
+        components = {}
+        if getattr(result, "score_result", None) is not None:
+            components = getattr(result.score_result, "components", {}) or {}
         logger.info(
-            f"{self._runtime.log_prefix}{schedule_detail}[{result.detail}][{decision_label}]"
+            "回复必要性调度",
+            runtime=self._runtime.log_prefix,
+            frequency=formatted_frequency,
+            pending=pending_count,
+            threshold=trigger_threshold,
+            pressure=result.pressure_score,
+            decision=decision_label,
+            detail=result.detail,
+            components=components,
         )
         return result.should_trigger
 
@@ -87,18 +94,25 @@ class MessageTurnScheduler:
 
         effective_frequency = runtime._get_effective_reply_frequency()
         formatted_frequency = f"{effective_frequency:.3f}"
-        if runtime._is_reply_frequency_silent():
+        # S3: @/提及强制触发优先于 frequency=0 静默，避免必回消息被静默吞掉
+        if runtime._has_forced_turn_trigger():
             logger.info(
-                f"{runtime.log_prefix} 回复频率调度: 频率={formatted_frequency} "
-                f"pending={pending_count} 判定=静默消费"
+                "回复频率调度",
+                runtime=runtime.log_prefix,
+                frequency=formatted_frequency,
+                pending=pending_count,
+                decision="强制触发",
             )
             runtime._enqueue_message_turn()
             return
 
-        if runtime._has_forced_turn_trigger():
+        if runtime._is_reply_frequency_silent():
             logger.info(
-                f"{runtime.log_prefix} 回复频率调度: 频率={formatted_frequency} "
-                f"pending={pending_count} 判定=强制触发"
+                "回复频率调度",
+                runtime=runtime.log_prefix,
+                frequency=formatted_frequency,
+                pending=pending_count,
+                decision="静默消费",
             )
             runtime._enqueue_message_turn()
             return

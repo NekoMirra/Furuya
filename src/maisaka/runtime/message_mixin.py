@@ -627,8 +627,7 @@ class MaisakaRuntimeMessageMixin:
         effective_frequency = min(1.0, self._get_effective_reply_frequency())
         if effective_frequency <= 0:
             return 0
-        if is_reply_necessity_trigger_enabled():
-            return max(1, int(ceil(1.0 / (effective_frequency * effective_frequency))))
+        # S2: 必要性模式与频率模式统一用 1/f，避免与分数双重惩罚
         return max(1, int(ceil(1.0 / effective_frequency)))
 
     def _get_pending_message_count(self) -> int:

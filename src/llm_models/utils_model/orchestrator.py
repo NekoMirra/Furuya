@@ -23,6 +23,7 @@ from src.llm_models.utils_model.generation import LLMGenerationMixin
 from src.llm_models.utils_model.request_builder import LLMRequestBuildMixin
 from src.llm_models.utils_model.retry import LLMRetryMixin
 from src.llm_models.utils_model.types import EMPTY_TASK_FALLBACKS, LLMExecutionResult, RequestType
+from src.llm_models.circuit_breaker import get_llm_circuit_breaker
 
 install(extra_lines=3)
 
@@ -198,6 +199,20 @@ class LLMOrchestrator(LLMGenerationMixin, LLMRetryMixin, LLMRequestBuildMixin):
                 model_name=model_name,
             )
             last_model_name = model_info.name
+            provider_key = str(getattr(api_provider, "name", "") or model_info.name)
+            circuit_permit = get_llm_circuit_breaker().try_acquire(provider_key, model_info.name)
+            if not circuit_permit.allowed:
+                logger.warning(
+                    "跳过熔断中的 API Provider",
+                    provider=provider_key,
+                    model=model_info.name,
+                    reason=circuit_permit.reason,
+                )
+                failed_models_this_request.add(model_info.name)
+                last_exception = RuntimeError(
+                    f"API Provider '{provider_key}' 熔断中: {circuit_permit.reason}"
+                )
+                continue
             message_list = []
             if message_factory:
                 parameter_count = len(inspect.signature(message_factory).parameters)
@@ -241,6 +256,7 @@ class LLMOrchestrator(LLMGenerationMixin, LLMRetryMixin, LLMRequestBuildMixin):
                 if response_usage := response.usage:
                     total_tokens += response_usage.total_tokens
                 self.model_usage[model_info.name] = (total_tokens, penalty, usage_penalty - 1)
+                get_llm_circuit_breaker().record_success(circuit_permit)
                 return LLMExecutionResult(api_response=response, model_info=model_info)
 
             except ReqAbortException as e:
@@ -254,6 +270,7 @@ class LLMOrchestrator(LLMGenerationMixin, LLMRetryMixin, LLMRequestBuildMixin):
 
             except ModelAttemptFailed as e:
                 last_exception = e.original_exception or e
+                get_llm_circuit_breaker().record_failure(circuit_permit, str(e))
                 logger.warning(f"模型 '{model_info.name}' 尝试失败，切换到下一个模型。原因: {e}")
                 total_tokens, penalty, usage_penalty = self.model_usage[model_info.name]
                 self.model_usage[model_info.name] = (total_tokens, penalty + 1, usage_penalty - 1)
