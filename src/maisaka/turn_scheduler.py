@@ -66,14 +66,14 @@ class MessageTurnScheduler:
             runtime.session_id,
             is_group_chat=runtime.chat_stream.is_group_session,
         ):
-            logger.debug(f"{runtime.log_prefix} 当前不在 focus 状态，跳过 Maisaka 决策调度")
+            logger.debug("{runtime_log_prefix} 当前不在 focus 状态，跳过 Maisaka 决策调度", runtime_log_prefix=runtime.log_prefix)
             return
 
         if runtime._agent_state == runtime._STATE_WAIT:
             if not runtime._is_reply_frequency_silent():
                 if runtime.chat_stream.is_group_session:
                     return
-                logger.info(f"{runtime.log_prefix} 私聊 wait 期间收到新消息，结束等待并进入 Planner")
+                logger.info("{runtime_log_prefix} 私聊 wait 期间收到新消息，结束等待并进入 Planner", runtime_log_prefix=runtime.log_prefix)
                 runtime._enter_running_state()
             else:
                 runtime._enter_stop_state()
@@ -118,12 +118,12 @@ class MessageTurnScheduler:
                 runtime._enqueue_message_turn()
             return
 
-        logger.info(f"{runtime.log_prefix} 回复频率调度: {schedule_detail}")
+        logger.info("{runtime_log_prefix} 回复频率调度: {schedule_detail}", runtime_log_prefix=runtime.log_prefix, schedule_detail=schedule_detail)
         frequency_result = self._frequency_threshold_gate.evaluate(
             pending_count=pending_count,
             trigger_threshold=trigger_threshold,
         )
-        logger.info(f"{runtime.log_prefix} 回复频率调度: {frequency_result.detail}")
+        logger.info("{runtime_log_prefix} 回复频率调度: {frequency_result_detail}", runtime_log_prefix=runtime.log_prefix, frequency_result_detail=frequency_result.detail)
         if frequency_result.should_trigger:
             runtime._enqueue_message_turn()
             return

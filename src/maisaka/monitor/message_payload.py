@@ -80,7 +80,7 @@ def build_monitor_message_media(message: SessionMessage, *, log_prefix: str = ""
     try:
         default_original = resolve_enable_visual_planner()
     except Exception as exc:
-        logger.debug(f"{log_prefix} 解析监控媒体默认展示模式失败: {exc}")
+        logger.debug("{log_prefix} 解析监控媒体默认展示模式失败: {exc}", log_prefix=log_prefix, exc=exc)
         default_original = False
 
     media_items: list[dict[str, Any]] = []

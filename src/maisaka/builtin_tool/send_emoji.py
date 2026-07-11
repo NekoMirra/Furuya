@@ -404,7 +404,7 @@ async def _select_emoji_with_sub_agent(
     try:
         selection = EmojiSelectionResult.model_validate_json(response.content or "")
     except Exception as exc:
-        logger.warning(f"{tool_ctx.runtime.log_prefix} 表情包子代理结果解析失败，将回退到候选首项: {exc}")
+        logger.warning("{tool_ctx_runtime_log_prefix} 表情包子代理结果解析失败，将回退到候选首项: {exc}", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, exc=exc)
         if selection_metadata is not None:
             selection_metadata["monitor_detail"] = _build_send_emoji_monitor_detail(
                 request_messages=PromptCLIVisualizer.build_structured_message_payload(
@@ -439,7 +439,7 @@ async def _select_emoji_with_sub_agent(
 
     emoji_index = int(selection.emoji_index)
     if emoji_index < 1 or emoji_index > len(sampled_emojis):
-        logger.warning(f"{tool_ctx.runtime.log_prefix} 表情包子代理返回了无效序号: {emoji_index!r}，将回退到第 1 张")
+        logger.warning("{tool_ctx_runtime_log_prefix} 表情包子代理返回了无效序号: {emoji_index}，将回退到第 1 张", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, emoji_index=emoji_index)
         emoji_index = 1
 
     return sampled_emojis[emoji_index - 1], ""
@@ -471,7 +471,7 @@ async def handle_tool(
     if isinstance(invocation.arguments, dict):
         requested_emotion = str(invocation.arguments.get("emotion") or "").strip()
 
-    logger.info(f"{tool_ctx.runtime.log_prefix} 触发表情包发送工具")
+    logger.info("{tool_ctx_runtime_log_prefix} 触发表情包发送工具", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix)
 
     try:
         send_result = await send_emoji_for_maisaka(
@@ -490,7 +490,7 @@ async def handle_tool(
             ),
         )
     except Exception as exc:
-        logger.exception(f"{tool_ctx.runtime.log_prefix} 发送表情包时发生异常: {exc}")
+        logger.exception("{tool_ctx_runtime_log_prefix} 发送表情包时发生异常: {exc}", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, exc=exc)
         if _is_missing_visual_model_error(exc):
             structured_result["message"] = _EMOJI_VLM_NOT_CONFIGURED_MESSAGE
         else:
@@ -534,7 +534,7 @@ async def handle_tool(
     structured_result["matched_emotion"] = send_result.matched_emotion
     structured_result["message"] = send_result.message
 
-    logger.warning(f"{tool_ctx.runtime.log_prefix} 表情包发送失败 错误信息={send_result.message}")
+    logger.warning("{tool_ctx_runtime_log_prefix} 表情包发送失败 错误信息={send_result_message}", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, send_result_message=send_result.message)
     return tool_ctx.build_failure_result(
         invocation.tool_name,
         structured_result["message"],

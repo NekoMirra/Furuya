@@ -1,4 +1,4 @@
-﻿"""reply 内置工具。"""
+"""reply 内置工具。"""
 
 from typing import Any, Optional
 import traceback
@@ -280,7 +280,7 @@ async def handle_tool(
             replyer_type="maisaka",
         )
     except Exception:
-        logger.exception(f"{tool_ctx.runtime.log_prefix} 获取回复生成器时发生异常: 目标消息编号={target_message_id}")
+        logger.exception("{tool_ctx_runtime_log_prefix} 获取回复生成器时发生异常: 目标消息编号={target_message_id}", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, target_message_id=target_message_id)
         logger.info(traceback.format_exc())
         return tool_ctx.build_failure_result(
             invocation.tool_name,
@@ -288,7 +288,7 @@ async def handle_tool(
         )
 
     if replyer is None:
-        logger.error(f"{tool_ctx.runtime.log_prefix} 获取 Maisaka 回复生成器失败")
+        logger.error("{tool_ctx_runtime_log_prefix} 获取 Maisaka 回复生成器失败", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix)
         return tool_ctx.build_failure_result(
             invocation.tool_name,
             "Maisaka 回复生成器当前不可用。",
@@ -348,7 +348,7 @@ async def handle_tool(
         reply_result.completion.response_text = reply_text
         reply_result.monitor_detail = build_reply_monitor_detail(reply_result)
         reply_metadata = _build_monitor_metadata(reply_result)
-        logger.exception(f"{tool_ctx.runtime.log_prefix} 解析回复附件失败: {exc}")
+        logger.exception("{tool_ctx_runtime_log_prefix} 解析回复附件失败: {exc}", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, exc=exc)
         return tool_ctx.build_failure_result(
             invocation.tool_name,
             f"解析回复附件失败：{exc}",
@@ -415,7 +415,7 @@ async def handle_tool(
                     )
                 )
     except Exception:
-        logger.exception(f"{tool_ctx.runtime.log_prefix} 发送文字消息时发生异常，目标消息编号={target_message_id}")
+        logger.exception("{tool_ctx_runtime_log_prefix} 发送文字消息时发生异常，目标消息编号={target_message_id}", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, target_message_id=target_message_id)
         return tool_ctx.build_failure_result(
             invocation.tool_name,
             "发送可见回复时发生异常。",

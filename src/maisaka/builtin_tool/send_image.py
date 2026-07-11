@@ -1,4 +1,4 @@
-﻿"""图片发送内置动作。"""
+"""图片发送内置动作。"""
 
 from base64 import b64encode
 from typing import Any, Optional
@@ -86,7 +86,7 @@ async def _load_readable_images(
         try:
             await image.load_image_binary()
         except Exception as exc:
-            logger.warning(f"{tool_ctx.runtime.log_prefix} 加载消息图片失败: msg_id={source_id} error={exc}")
+            logger.warning("{tool_ctx_runtime_log_prefix} 加载消息图片失败: msg_id={source_id} error={exc}", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, source_id=source_id, exc=exc)
 
     readable_images = [image for image in images if image.binary_data]
     if not readable_images:

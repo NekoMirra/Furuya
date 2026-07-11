@@ -1,4 +1,4 @@
-﻿"""Maisaka 对话循环服务。"""
+"""Maisaka 对话循环服务。"""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -963,7 +963,7 @@ class MaisakaChatLoopService:
             try:
                 built_messages = deserialize_prompt_messages(raw_messages)
             except Exception as exc:
-                logger.warning(f"Hook maisaka.planner.before_request 返回的 messages 无法反序列化，已忽略: {exc}")
+                logger.warning("Hook maisaka.planner.before_request 返回的 messages 无法反序列化，已忽略: {exc}", exc=exc)
         if enable_visual_message:
             built_messages = limit_latest_images_in_messages(
                 built_messages,
@@ -1017,7 +1017,7 @@ class MaisakaChatLoopService:
             try:
                 final_tool_calls = deserialize_tool_calls(raw_tool_calls)
             except Exception as exc:
-                logger.warning(f"Hook maisaka.planner.after_response 返回的 tool_calls 无法反序列化，已忽略: {exc}")
+                logger.warning("Hook maisaka.planner.after_response 返回的 tool_calls 无法反序列化，已忽略: {exc}", exc=exc)
         prompt_tokens = self._coerce_int(after_response_kwargs.get("prompt_tokens"), generation_result.prompt_tokens)
         completion_tokens = self._coerce_int(
             after_response_kwargs.get("completion_tokens"),

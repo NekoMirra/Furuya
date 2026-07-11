@@ -244,7 +244,7 @@ async def handle_tool(
             group_id=group_id,
         )
     except Exception as exc:
-        logger.exception(f"{runtime.log_prefix} 长期记忆检索执行异常: {exc}")
+        logger.exception("{runtime_log_prefix} 长期记忆检索执行异常: {exc}", runtime_log_prefix=runtime.log_prefix, exc=exc)
         return tool_ctx.build_failure_result(
             invocation.tool_name,
             f"长期记忆检索失败：{exc}",
@@ -288,7 +288,7 @@ async def handle_tool(
                     f"error={fallback_result.error}"
                 )
         except Exception as exc:
-            logger.warning(f"{runtime.log_prefix} 关键词降级检索异常，回退原结果: {exc}")
+            logger.warning("{runtime_log_prefix} 关键词降级检索异常，回退原结果: {exc}", runtime_log_prefix=runtime.log_prefix, exc=exc)
 
     structured_content: Dict[str, Any] = result.to_dict()
     structured_content.update(

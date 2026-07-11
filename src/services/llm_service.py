@@ -679,5 +679,5 @@ async def generate(request: LLMServiceRequest) -> LLMServiceResult:
         return LLMServiceResult.from_response_result(generation_result)
     except Exception as exc:
         error_message = f"生成内容时出错: {exc}"
-        logger.error(f"[LLMService] {error_message}")
+        logger.error("[LLMService] {error_message}", error_message=error_message)
         return LLMServiceResult.from_error(error_message, str(exc))

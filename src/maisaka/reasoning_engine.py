@@ -1089,7 +1089,7 @@ class MaisakaReasoningEngine:
             raise
         except Exception as exc:
             self._runtime._update_stage_status("错误", str(exc))
-            logger.exception(f"{self._runtime.log_prefix} Maisaka 内部循环发生异常")
+            logger.exception("{runtime_log_prefix} Maisaka 内部循环发生异常", runtime_log_prefix=self._runtime.log_prefix)
             raise
 
     async def _handle_silent_turn(
@@ -1365,7 +1365,7 @@ class MaisakaReasoningEngine:
                     log_prefix=self._runtime.log_prefix,
                 )
             except Exception:
-                logger.exception(f"{self._runtime.log_prefix} 生成聊天回想失败，已跳过本次插入")
+                logger.exception("{runtime_log_prefix} 生成聊天回想失败，已跳过本次插入", runtime_log_prefix=self._runtime.log_prefix)
                 summary_result = None
 
             cycle_detail.time_records["mid_term_memory"] = time.time() - summary_started_at

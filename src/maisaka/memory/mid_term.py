@@ -106,7 +106,7 @@ async def build_mid_term_memory_message(
 
     summary_source_messages = _select_summary_source_messages(removed_messages)
     if not summary_source_messages:
-        logger.debug(f"{log_prefix} 聊天回想跳过: 裁切消息中没有可摘要文本")
+        logger.debug("{log_prefix} 聊天回想跳过: 裁切消息中没有可摘要文本", log_prefix=log_prefix)
         return None
 
     time_range = _build_time_range(summary_source_messages)
@@ -121,7 +121,7 @@ async def build_mid_term_memory_message(
         enable_visual_message=False,
     )
     if len(text_prompt_messages) <= 1:
-        logger.debug(f"{log_prefix} 聊天回想跳过: 摘要输入消息为空")
+        logger.debug("{log_prefix} 聊天回想跳过: 摘要输入消息为空", log_prefix=log_prefix)
         return None
 
     # logger.info(
@@ -344,7 +344,7 @@ async def build_mid_term_memory_reference_message(
     ]
     if not candidates:
         if recalled_keys or recalled_segments:
-            logger.debug(f"{log_prefix} 当前上下文已包含全部匹配的聊天回想参考，跳过重复召回")
+            logger.debug("{log_prefix} 当前上下文已包含全部匹配的聊天回想参考，跳过重复召回", log_prefix=log_prefix)
         return None
 
     from src.services.embedding_service import EmbeddingServiceClient
@@ -361,7 +361,7 @@ async def build_mid_term_memory_reference_message(
         threshold=MID_TERM_MEMORY_DEFAULT_RECALL_THRESHOLD,
     )
     if best_candidate is None:
-        logger.debug(f"{log_prefix} 聊天回想召回未命中阈值")
+        logger.debug("{log_prefix} 聊天回想召回未命中阈值", log_prefix=log_prefix)
         return None
 
     logger.info(
@@ -493,9 +493,9 @@ def _save_mid_term_memory_prompt_preview(
                 "model_name": str(getattr(result, "model_name", "") or ""),
             },
         )
-        logger.debug(f"{log_prefix} 聊天回想生成 Prompt 预览已保存")
+        logger.debug("{log_prefix} 聊天回想生成 Prompt 预览已保存", log_prefix=log_prefix)
     except Exception as exc:
-        logger.debug(f"{log_prefix} 聊天回想生成 Prompt 预览保存失败，已跳过: {exc}")
+        logger.debug("{log_prefix} 聊天回想生成 Prompt 预览保存失败，已跳过: {exc}", log_prefix=log_prefix, exc=exc)
 
 
 def _count_prompt_message_chars(messages: Sequence[Message]) -> int:

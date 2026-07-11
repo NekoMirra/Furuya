@@ -14,16 +14,17 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Default targets for P1.B remaining conversion
+# Default targets for residual simple f-string logger conversion
 TARGETS: list[str] = [
-    "src/plugin_runtime",
-    "src/webui/routers/system.py",
-    "src/webui/routers/config.py",
+    "src/webui/routers/expression.py",
+    "src/webui/routers/memory.py",
+    "src/maisaka",
+    "src/services/llm_service.py",
 ]
 
 LINE_RE = re.compile(
     r"""^(?P<indent>[ \t]*)logger\.(?P<level>info|debug|warning|error|exception|critical)\("""
-    r"""f(?P<q>["'])(?P<body>(?:\\.|(?!(?P=q)).)*)(?P=q)"""
+    r"""f(?P<q>["'])(?P<body>(?:\.|(?!(?P=q)).)*)(?P=q)"""
     r"""(?P<tail>(?:,\s*[^)]*)?)\)\s*$"""
 )
 
@@ -131,8 +132,8 @@ def looks_like_fstring_logger(line: str) -> bool:
     return '(f"' in line or "(f'" in line
 
 
-def convert_file(path: Path) -> tuple[int, int]:
-    """Return (converted_count, skipped_count)."""
+def convert_file(path: Path) -> tuple[int, int, list[str]]:
+    """Return (converted_count, skipped_count, skipped_lines)."""
     raw = path.read_bytes()
     bom = b"\xef\xbb\xbf"
     has_bom = raw.startswith(bom)
@@ -143,7 +144,8 @@ def convert_file(path: Path) -> tuple[int, int]:
     out: list[str] = []
     converted = 0
     skipped = 0
-    for line in original.splitlines(True):
+    skipped_lines: list[str] = []
+    for lineno, line in enumerate(original.splitlines(True), start=1):
         if looks_like_fstring_logger(line) and line.count("logger.") == 1:
             if LINE_RE.match(line.rstrip("\n")):
                 result = convert_line(line)
@@ -153,14 +155,18 @@ def convert_file(path: Path) -> tuple[int, int]:
                     continue
                 if result is None:
                     skipped += 1
+                    skipped_lines.append(f"{path}:{lineno}:{line.rstrip()}")
+            else:
+                # multi-line or unmatched single-line form
+                skipped += 1
+                skipped_lines.append(f"{path}:{lineno}:{line.rstrip()}")
         out.append(line)
 
     if converted:
+        # Always write without BOM
         text_out = "".join(out).encode("utf-8")
-        if has_bom:
-            text_out = bom + text_out
         path.write_bytes(text_out)
-    return converted, skipped
+    return converted, skipped, skipped_lines
 
 
 def iter_targets(entries: list[str]) -> list[Path]:
@@ -182,14 +188,24 @@ def main(argv: list[str] | None = None) -> int:
     files_updated = 0
     total_converted = 0
     total_skipped = 0
+    all_skipped: list[str] = []
     for path in iter_targets(targets):
-        converted, skipped = convert_file(path)
+        converted, skipped, skipped_lines = convert_file(path)
         total_converted += converted
         total_skipped += skipped
+        all_skipped.extend(skipped_lines)
         if converted:
             files_updated += 1
-            print(f"updated {path.relative_to(ROOT)} conversions={converted} skipped={skipped}")
+        if converted or skipped:
+            print(
+                f"{'updated' if converted else 'scanned'} "
+                f"{path.relative_to(ROOT)} conversions={converted} skipped={skipped}"
+            )
     print(f"files={files_updated} lines={total_converted} skipped={total_skipped}")
+    if all_skipped:
+        print("--- skipped hard cases ---")
+        for item in all_skipped:
+            print(item)
     return 0
 
 

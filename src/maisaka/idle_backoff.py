@@ -90,6 +90,6 @@ class IdleBackoffController:
             )
             return False
 
-        logger.debug(f"{runtime.log_prefix} 空闲退避中，延迟 {remaining_seconds:.2f} 秒后再检查")
+        logger.debug("{runtime_log_prefix} 空闲退避中，延迟 {remaining_seconds} 秒后再检查", runtime_log_prefix=runtime.log_prefix, remaining_seconds=remaining_seconds)
         runtime._defer_message_turn_check(remaining_seconds)
         return True

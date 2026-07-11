@@ -239,7 +239,7 @@ def _jargon_in_scope(session_id_dict: str, related_session_ids: set[str]) -> boo
     try:
         parsed_session_counts = json.loads(session_id_dict) if session_id_dict else {}
     except (json.JSONDecodeError, TypeError) as exc:
-        logger.warning(f"解析黑话 session_id_dict 失败，已跳过该条黑话: {exc}")
+        logger.warning("解析黑话 session_id_dict 失败，已跳过该条黑话: {exc}", exc=exc)
         return False
     if not isinstance(parsed_session_counts, dict):
         return False

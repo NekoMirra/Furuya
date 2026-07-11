@@ -75,7 +75,7 @@ class HeuristicMemoryInjector:
 
         session = chat_manager.get_existing_session_by_session_id(session_id)
         if session is None:
-            logger.debug(f"启发式记忆跳过：无法解析真实聊天流 session_id={session_id!r}")
+            logger.debug("启发式记忆跳过：无法解析真实聊天流 session_id={session_id}", session_id=session_id)
             return ""
 
         window_size = max(1, int(getattr(config, "heuristic_memory_recall_window_size", 20) or 20))
@@ -134,7 +134,7 @@ class HeuristicMemoryInjector:
             )
         except Exception as exc:
             self.clear_session_reference(session.session_id)
-            logger.debug(f"启发式记忆自然拉起失败，已跳过: {exc}", exc_info=True)
+            logger.debug("启发式记忆自然拉起失败，已跳过: {exc}", exc=exc, exc_info=True)
             return ""
 
         state.last_recall_at = now
@@ -232,7 +232,7 @@ class HeuristicMemoryInjector:
                 timeout_ms=10000,
             )
         except Exception as exc:
-            logger.debug(f"启发式记忆命中来源解析失败，已按未知来源处理: {exc}")
+            logger.debug("启发式记忆命中来源解析失败，已按未知来源处理: {exc}", exc=exc)
             return {}
         if not isinstance(payload, dict) or not bool(payload.get("success", False)):
             return {}

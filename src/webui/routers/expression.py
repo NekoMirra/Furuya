@@ -710,7 +710,7 @@ def cleanup_legacy_db_upload(db_path: str) -> None:
     try:
         upload_path.unlink()
     except OSError as e:
-        logger.warning(f"删除旧版导入临时文件失败: {e}")
+        logger.warning("删除旧版导入临时文件失败: {e}", e=e)
 
 
 def legacy_table_exists(connection: sqlite3.Connection, table_name: str) -> bool:
@@ -879,7 +879,7 @@ def get_chat_names_batch(chat_ids: List[str]) -> Dict[str, str]:
         for chat_id in chat_ids:
             result[chat_id] = get_chat_name(chat_id)
     except Exception as e:
-        logger.warning(f"批量获取聊天名称失败: {e}")
+        logger.warning("批量获取聊天名称失败: {e}", e=e)
     return result
 
 
@@ -1002,7 +1002,7 @@ async def get_chat_list(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取聊天列表失败: {e}")
+        logger.exception("获取聊天列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取聊天列表失败: {str(e)}") from e
 
 
@@ -1031,7 +1031,7 @@ async def get_chat_targets(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取导入目标聊天流失败: {e}")
+        logger.exception("获取导入目标聊天流失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取导入目标聊天流失败: {str(e)}") from e
 
 
@@ -1082,7 +1082,7 @@ async def get_expression_groups(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表达共享组失败: {e}")
+        logger.exception("获取表达共享组失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表达共享组失败: {str(e)}") from e
 
 
@@ -1183,7 +1183,7 @@ async def get_expression_clusters() -> ExpressionClusterListResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表达聚类失败: {e}")
+        logger.exception("获取表达聚类失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表达聚类失败: {str(e)}") from e
 
 
@@ -1221,7 +1221,7 @@ async def get_expression_cluster_members(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表达聚类成员失败: {e}")
+        logger.exception("获取表达聚类成员失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表达聚类成员失败: {str(e)}") from e
 
 
@@ -1324,7 +1324,7 @@ async def get_expression_list(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表达方式列表失败: {e}")
+        logger.exception("获取表达方式列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表达方式列表失败: {str(e)}") from e
 
 
@@ -1363,7 +1363,7 @@ async def export_expressions(request: ExpressionExportRequest) -> ExpressionExpo
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"导出表达方式失败: {e}")
+        logger.exception("导出表达方式失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"导出表达方式失败: {str(e)}") from e
 
 
@@ -1429,7 +1429,7 @@ async def import_expressions(request: ExpressionImportRequest) -> ExpressionImpo
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"导入表达方式失败: {e}")
+        logger.exception("导入表达方式失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"导入表达方式失败: {str(e)}") from e
 
 
@@ -1445,13 +1445,13 @@ async def clear_expressions(request: ExpressionClearRequest) -> ExpressionClearR
                 session.exec(delete(Expression).where(col(Expression.session_id) == chat_id))
 
         deleted_count = len(existing_ids)
-        logger.info(f"清除聊天流表达方式完成: chat_id={chat_id}, deleted={deleted_count}")
+        logger.info("清除聊天流表达方式完成: chat_id={chat_id}, deleted={deleted_count}", chat_id=chat_id, deleted_count=deleted_count)
         return ExpressionClearResponse(message=f"成功清除 {deleted_count} 个表达方式", deleted_count=deleted_count)
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"清除表达方式失败: {e}")
+        logger.exception("清除表达方式失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"清除表达方式失败: {str(e)}") from e
 
 
@@ -1466,10 +1466,10 @@ async def preview_legacy_expression_import(
     except HTTPException:
         raise
     except sqlite3.Error as e:
-        logger.exception(f"读取旧版表达方式数据库失败: {e}")
+        logger.exception("读取旧版表达方式数据库失败: {e}", e=e)
         raise HTTPException(status_code=400, detail=f"读取旧版表达方式数据库失败: {str(e)}") from e
     except Exception as e:
-        logger.exception(f"预览旧版表达方式导入失败: {e}")
+        logger.exception("预览旧版表达方式导入失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"预览旧版表达方式导入失败: {str(e)}") from e
 
 
@@ -1485,10 +1485,10 @@ async def preview_legacy_expression_import_file(
     except HTTPException:
         raise
     except sqlite3.Error as e:
-        logger.exception(f"读取上传的旧版表达方式数据库失败: {e}")
+        logger.exception("读取上传的旧版表达方式数据库失败: {e}", e=e)
         raise HTTPException(status_code=400, detail=f"读取上传的旧版表达方式数据库失败: {str(e)}") from e
     except Exception as e:
-        logger.exception(f"预览上传旧版表达方式导入失败: {e}")
+        logger.exception("预览上传旧版表达方式导入失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"预览上传旧版表达方式导入失败: {str(e)}") from e
 
 
@@ -1597,10 +1597,10 @@ async def import_legacy_expressions(request: LegacyExpressionImportRequest) -> L
     except HTTPException:
         raise
     except sqlite3.Error as e:
-        logger.exception(f"读取旧版表达方式数据库失败: {e}")
+        logger.exception("读取旧版表达方式数据库失败: {e}", e=e)
         raise HTTPException(status_code=400, detail=f"读取旧版表达方式数据库失败: {str(e)}") from e
     except Exception as e:
-        logger.exception(f"导入旧版表达方式失败: {e}")
+        logger.exception("导入旧版表达方式失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"导入旧版表达方式失败: {str(e)}") from e
 
 
@@ -1629,7 +1629,7 @@ async def get_expression_detail(expression_id: int) -> ExpressionDetailResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表达方式详情失败: {e}")
+        logger.exception("获取表达方式详情失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表达方式详情失败: {str(e)}") from e
 
 
@@ -1665,14 +1665,14 @@ async def create_expression(
             expression_id = expression.id
             data = expression_to_response(expression, session)
 
-        logger.info(f"表达方式已创建: ID={expression_id}, situation={request.situation}")
+        logger.info("表达方式已创建: ID={expression_id}, situation={request_situation}", expression_id=expression_id, request_situation=request.situation)
 
         return ExpressionCreateResponse(success=True, message="表达方式创建成功", data=data)
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"创建表达方式失败: {e}")
+        logger.exception("创建表达方式失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"创建表达方式失败: {str(e)}") from e
 
 
@@ -1726,7 +1726,7 @@ async def update_expression(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"更新表达方式失败: {e}")
+        logger.exception("更新表达方式失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"更新表达方式失败: {str(e)}") from e
 
 
@@ -1750,13 +1750,13 @@ async def update_expression_review_status(
             data = expression_to_response(db_expression, session)
 
         message = "已设为人工通过" if request.approved else "已设为拒绝"
-        logger.info(f"表达方式审核状态已更新: ID={expression_id}, approved={request.approved}")
+        logger.info("表达方式审核状态已更新: ID={expression_id}, approved={request_approved}", expression_id=expression_id, request_approved=request.approved)
         return ExpressionUpdateResponse(success=True, message=message, data=data)
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"更新表达方式审核状态失败: {e}")
+        logger.exception("更新表达方式审核状态失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"更新表达方式审核状态失败: {str(e)}") from e
 
 
@@ -1783,14 +1783,14 @@ async def delete_expression(expression_id: int) -> ExpressionDeleteResponse:
 
             session.exec(delete(Expression).where(col(Expression.id) == expression_id))
 
-        logger.info(f"表达方式已删除: ID={expression_id}, situation={situation}")
+        logger.info("表达方式已删除: ID={expression_id}, situation={situation}", expression_id=expression_id, situation=situation)
 
         return ExpressionDeleteResponse(success=True, message=f"成功删除表达方式: {situation}")
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"删除表达方式失败: {e}")
+        logger.exception("删除表达方式失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"删除表达方式失败: {str(e)}") from e
 
 
@@ -1823,21 +1823,21 @@ async def batch_delete_expressions(
 
         # 检查是否有未找到的ID
         if not_found_ids := set(request.ids) - set(found_ids):
-            logger.warning(f"部分表达方式未找到: {not_found_ids}")
+            logger.warning("部分表达方式未找到: {not_found_ids}", not_found_ids=not_found_ids)
 
         # 执行批量删除
         with get_db_session() as session:
             result = session.exec(delete(Expression).where(col(Expression.id).in_(found_ids)))
             deleted_count = result.rowcount or 0
 
-        logger.info(f"批量删除了 {deleted_count} 个表达方式")
+        logger.info("批量删除了 {deleted_count} 个表达方式", deleted_count=deleted_count)
 
         return ExpressionDeleteResponse(success=True, message=f"成功删除 {deleted_count} 个表达方式")
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"批量删除表达方式失败: {e}")
+        logger.exception("批量删除表达方式失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"批量删除表达方式失败: {str(e)}") from e
 
 
@@ -1893,7 +1893,7 @@ async def get_expression_stats(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取统计数据失败: {e}")
+        logger.exception("获取统计数据失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取统计数据失败: {str(e)}") from e
 
 
@@ -1964,7 +1964,7 @@ async def get_review_stats() -> ReviewStatsResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取审核统计失败: {e}")
+        logger.exception("获取审核统计失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取审核统计失败: {str(e)}") from e
 
 
@@ -2061,7 +2061,7 @@ async def get_review_list(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取审核列表失败: {e}")
+        logger.exception("获取审核列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取审核列表失败: {str(e)}") from e
 
 
@@ -2115,7 +2115,7 @@ async def get_expression_review_logs(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表达方式 AI 审核日志失败: {e}")
+        logger.exception("获取表达方式 AI 审核日志失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表达方式 AI 审核日志失败: {str(e)}") from e
 
 
@@ -2192,7 +2192,7 @@ async def approve_expression_review_log(review_log_id: str) -> ExpressionReviewL
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"从表达方式 AI 审核日志恢复失败: {e}")
+        logger.exception("从表达方式 AI 审核日志恢复失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"从表达方式 AI 审核日志恢复失败: {str(e)}") from e
 
 
@@ -2258,7 +2258,7 @@ async def batch_review_expressions(
                 results.append(BatchReviewResultItem(id=item.id, success=False, message=str(e)))
                 failed += 1
 
-        logger.info(f"批量审核完成: 成功 {succeeded}, 失败 {failed}")
+        logger.info("批量审核完成: 成功 {succeeded}, 失败 {failed}", succeeded=succeeded, failed=failed)
 
         return BatchReviewResponse(
             success=True, total=len(request.items), succeeded=succeeded, failed=failed, results=results
@@ -2267,5 +2267,5 @@ async def batch_review_expressions(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"批量审核失败: {e}")
+        logger.exception("批量审核失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"批量审核失败: {str(e)}") from e

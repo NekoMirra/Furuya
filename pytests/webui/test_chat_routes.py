@@ -4,6 +4,7 @@ from typing import Any, Iterator
 import pytest
 
 from src.webui.routers.chat import routes
+from src.webui.services import chat_service
 
 
 class _DetachedGuardPerson:
@@ -51,7 +52,7 @@ async def test_get_persons_by_platform_serializes_before_session_closes(monkeypa
         finally:
             person.closed = True
 
-    monkeypatch.setattr(routes, "get_db_session", fake_get_db_session)
+    monkeypatch.setattr(chat_service, "get_db_session", fake_get_db_session)
 
     response = await routes.get_persons_by_platform(platform="qq", limit=50)
 

@@ -1859,7 +1859,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
             try:
                 return await self._expression_learner.learn_from_context_messages(context_messages)
             except Exception:
-                logger.exception(f"{self.log_prefix} 裁切历史表达学习异常")
+                logger.exception("{log_prefix} 裁切历史表达学习异常", log_prefix=self.log_prefix)
                 return False
 
         async def run_jargon_learning() -> bool:
@@ -1869,21 +1869,21 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
                     self._jargon_miner,
                 )
             except Exception:
-                logger.exception(f"{self.log_prefix} 裁切历史黑话学习异常")
+                logger.exception("{log_prefix} 裁切历史黑话学习异常", log_prefix=self.log_prefix)
                 return False
 
         async def run_behavior_learning() -> bool:
             try:
                 return await self._behavior_learner.learn_from_context_messages(context_messages)
             except Exception:
-                logger.exception(f"{self.log_prefix} 裁切历史行为学习异常")
+                logger.exception("{log_prefix} 裁切历史行为学习异常", log_prefix=self.log_prefix)
                 return False
 
         async def run_high_frequency_learning() -> bool:
             try:
                 updated_count = update_high_frequency_terms_from_context_messages(context_messages)
             except Exception:
-                logger.exception(f"{self.log_prefix} 裁切历史高频词学习异常")
+                logger.exception("{log_prefix} 裁切历史高频词学习异常", log_prefix=self.log_prefix)
                 return False
             if updated_count <= 0:
                 logger.debug("{self_log_prefix} 裁切历史高频词学习未产生词条", self_log_prefix=self.log_prefix)

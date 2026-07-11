@@ -117,7 +117,7 @@ def log_pending_image_recognition_before_text_planner(
         return 0
 
     _PLANNER_PENDING_IMAGE_HASHES.update(pending_image_hashes)
-    logger.info(f"{log_prefix} 非多模态 planner 开始前仍有 {pending_count} 张图片正在等待识别")
+    logger.info("{log_prefix} 非多模态 planner 开始前仍有 {pending_count} 张图片正在等待识别", log_prefix=log_prefix, pending_count=pending_count)
     return pending_count
 
 
@@ -129,14 +129,14 @@ def log_tracked_image_recognition_completed(image_hash: str) -> None:
 
     if image_hash in _PLANNER_PENDING_IMAGE_HASHES:
         _PLANNER_PENDING_IMAGE_HASHES.remove(image_hash)
-        logger.info(f"非多模态 planner 等待中的图片已完成识别，image_hash={image_hash}")
+        logger.info("非多模态 planner 等待中的图片已完成识别，image_hash={image_hash}", image_hash=image_hash)
 
     refreshers = _MONITOR_PENDING_IMAGE_REFRESHERS.pop(image_hash, [])
     for refresher in refreshers:
         try:
             refresher(image_hash)
         except Exception as exc:
-            logger.debug(f"通知 MaiSaka 监控图片占位刷新失败，image_hash={image_hash}: {exc}")
+            logger.debug("通知 MaiSaka 监控图片占位刷新失败，image_hash={image_hash}: {exc}", image_hash=image_hash, exc=exc)
 
 
 def register_monitor_image_placeholder_refresh(image_hash: str, refresher: Callable[[str], None]) -> None:
@@ -153,7 +153,7 @@ def _is_vlm_task_configured() -> bool:
         vlm_models = config_manager.get_model_config().model_task_config.vlm.model_list
         return any(str(model_name).strip() for model_name in vlm_models)
     except Exception as exc:
-        logger.warning(f"读取 VLM 模型配置失败，跳过图片识别等待: {exc}")
+        logger.warning("读取 VLM 模型配置失败，跳过图片识别等待: {exc}", exc=exc)
         return False
 
 
@@ -213,7 +213,7 @@ def _is_image_description_pending(image_hash: str) -> bool:
                 return False
             return not bool(image_record.vlm_processed)
     except Exception as exc:
-        logger.warning(f"读取图片识别状态失败，image_hash={image_hash}: {exc}")
+        logger.warning("读取图片识别状态失败，image_hash={image_hash}: {exc}", image_hash=image_hash, exc=exc)
         return False
 
 
@@ -277,7 +277,7 @@ def _lookup_cached_image_description(image_hash: str) -> str:
                 if image_record.vlm_processed and image_record.description:
                     return str(image_record.description).strip()
     except Exception as exc:
-        logger.warning(f"读取图片缓存描述失败，image_hash={image_hash}: {exc}")
+        logger.warning("读取图片缓存描述失败，image_hash={image_hash}: {exc}", image_hash=image_hash, exc=exc)
 
     return ""
 
@@ -296,6 +296,6 @@ def _lookup_cached_emoji_description(emoji_hash: str) -> str:
                     return ""
                 return str(image_record.description).strip()
     except Exception as exc:
-        logger.warning(f"读取表情缓存描述失败，emoji_hash={emoji_hash}: {exc}")
+        logger.warning("读取表情缓存描述失败，emoji_hash={emoji_hash}: {exc}", emoji_hash=emoji_hash, exc=exc)
 
     return ""

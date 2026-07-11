@@ -69,7 +69,7 @@ async def _enqueue_memory_feedback_task(
             else {},
         )
     except Exception:
-        logger.exception(f"{log_prefix} 反馈纠错任务入队失败: tool_call_id={invocation.call_id}")
+        logger.exception("{log_prefix} 反馈纠错任务入队失败: tool_call_id={invocation_call_id}", log_prefix=log_prefix, invocation_call_id=invocation.call_id)
     else:
         if not bool(enqueue_payload.get("success")):
             logger.debug(

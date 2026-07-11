@@ -299,7 +299,7 @@ async def _broadcast(event: str, data: Dict[str, Any]) -> None:
             data=broadcast_data,
         )
     except Exception as exc:
-        logger.warning(f"MaiSaka 监控事件广播失败: {exc}", exc_info=True)
+        logger.warning("MaiSaka 监控事件广播失败: {exc}", exc=exc, exc_info=True)
 
 
 async def emit_session_start(

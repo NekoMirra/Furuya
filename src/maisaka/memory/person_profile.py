@@ -70,7 +70,7 @@ def _resolve_candidate(
         else:
             person_id = ""
     except Exception as exc:
-        logger.debug(f"解析人物画像候选失败: source={source} user_id={clean_user_id!r} name={clean_person_name!r} err={exc}")
+        logger.debug("解析人物画像候选失败: source={source} user_id={clean_user_id} name={clean_person_name} err={exc}", source=source, clean_user_id=clean_user_id, clean_person_name=clean_person_name, exc=exc)
         return None
 
     if not person_id:
@@ -249,17 +249,17 @@ async def build_person_profile_injection_messages(
                 limit=PROFILE_QUERY_LIMIT,
             )
         except Exception as exc:
-            logger.debug(f"查询人物画像注入内容失败: person_id={candidate.person_id!r} err={exc}")
+            logger.debug("查询人物画像注入内容失败: person_id={candidate_person_id} err={exc}", candidate_person_id=candidate.person_id, exc=exc)
             continue
 
         if not isinstance(payload, dict) or not bool(payload.get("success")):
             error = payload.get("error") if isinstance(payload, dict) else "invalid_payload"
-            logger.debug(f"人物画像注入跳过: person_id={candidate.person_id!r} error={error}")
+            logger.debug("人物画像注入跳过: person_id={candidate_person_id} error={error}", candidate_person_id=candidate.person_id, error=error)
             continue
 
         profile_text = build_profile_injection_text(_extract_profile_text(payload))
         if not profile_text:
-            logger.debug(f"人物画像注入跳过空画像: person_id={candidate.person_id!r}")
+            logger.debug("人物画像注入跳过空画像: person_id={candidate_person_id}", candidate_person_id=candidate.person_id)
             continue
 
         display_name = _profile_display_name(candidate, payload)

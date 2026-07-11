@@ -95,7 +95,7 @@ async def handle_tool(
             f"目标消息不是可展开查看的转发消息，msg_id={target_message_id}",
         )
 
-    logger.info(f"{tool_ctx.runtime.log_prefix} 触发转发消息浏览工具，目标消息编号={target_message_id}")
+    logger.info("{tool_ctx_runtime_log_prefix} 触发转发消息浏览工具，目标消息编号={target_message_id}", tool_ctx_runtime_log_prefix=tool_ctx.runtime.log_prefix, target_message_id=target_message_id)
     try:
         if target_context_message is not None:
             full_content = await _build_full_content_for_context_message(target_context_message)

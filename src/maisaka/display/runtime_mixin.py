@@ -688,4 +688,4 @@ class MaisakaRuntimeDisplayMixin:
         )
 
     def _log_internal_loop_cancelled(self) -> None:
-        logger.info(f"{self.log_prefix} Maisaka 内部循环已取消")
+        logger.info("{log_prefix} Maisaka 内部循环已取消", log_prefix=self.log_prefix)
