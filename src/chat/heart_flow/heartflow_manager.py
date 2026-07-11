@@ -1,5 +1,5 @@
 from collections import OrderedDict
-from typing import Dict
+from typing import Dict, Optional
 
 import asyncio
 import time
@@ -13,6 +13,8 @@ logger = get_logger("heartflow")
 
 HEARTFLOW_ACTIVE_RETENTION_SECONDS = 24 * 60 * 60
 HEARTFLOW_MAX_ACTIVE_CHATS = 100
+# 锁字典容量上限，略大于会话上限，避免锁被频繁淘汰重建。
+HEARTFLOW_MAX_LOCK_ENTRIES = 200
 
 
 class HeartflowManager:
@@ -20,7 +22,7 @@ class HeartflowManager:
 
     def __init__(self) -> None:
         self.heartflow_chat_list: OrderedDict[str, MaisakaHeartFlowChatting] = OrderedDict()
-        self._chat_create_locks: Dict[str, asyncio.Lock] = {}
+        self._chat_create_locks: OrderedDict[str, asyncio.Lock] = OrderedDict()
         self._chat_last_active_at: Dict[str, float] = {}
 
     async def get_or_create_heartflow_chat(self, session_id: str) -> MaisakaHeartFlowChatting:
@@ -31,6 +33,7 @@ class HeartflowManager:
                 return chat
 
             create_lock = self._chat_create_locks.setdefault(session_id, asyncio.Lock())
+            self._chat_create_locks.move_to_end(session_id)
             async with create_lock:
                 if chat := self.heartflow_chat_list.get(session_id):
                     self._touch_chat(session_id)
@@ -45,9 +48,10 @@ class HeartflowManager:
                 self.heartflow_chat_list[session_id] = new_chat
                 self._touch_chat(session_id)
                 await self._evict_over_limit_chats(protected_session_id=session_id)
+                self._evict_over_limit_locks(protected_session_id=session_id)
                 return new_chat
         except Exception as exc:
-            logger.error(f"创建心流聊天 {session_id} 失败: {exc}", exc_info=True)
+            logger.error("创建心流聊天失败", session_id=session_id, error=exc, exc_info=True)
             traceback.print_exc()
             raise
 
@@ -55,6 +59,26 @@ class HeartflowManager:
         """记录会话最近活跃时间，并维护心流实例的 LRU 顺序。"""
         self._chat_last_active_at[session_id] = time.time()
         self.heartflow_chat_list.move_to_end(session_id)
+
+    def _evict_over_limit_locks(self, *, protected_session_id: str) -> None:
+        """按 LRU 淘汰锁字典中的多余项，避免长期运行下无界增长。
+
+        仅淘汰未被持有的锁；持锁中的条目保留到下次清理窗口。
+        """
+        while len(self._chat_create_locks) > HEARTFLOW_MAX_LOCK_ENTRIES:
+            evict_id = self._find_evictable_lock_id(protected_session_id=protected_session_id)
+            if evict_id is None:
+                return
+            self._chat_create_locks.pop(evict_id, None)
+
+    def _find_evictable_lock_id(self, *, protected_session_id: str) -> Optional[str]:
+        """按 LRU 顺序查找可淘汰的锁条目（未持有且非受保护）。"""
+        for lock_id, lock in self._chat_create_locks.items():
+            if lock_id == protected_session_id:
+                continue
+            if not lock.locked():
+                return lock_id
+        return None
 
     async def _evict_over_limit_chats(self, *, protected_session_id: str) -> None:
         """当实例数量超过上限时，仅淘汰 24 小时内无消息的旧会话。"""
@@ -79,17 +103,15 @@ class HeartflowManager:
         """停止并移除指定会话的心流实例。"""
         chat = self.heartflow_chat_list.pop(session_id, None)
         self._chat_last_active_at.pop(session_id, None)
-        lock = self._chat_create_locks.get(session_id)
-        if lock is not None and not lock.locked():
-            self._chat_create_locks.pop(session_id, None)
+        # 锁条目由 _evict_over_limit_locks 统一按 LRU 上限管理，此处不再重复清理。
         if chat is None:
             return
 
         try:
             await chat.stop()
-            logger.info(f"已淘汰心流聊天 {session_id}: reason={reason}")
+            logger.info("已淘汰心流聊天", session_id=session_id, reason=reason)
         except Exception as exc:
-            logger.warning(f"淘汰心流聊天 {session_id} 失败: {exc}", exc_info=True)
+            logger.warning("淘汰心流聊天失败", session_id=session_id, error=exc, exc_info=True)
 
     def adjust_talk_frequency(self, session_id: str, frequency: float) -> None:
         """调整指定聊天流的说话频率。"""
@@ -97,9 +119,9 @@ class HeartflowManager:
         if chat:
             self._touch_chat(session_id)
             chat.adjust_talk_frequency(frequency)
-            logger.info(f"已调整聊天 {session_id} 的说话频率为 {frequency}")
+            logger.info("已调整聊天说话频率", session_id=session_id, frequency=frequency)
         else:
-            logger.warning(f"无法调整频率，未找到 session_id={session_id} 的聊天流")
+            logger.warning("无法调整频率，未找到聊天流", session_id=session_id)
 
 
 heartflow_manager = HeartflowManager()
