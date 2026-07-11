@@ -138,6 +138,8 @@ def _is_builtin_tool_enabled_by_config(entry: BuiltinToolEntry) -> bool:
 
     if entry.name in {"send_emoji", "send_image"} and bool(global_config.experimental.enable_rich_reply):
         return False
+    if entry.name == "find_messages":
+        return bool(getattr(global_config.experimental, "enable_find_messages_tool", True))
     if entry.name in {"fetch_history", "switch_chat"}:
         return bool(global_config.experimental.focus_mode)
     return True

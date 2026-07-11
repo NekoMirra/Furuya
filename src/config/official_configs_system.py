@@ -316,6 +316,57 @@ class DebugConfig(ConfigBase):
     )
     """记录模型 prompt cache 统计，用于性能调试。"""
 
+    enable_llm_response_cache: bool = Field(
+        default=False,
+        json_schema_extra={
+            "label": {
+                "zh_CN": "启用回复内容缓存",
+                "en_US": "Enable response content cache",
+                "ja_JP": "応答コンテンツキャッシュを有効化",
+            },
+            "x-widget": "switch",
+            "x-icon": "database",
+        },
+    )
+    """对相同提示的低温度无工具请求缓存模型回复，降低重复调用成本。"""
+
+    llm_response_cache_ttl_seconds: int = Field(
+        default=900,
+        ge=1,
+        json_schema_extra={
+            "label": {
+                "zh_CN": "回复缓存有效期(秒)",
+                "en_US": "Response cache TTL (seconds)",
+                "ja_JP": "応答キャッシュ有効秒数",
+            },
+            "x-widget": "input",
+            "x-icon": "timer",
+            "x-layout": "inline-right",
+            "x-input-width": "12rem",
+            "advanced": True,
+        },
+    )
+    """内容缓存条目的存活时间。"""
+
+    llm_response_cache_max_entries: int = Field(
+        default=256,
+        ge=1,
+        json_schema_extra={
+            "label": {
+                "zh_CN": "回复缓存最大条数",
+                "en_US": "Response cache max entries",
+                "ja_JP": "応答キャッシュ最大件数",
+            },
+            "x-widget": "input",
+            "x-icon": "hash",
+            "x-layout": "inline-right",
+            "x-input-width": "12rem",
+            "advanced": True,
+        },
+    )
+    """内容缓存最多保留的条目数；超出后淘汰最早过期项。"""
+
+
 class MaimMessageConfig(ConfigBase):
     """maim_message配置类"""
 

@@ -68,23 +68,47 @@ def _env_int(name: str, default: int) -> int:
 def is_response_cache_enabled() -> bool:
     """判断内容缓存是否启用。
 
-    优先读环境变量，其次模块常量。不读取 global_config，
-    以免引入配置升级/热更新耦合（当前无对应官方字段）。
+    优先级：环境变量 MAIBOT_LLM_RESPONSE_CACHE → bot_config.debug.enable_llm_response_cache
+    → 模块常量 ENABLE_LLM_RESPONSE_CACHE。
     """
 
-    return _env_flag("MAIBOT_LLM_RESPONSE_CACHE", ENABLE_LLM_RESPONSE_CACHE)
+    raw = os.environ.get("MAIBOT_LLM_RESPONSE_CACHE")
+    if raw is not None and raw.strip() != "":
+        return raw.strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from src.config.config import global_config
+
+        return bool(global_config.debug.enable_llm_response_cache)
+    except Exception:
+        return ENABLE_LLM_RESPONSE_CACHE
 
 
 def get_response_cache_ttl_seconds() -> float:
     """返回缓存 TTL（秒）。"""
 
-    return max(_env_float("MAIBOT_LLM_RESPONSE_CACHE_TTL_SECONDS", LLM_RESPONSE_CACHE_TTL_SECONDS), 1.0)
+    raw = os.environ.get("MAIBOT_LLM_RESPONSE_CACHE_TTL_SECONDS")
+    if raw is not None and raw.strip() != "":
+        return max(float(raw), 1.0)
+    try:
+        from src.config.config import global_config
+
+        return max(float(global_config.debug.llm_response_cache_ttl_seconds), 1.0)
+    except Exception:
+        return max(float(LLM_RESPONSE_CACHE_TTL_SECONDS), 1.0)
 
 
 def get_response_cache_max_entries() -> int:
     """返回缓存最大条目数。"""
 
-    return max(_env_int("MAIBOT_LLM_RESPONSE_CACHE_MAX_ENTRIES", LLM_RESPONSE_CACHE_MAX_ENTRIES), 1)
+    raw = os.environ.get("MAIBOT_LLM_RESPONSE_CACHE_MAX_ENTRIES")
+    if raw is not None and raw.strip() != "":
+        return max(int(raw), 1)
+    try:
+        from src.config.config import global_config
+
+        return max(int(global_config.debug.llm_response_cache_max_entries), 1)
+    except Exception:
+        return max(int(LLM_RESPONSE_CACHE_MAX_ENTRIES), 1)
 
 
 @dataclass(slots=True)

@@ -656,6 +656,21 @@ class ExperimentalConfig(ConfigBase):
     )
     """当前关注的聊天多久没继续处理后，允许被其他聊天唤醒。"""
 
+    enable_find_messages_tool: bool = Field(
+        default=True,
+        json_schema_extra={
+            "label": {
+                "zh_CN": "启用 find_messages 工具",
+                "en_US": "Enable find_messages tool",
+                "ja_JP": "find_messages ツールを有効化",
+            },
+            "x-widget": "switch",
+            "x-icon": "search",
+        },
+    )
+    """允许模型随时从消息库调取历史（含跨会话）；关闭后模型侧不暴露该工具。"""
+
+
 class MessageReceiveConfig(ConfigBase):
     """消息接收配置类"""
 
