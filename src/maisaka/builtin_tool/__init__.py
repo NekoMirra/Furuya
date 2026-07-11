@@ -13,6 +13,8 @@ from src.maisaka.focus import focus_mode_manager
 from .context import BuiltinToolRuntimeContext
 from .fetch_history import get_tool_spec as get_fetch_history_tool_spec
 from .fetch_history import handle_tool as handle_fetch_history_tool
+from .find_messages import get_tool_spec as get_find_messages_tool_spec
+from .find_messages import handle_tool as handle_find_messages_tool
 from .query_memory import get_tool_spec as get_query_memory_tool_spec
 from .query_memory import handle_tool as handle_query_memory_tool
 from .query_person_profile import get_tool_spec as get_query_person_profile_tool_spec
@@ -96,6 +98,12 @@ BUILTIN_TOOL_ENTRIES: List[BuiltinToolEntry] = [
     BuiltinToolEntry("send_emoji", get_send_emoji_tool_spec, handle_send_emoji_tool, stage="action"),
     BuiltinToolEntry("send_image", get_send_image_tool_spec, handle_send_image_tool, stage="action"),
     BuiltinToolEntry("tool_search", get_tool_search_tool_spec, handle_tool_search_tool, stage="action"),
+    BuiltinToolEntry(
+        "find_messages",
+        get_find_messages_tool_spec,
+        handle_find_messages_tool,
+        stage="action",
+    ),
     BuiltinToolEntry(
         "fetch_history",
         get_fetch_history_tool_spec,

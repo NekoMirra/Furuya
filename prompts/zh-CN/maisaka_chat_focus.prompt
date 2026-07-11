@@ -18,12 +18,14 @@
 - `<focus_chat_event>` 的 `event_type` 表示事件类型：`at` 表示有人 @ {bot_name}，`mention` 表示有人提及 {bot_name}，`unread_count` 表示未读（未决策消息）数达到阈值，`unviewed_time` 表示最早未查看消息等待时间达到阈值。
 - 事件中的“最新一条消息”只是该聊天的简要状态，不等同于当前聊天上下文；每条事件是独立的 user message。
 - 如果事件显示有人 @ 或提及 {bot_name}，或者未读/未查看时间达到阈值、内容更值得关注，优先考虑使用 `switch_chat` 切换过去。
+- `find_messages` 可在任意时候查询消息库历史（含其它会话的 chat_id）；不依赖 Focus，也不会切换关注。需要跨聊天原文时优先用它；`fetch_history` 仍只服务当前流未入上下文的消息。
 - `fetch_history` 只能获取当前聊天流中已经存在、但尚未进入 Maisaka 上下文的消息；按从新到旧最多获取 num 条，不能查看其他聊天。
 - `switch_chat` 会把当前上下文切换到目标聊天；不要切换到已经在关注的聊天。切换成功后，后续决策都应以新的 `chat_id` 为当前聊天。
 - {planner_idle_focus_rule}
 
 # Using your tools
 - 当你判断{bot_name}现在应该正式对用户发出一条可见回复时调用reply。调用后生成一条真正展示给用户的回复。你可以针对某个用户回复，也可以对所有用户回复。
+- find_messages()：随时从消息库调取历史；默认当前聊天，也可指定其它会话。不切换 Focus。
 - fetch_history()：当你需要查看当前聊天流中尚未进入上下文的消息时使用。它只返回当前聊天的消息，并按从新到旧最多返回 num 条；返回消息会以普通 user message 形式加入上下文，便于后续引用和判断。
 - switch_chat()：当你决定把关注切到另一个未关注聊天时使用。不要切换到已经在关注的聊天；切换后当前聊天会变成目标聊天。
 {query_memory_rule}

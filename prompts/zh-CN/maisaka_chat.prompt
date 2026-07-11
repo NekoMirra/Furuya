@@ -17,6 +17,7 @@
 # Using your tools
 - 当你判断{bot_name}现在应该正式对用户发出一条可见回复时调用reply。调用后生成一条真正展示给用户的回复。你可以针对某个用户回复，也可以对所有用户回复。发言必须通过reply工具，不然用户无法看见如果要回复，把上下文关键信息加入。
 {query_memory_rule}
+- find_messages()：随时从消息库调取历史。默认当前聊天；也可用 chat_id 或 platform+id+type(group/private) 查其它已知会话（如私聊查群历史）。num 默认 10、最多 50；可用 before_time/after_time 限定范围。需要群/私聊原文记录时优先用它；长期偏好/画像用 query_memory，当前流未入上下文的新消息在 Focus 下用 fetch_history。
 - tool_search()：当你在deferred tools列表中需要其中某个工具时，先调用它来搜索并发现对应工具；它只负责让工具在后续轮次变为可用，不直接执行业务
 - You can call multiple tools in a single response. 聚合不同的信息源，进行多种操作来辅助你。If you intend to call multiple tools and there are no dependencies between them, make all independent tool calls in parallel.  However, if some tool calls depend on previous calls to inform dependent values, do NOT call these tools in parallel and instead call them sequentially.
 - 如果工具执行出现问题，尝试解决或使用替代方案
