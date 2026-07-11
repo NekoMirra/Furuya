@@ -40,7 +40,7 @@ class ReplyerManager:
 
         target_stream = chat_stream or _chat_manager.get_session_by_session_id(stream_id)
         if not target_stream:
-            logger.warning(f"[ReplyerManager] 未找到会话，stream_id={stream_id}")
+            logger.warning("[ReplyerManager] 未找到会话，stream_id={stream_id}", stream_id=stream_id)
             return None
 
         logger.info(
@@ -55,14 +55,14 @@ class ReplyerManager:
                     request_type=request_type,
                 )
             else:
-                logger.warning(f"[ReplyerManager] 不支持的 replyer_type={replyer_type}")
+                logger.warning("[ReplyerManager] 不支持的 replyer_type={replyer_type}", replyer_type=replyer_type)
                 return None
         except Exception:
-            logger.exception(f"[ReplyerManager] 创建 replyer 失败: cache_key={cache_key}")
+            logger.exception("[ReplyerManager] 创建 replyer 失败: cache_key={cache_key}", cache_key=cache_key)
             raise
 
         self._repliers[cache_key] = replyer
-        logger.debug(f"Replyer 创建完成: cache_key={cache_key}")
+        logger.debug("Replyer 创建完成: cache_key={cache_key}", cache_key=cache_key)
         return replyer
 
 

@@ -141,7 +141,7 @@ class BehaviorPatternMaintenanceService:
                     )
                 return result
         except Exception as exc:
-            logger.error(f"行为表现维护失败: session_id={normalized_session_id} error={exc}")
+            logger.error("行为表现维护失败: session_id={normalized_session_id} error={exc}", normalized_session_id=normalized_session_id, exc=exc)
             return BehaviorPatternMaintenanceResult(session_id=normalized_session_id, skipped_reason="error")
 
     @staticmethod

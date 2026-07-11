@@ -86,9 +86,9 @@ class TelemetryHeartBeatTask(AsyncTask):
                         json={"deploy_time": local_storage["deploy_time"]},
                         timeout=aiohttp.ClientTimeout(total=5),  # 设置超时时间为5秒
                     ) as response:
-                        logger.debug(f"{TELEMETRY_SERVER_URL}/stat/reg_client")
+                        logger.debug("{TELEMETRY_SERVER_URL}/stat/reg_client", TELEMETRY_SERVER_URL=TELEMETRY_SERVER_URL)
                         logger.debug(local_storage["deploy_time"])  # type: ignore
-                        logger.debug(f"Response status: {response.status}")
+                        logger.debug("Response status: {response_status}", response_status=response.status)
 
                         if response.status == 200:
                             data = await response.json()
@@ -96,7 +96,7 @@ class TelemetryHeartBeatTask(AsyncTask):
                                 # 将UUID存储到本地
                                 local_storage["mmc_uuid"] = client_id
                                 self.client_uuid = client_id
-                                logger.info(f"成功获取UUID: {self.client_uuid}")
+                                logger.info("成功获取UUID: {client_uuid}", client_uuid=self.client_uuid)
                                 return True  # 成功获取UUID，返回True
                             else:
                                 logger.error("无效的服务端响应")
@@ -132,7 +132,7 @@ class TelemetryHeartBeatTask(AsyncTask):
             "User-Agent": f"HeartbeatClient/{self.client_uuid[:8]}",  # type: ignore
         }
 
-        logger.debug(f"正在发送心跳到服务器: {self.server_url}")
+        logger.debug("正在发送心跳到服务器: {server_url}", server_url=self.server_url)
         logger.debug(str(headers))
 
         try:
@@ -143,12 +143,12 @@ class TelemetryHeartBeatTask(AsyncTask):
                     json=self.info_dict,
                     timeout=aiohttp.ClientTimeout(total=5),  # 设置超时时间为5秒
                 ) as response:
-                    logger.debug(f"Response status: {response.status}")
+                    logger.debug("Response status: {response_status}", response_status=response.status)
 
                     # 处理响应
                     if 200 <= response.status < 300:
                         # 成功
-                        logger.debug(f"心跳发送成功，状态码: {response.status}")
+                        logger.debug("心跳发送成功，状态码: {response_status}", response_status=response.status)
                     elif response.status == 403:
                         # 403 Forbidden
                         logger.warning(
@@ -249,7 +249,7 @@ class TelemetryStatsUploadTask(AsyncTask):
                         timeout=aiohttp.ClientTimeout(total=15),
                     ) as response:
                         if 200 <= response.status < 300:
-                            logger.debug(f"遥测统计上传成功，状态码: {response.status}")
+                            logger.debug("遥测统计上传成功，状态码: {response_status}", response_status=response.status)
                             return True
                         if response.status == 403:
                             logger.warning("遥测统计上传失败，UUID 可能无效，将在下次重新注册")

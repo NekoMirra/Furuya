@@ -161,12 +161,12 @@ class FileWatcher:
                     try:
                         await self._dispatch_changes(normalized_changes)
                     except Exception as exc:
-                        logger.warning(f"文件变更分发失败: {exc}")
+                        logger.warning("文件变更分发失败: {exc}", exc=exc)
             except asyncio.CancelledError:
                 return
             except Exception as exc:
                 self._stats.restart_count += 1
-                logger.error(f"文件监视器运行异常，将在1秒后重试: {exc}")
+                logger.error("文件监视器运行异常，将在1秒后重试: {exc}", exc=exc)
                 if self._running:
                     await asyncio.sleep(1.0)
 
@@ -198,7 +198,7 @@ class FileWatcher:
             except Exception as exc:
                 self._stats.callbacks_failed += 1
                 self._mark_callback_failure(subscription.subscription_id)
-                logger.warning(f"文件变更回调执行失败（subscription_id={subscription.subscription_id}）: {exc}")
+                logger.warning("文件变更回调执行失败（subscription_id={subscription_subscription_id}）: {exc}", subscription_subscription_id=subscription.subscription_id, exc=exc)
 
     async def _invoke_callback(self, callback: ChangeCallback, changes: Sequence[FileChange]) -> None:
         if asyncio.iscoroutinefunction(callback):

@@ -25,7 +25,7 @@ def migrate_v32_to_v33(context: MigrationExecutionContext) -> None:
     updated_rows = cleanup_jargon_empty_timestamps(context.connection)
     context.advance_progress(records=updated_rows, completed_tables=1, item_name="jargons")
 
-    logger.info(f"v32 -> v33 数据库迁移完成：修复黑话空时间字段 {updated_rows} 条")
+    logger.info("v32 -> v33 数据库迁移完成：修复黑话空时间字段 {updated_rows} 条", updated_rows=updated_rows)
 
 
 def cleanup_jargon_empty_timestamps(connection: Connection) -> int:

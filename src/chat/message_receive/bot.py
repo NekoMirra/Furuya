@@ -235,7 +235,7 @@ class ChatBot:
             try:
                 mutated_message = deserialize_session_message(raw_message)
             except Exception as exc:
-                logger.warning(f"Hook {hook_name} 返回的 message 无法反序列化，已忽略: {exc}")
+                logger.warning("Hook {hook_name} 返回的 message 无法反序列化，已忽略: {exc}", hook_name=hook_name, exc=exc)
         return hook_result, mutated_message
 
     async def _process_commands(self, message: SessionMessage) -> tuple[bool, Optional[str], bool]:
@@ -273,7 +273,7 @@ class ChatBot:
                     matched_groups=dict(matched_groups),
                 )
                 if before_result.aborted:
-                    logger.info(f"命令 {command_name} 被 Hook 中止，跳过命令执行")
+                    logger.info("命令 {command_name} 被 Hook 中止，跳过命令执行", command_name=command_name)
                     return True, None, False
 
                 hook_kwargs = before_result.kwargs
@@ -297,7 +297,7 @@ class ChatBot:
                     )
                     continue_process = not bool(intercept_message_level)
                 except Exception as exc:
-                    logger.error(f"执行命令时出错: {command_name} - {exc}")
+                    logger.error("执行命令时出错: {command_name} - {exc}", command_name=command_name, exc=exc)
                     logger.error(traceback.format_exc())
                     success = False
                     response = str(exc)
@@ -327,16 +327,16 @@ class ChatBot:
                 self._mark_command_message(message, intercept_message_level)
 
                 if success:
-                    logger.info(f"命令执行成功: {command_name} (拦截等级: {intercept_message_level})")
+                    logger.info("命令执行成功: {command_name} (拦截等级: {intercept_message_level})", command_name=command_name, intercept_message_level=intercept_message_level)
                 else:
-                    logger.warning(f"命令执行失败: {command_name} - {response}")
+                    logger.warning("命令执行失败: {command_name} - {response}", command_name=command_name, response=response)
 
                 return True, response, continue_process
 
             return False, None, True
 
         except Exception as e:
-            logger.error(f"处理命令时出错: {e}")
+            logger.error("处理命令时出错: {e}", e=e)
             return False, None, True  # 出错时继续处理消息
 
     @staticmethod
@@ -382,7 +382,7 @@ class ChatBot:
             return False
 
         await self._store_intercepted_command_message(message)
-        logger.info(f"命令处理完成，跳过后续消息处理: {cmd_result}")
+        logger.info("命令处理完成，跳过后续消息处理: {cmd_result}", cmd_result=cmd_result)
         return True
 
     async def handle_notice_message(self, message: SessionMessage) -> bool:
@@ -435,7 +435,7 @@ class ChatBot:
             new_message_id=normalized_actual_message_id,
         )
         if updated:
-            logger.debug(f"收到回送消息ID: {normalized_mmc_message_id} -> {normalized_actual_message_id}")
+            logger.debug("收到回送消息ID: {normalized_mmc_message_id} -> {normalized_actual_message_id}", normalized_mmc_message_id=normalized_mmc_message_id, normalized_actual_message_id=normalized_actual_message_id)
             return
 
         logger.debug(
@@ -467,7 +467,7 @@ class ChatBot:
             await self.receive_message(message)
 
         except Exception as e:
-            logger.error(f"预处理消息失败: {e}")
+            logger.error("预处理消息失败: {e}", e=e)
             traceback.print_exc()
 
     async def receive_message(self, message: SessionMessage) -> None:
@@ -519,7 +519,7 @@ class ChatBot:
                 message,
             )
             if before_process_result.aborted:
-                logger.info(f"消息 {message.message_id} 在预处理前被 Hook 中止")
+                logger.info("消息 {message_message_id} 在预处理前被 Hook 中止", message_message_id=message.message_id)
                 return
 
             group_info = message.message_info.group_info
@@ -544,7 +544,7 @@ class ChatBot:
                 message,
             )
             if after_process_result.aborted:
-                logger.info(f"消息 {message.message_id} 在预处理后被 Hook 中止")
+                logger.info("消息 {message_message_id} 在预处理后被 Hook 中止", message_message_id=message.message_id)
                 return
 
             group_info = message.message_info.group_info
@@ -557,14 +557,14 @@ class ChatBot:
             is_banned, word = MessageUtils.check_ban_words(text)
             if is_banned:
                 chat_name = group_info.group_name if group_info else "私聊"
-                logger.info(f"[{chat_name}]{user_info.user_nickname}:{text}")
-                logger.info(f"[过滤词识别]消息中含有{word}，filtered")
+                logger.info("[{chat_name}]{user_info_user_nickname}:{text}", chat_name=chat_name, user_info_user_nickname=user_info.user_nickname, text=text)
+                logger.info("[过滤词识别]消息中含有{word}，filtered", word=word)
                 return
             is_banned_regex, pattern = MessageUtils.check_ban_regex(text)
             if is_banned_regex:
                 chat_name = group_info.group_name if group_info else "私聊"
-                logger.info(f"[{chat_name}]{user_info.user_nickname}:{text}")
-                logger.info(f"[正则表达式过滤]消息匹配到{pattern}，filtered")
+                logger.info("[{chat_name}]{user_info_user_nickname}:{text}", chat_name=chat_name, user_info_user_nickname=user_info.user_nickname, text=text)
+                logger.info("[正则表达式过滤]消息匹配到{pattern}，filtered", pattern=pattern)
                 return
 
             chat_manager.register_message(message)
@@ -607,7 +607,7 @@ class ChatBot:
             await preprocess()
 
         except Exception as e:
-            logger.error(f"预处理消息失败: {e}")
+            logger.error("预处理消息失败: {e}", e=e)
             traceback.print_exc()
 
 

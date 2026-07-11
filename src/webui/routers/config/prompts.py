@@ -57,7 +57,7 @@ async def list_prompt_files():
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"列出 Prompt 文件失败: {e}", exc_info=True)
+        common.logger.error("列出 Prompt 文件失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"列出 Prompt 文件失败: {str(e)}") from e
 
 
@@ -89,7 +89,7 @@ async def get_prompt_file(language: str, filename: str):
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"读取 Prompt 文件失败: {prompt_path} {e}", exc_info=True)
+        common.logger.error("读取 Prompt 文件失败: {prompt_path} {e}", prompt_path=prompt_path, e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"读取 Prompt 文件失败: {str(e)}") from e
 
 
@@ -114,7 +114,7 @@ async def get_default_prompt_file(language: str, filename: str):
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"读取默认 Prompt 文件失败: {prompt_path} {e}", exc_info=True)
+        common.logger.error("读取默认 Prompt 文件失败: {prompt_path} {e}", prompt_path=prompt_path, e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"读取默认 Prompt 文件失败: {str(e)}") from e
 
 
@@ -241,7 +241,7 @@ async def update_prompt_file(language: str, filename: str, request: schemas.Prom
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"保存 Prompt 文件失败: {prompt_path} {e}", exc_info=True)
+        common.logger.error("保存 Prompt 文件失败: {prompt_path} {e}", prompt_path=prompt_path, e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"保存 Prompt 文件失败: {str(e)}") from e
 
 
@@ -271,7 +271,7 @@ async def reset_prompt_file(language: str, filename: str):
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"恢复 Prompt 默认模板失败: {prompt_path} {e}", exc_info=True)
+        common.logger.error("恢复 Prompt 默认模板失败: {prompt_path} {e}", prompt_path=prompt_path, e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"恢复 Prompt 默认模板失败: {str(e)}") from e
 
 
@@ -329,7 +329,7 @@ async def generate_prompt_persona(request: schemas.PromptGeneratorRequest):
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"Prompt 生成失败: {e}", exc_info=True)
+        common.logger.error("Prompt 生成失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"Prompt 生成失败: {str(e)}") from e
 
 
@@ -342,6 +342,6 @@ async def apply_prompt_generator_blocks(request: schemas.PromptGeneratorApplyReq
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"Prompt 配置块注入失败: {e}", exc_info=True)
+        common.logger.error("Prompt 配置块注入失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"Prompt 配置块注入失败: {str(e)}") from e
 

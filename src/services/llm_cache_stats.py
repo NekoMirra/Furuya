@@ -1301,14 +1301,14 @@ def _write_usage_event(event: Dict[str, int | str | float | bool]) -> None:
     try:
         _write_json_line(_get_usage_log_path(datetime.now()), event)
     except Exception as exc:
-        logger.warning(f"写入 LLM prompt cache 明细失败: {exc}")
+        logger.warning("写入 LLM prompt cache 明细失败: {exc}", exc=exc)
 
 
 def _write_report(stats_snapshot: List[Dict[str, int | str | float]]) -> None:
     try:
         _write_html_report(stats_snapshot)
     except Exception as exc:
-        logger.warning(f"写入 LLM prompt cache HTML 报告失败: {exc}")
+        logger.warning("写入 LLM prompt cache HTML 报告失败: {exc}", exc=exc)
 
 
 def record_llm_cache_usage(

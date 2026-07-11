@@ -18,7 +18,7 @@ async def get_dashboard_data(hours: int = 24) -> DashboardData:
     try:
         return await get_dashboard_statistics(hours=hours)
     except Exception as e:
-        logger.error(f"获取仪表盘数据失败: {e}")
+        logger.error("获取仪表盘数据失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取统计数据失败: {str(e)}") from e
 
 
@@ -30,7 +30,7 @@ async def get_summary(hours: int = 24):
         start_time = now - timedelta(hours=hours)
         return await get_summary_statistics(start_time, now)
     except Exception as e:
-        logger.error(f"获取统计摘要失败: {e}")
+        logger.error("获取统计摘要失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
@@ -42,5 +42,5 @@ async def get_model_stats(hours: int = 24):
         start_time = now - timedelta(hours=hours)
         return await get_model_statistics(start_time, now)
     except Exception as e:
-        logger.error(f"获取模型统计失败: {e}")
+        logger.error("获取模型统计失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=str(e)) from e

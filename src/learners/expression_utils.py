@@ -162,7 +162,7 @@ async def check_expression_suitability(
 
     prompt = await prompt_manager.render_prompt(prompt_template)
 
-    logger.info(f"正在优化表达方式: situation={situation}, style={style}")
+    logger.info("正在优化表达方式: situation={situation}, style={style}", situation=situation, style=style)
 
     generation_result = await judge_llm.generate_response(
         prompt=prompt,
@@ -171,7 +171,7 @@ async def check_expression_suitability(
     )
     response = generation_result.response
 
-    logger.debug(f"评估结果: {response}")
+    logger.debug("评估结果: {response}", response=response)
 
     try:
         evaluation = parse_evaluation_response(response)

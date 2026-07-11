@@ -153,7 +153,7 @@ class GitMirrorConfig:
                 logger.info("配置文件不存在，创建默认配置")
                 self._init_default_mirrors()
         except Exception as e:
-            logger.error(f"加载配置文件失败: {e}")
+            logger.error("加载配置文件失败: {e}", e=e)
             self._init_default_mirrors()
 
     def _init_default_mirrors(self) -> None:
@@ -206,9 +206,9 @@ class GitMirrorConfig:
             with open(self.config_file, "w", encoding="utf-8") as f:
                 json.dump(existing_data, f, indent=2, ensure_ascii=False)
 
-            logger.debug(f"配置已保存到 {self.config_file}")
+            logger.debug("配置已保存到 {config_file}", config_file=self.config_file)
         except Exception as e:
-            logger.error(f"保存配置文件失败: {e}")
+            logger.error("保存配置文件失败: {e}", e=e)
 
     def get_all_mirrors(self) -> List[Dict[str, Any]]:
         """获取所有镜像源"""
@@ -267,7 +267,7 @@ class GitMirrorConfig:
         self.mirrors.append(new_mirror)
         self._save_config()
 
-        logger.info(f"已添加镜像源: {mirror_id} - {name}")
+        logger.info("已添加镜像源: {mirror_id} - {name}", mirror_id=mirror_id, name=name)
         return new_mirror.copy()
 
     def update_mirror(
@@ -303,7 +303,7 @@ class GitMirrorConfig:
                 mirror["updated_at"] = datetime.now().isoformat()
                 self._save_config()
 
-                logger.info(f"已更新镜像源: {mirror_id}")
+                logger.info("已更新镜像源: {mirror_id}", mirror_id=mirror_id)
                 return mirror.copy()
 
         return None
@@ -319,7 +319,7 @@ class GitMirrorConfig:
             if mirror.get("id") == mirror_id:
                 self.mirrors.pop(i)
                 self._save_config()
-                logger.info(f"已删除镜像源: {mirror_id}")
+                logger.info("已删除镜像源: {mirror_id}", mirror_id=mirror_id)
                 return True
 
         return False
@@ -379,17 +379,17 @@ class GitMirrorService:
 
             if result.returncode == 0:
                 version = result.stdout.strip()
-                logger.info(f"检测到 Git: {version} at {git_path}")
+                logger.info("检测到 Git: {version} at {git_path}", version=version, git_path=git_path)
                 return {"installed": True, "version": version, "path": git_path}
             else:
-                logger.warning(f"Git 命令执行失败: {result.stderr}")
+                logger.warning("Git 命令执行失败: {result_stderr}", result_stderr=result.stderr)
                 return {"installed": False, "error": f"Git 命令执行失败: {result.stderr}"}
 
         except subprocess.TimeoutExpired:
             logger.error("Git 版本检测超时")
             return {"installed": False, "error": "Git 版本检测超时"}
         except Exception as e:
-            logger.error(f"检测 Git 时发生错误: {e}")
+            logger.error("检测 Git 时发生错误: {e}", e=e)
             return {"installed": False, "error": f"检测 Git 时发生错误: {str(e)}"}
 
     async def fetch_raw_file(
@@ -420,7 +420,7 @@ class GitMirrorService:
                 - mirror_used: str - 使用的镜像源
                 - attempts: int - 尝试次数
         """
-        logger.info(f"开始获取 Raw 文件: {owner}/{repo}/{branch}/{file_path}")
+        logger.info("开始获取 Raw 文件: {owner}/{repo}/{branch}/{file_path}", owner=owner, repo=repo, branch=branch, file_path=file_path)
 
         if custom_url:
             try:
@@ -463,7 +463,7 @@ class GitMirrorService:
                         loaded_plugins=0,
                     )
                 except Exception as e:
-                    logger.warning(f"推送进度失败: {e}")
+                    logger.warning("推送进度失败: {e}", e=e)
 
             result = await self._fetch_raw_from_mirror(owner, repo, branch, file_path, mirror)
 
@@ -479,7 +479,7 @@ class GitMirrorService:
                             loaded_plugins=0,
                         )
                     except Exception as e:
-                        logger.warning(f"推送进度失败: {e}")
+                        logger.warning("推送进度失败: {e}", e=e)
                 return result
 
             # 失败，记录日志并推送失败信息
@@ -495,7 +495,7 @@ class GitMirrorService:
                         loaded_plugins=0,
                     )
                 except Exception as e:
-                    logger.warning(f"推送进度失败: {e}")
+                    logger.warning("推送进度失败: {e}", e=e)
 
         # 所有镜像源都失败
         return {"success": False, "error": "所有镜像源均失败", "mirror_used": None, "attempts": len(mirrors_to_try)}
@@ -532,7 +532,7 @@ class GitMirrorService:
                     response = await client.get(url)
                     response.raise_for_status()
 
-                    logger.info(f"成功获取文件: {url}")
+                    logger.info("成功获取文件: {url}", url=url)
                     return {
                         "success": True,
                         "data": response.text,
@@ -651,7 +651,7 @@ class GitMirrorService:
                 - mirror_used: str - 使用的镜像源
                 - attempts: int - 尝试次数
         """
-        logger.info(f"开始克隆仓库: {owner}/{repo} 到 {target_path}")
+        logger.info("开始克隆仓库: {owner}/{repo} 到 {target_path}", owner=owner, repo=repo, target_path=target_path)
 
         if custom_url:
             try:
@@ -707,7 +707,7 @@ class GitMirrorService:
                         total_mirrors=total_mirrors,
                     )
                 except Exception as e:
-                    logger.warning(f"推送进度失败: {e}")
+                    logger.warning("推送进度失败: {e}", e=e)
 
             result = await self._clone_from_mirror(
                 owner,
@@ -740,7 +740,7 @@ class GitMirrorService:
                         total_mirrors=total_mirrors,
                     )
                 except Exception as e:
-                    logger.warning(f"推送进度失败: {e}")
+                    logger.warning("推送进度失败: {e}", e=e)
 
         # 所有镜像源都失败
         return {"success": False, "error": "所有镜像源克隆均失败", "mirror_used": None, "attempts": len(mirrors_to_try)}
@@ -808,7 +808,7 @@ class GitMirrorService:
             try:
                 # 确保目标路径不存在
                 if target_path.exists():
-                    logger.warning(f"目标路径已存在，删除: {target_path}")
+                    logger.warning("目标路径已存在，删除: {target_path}", target_path=target_path)
                     shutil.rmtree(target_path, ignore_errors=True)
 
                 # 构建 git clone 命令
@@ -852,7 +852,7 @@ class GitMirrorService:
                             max_attempts=self.max_retries,
                         )
                     except Exception as e:
-                        logger.warning(f"推送进度失败: {e}")
+                        logger.warning("推送进度失败: {e}", e=e)
 
                 # 执行 git clone（在线程池中运行以避免阻塞）
                 loop = asyncio.get_event_loop()
@@ -868,7 +868,7 @@ class GitMirrorService:
                 process = await loop.run_in_executor(None, run_git_clone)
 
                 if process.returncode == 0:
-                    logger.info(f"成功克隆仓库: {url} -> {target_path}")
+                    logger.info("成功克隆仓库: {url} -> {target_path}", url=url, target_path=target_path)
                     if _update_progress:
                         try:
                             await _update_progress(
@@ -885,7 +885,7 @@ class GitMirrorService:
                                 max_attempts=self.max_retries,
                             )
                         except Exception as e:
-                            logger.warning(f"推送进度失败: {e}")
+                            logger.warning("推送进度失败: {e}", e=e)
                     return {
                         "success": True,
                         "path": str(target_path),
@@ -925,7 +925,7 @@ class GitMirrorService:
                                 max_attempts=self.max_retries,
                             )
                         except Exception as e:
-                            logger.warning(f"推送进度失败: {e}")
+                            logger.warning("推送进度失败: {e}", e=e)
 
             except subprocess.TimeoutExpired:
                 last_error = "克隆超时（超过 5 分钟）"
@@ -937,7 +937,7 @@ class GitMirrorService:
 
             except FileNotFoundError:
                 last_error = "Git 未安装或不在 PATH 中"
-                logger.error(f"Git 未找到: {last_error}")
+                logger.error("Git 未找到: {last_error}", last_error=last_error)
                 break  # Git 不存在，不需要重试
 
             except Exception as e:

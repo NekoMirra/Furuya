@@ -155,7 +155,7 @@ def _read_metadata_file(metadata_path: Path) -> dict[str, Any]:
         else:
             metadata = parse_toml(metadata_path.read_text(encoding="utf-8"))
     except Exception as exc:
-        logger.warning(f"读取 Prompt 元信息文件 {metadata_path} 失败：{exc}")
+        logger.warning("读取 Prompt 元信息文件 {metadata_path} 失败：{exc}", metadata_path=metadata_path, exc=exc)
         return {}
 
     return dict(metadata) if isinstance(metadata, dict) else {}
@@ -377,7 +377,7 @@ def _format_prompt_template(name: str, template: str, **kwargs: object) -> str:
         error = KeyError(t("prompt.missing_placeholder", name=name, placeholder=missing_placeholder))
         if is_strict_prompt_i18n_mode():
             raise error from exc
-        logger.error(f"{error}")
+        logger.error("{error}", error=error)
         return template
     except Exception as exc:
         logger.error(t("prompt.format_failed", name=name, error=exc))

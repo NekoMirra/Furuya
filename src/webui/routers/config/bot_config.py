@@ -30,7 +30,7 @@ async def get_bot_config():
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"读取配置文件失败: {e}")
+        common.logger.error("读取配置文件失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"读取配置文件失败: {str(e)}") from e
 
 
@@ -58,7 +58,7 @@ async def update_bot_config(config_data: common.ConfigBody):
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"保存配置文件失败: {e}")
+        common.logger.error("保存配置文件失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"保存配置文件失败: {str(e)}") from e
 
 # ===== 配置节更新接口 =====
@@ -104,12 +104,12 @@ async def update_bot_config_section(section_name: str, section_data: common.Sect
         # 保存配置（格式化数组为多行，保留注释）
         save_toml_with_format(config_data, config_path)
 
-        common.logger.info(f"配置节 '{section_name}' 已更新（保留注释）")
+        common.logger.info("配置节 '{section_name}' 已更新（保留注释）", section_name=section_name)
         return {"success": True, "message": f"配置节 '{section_name}' 已保存"}
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"更新配置节失败: {e}")
+        common.logger.error("更新配置节失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"更新配置节失败: {str(e)}") from e
 
 
@@ -131,7 +131,7 @@ async def get_bot_config_raw():
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"读取配置文件失败: {e}")
+        common.logger.error("读取配置文件失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"读取配置文件失败: {str(e)}") from e
 
 
@@ -161,7 +161,7 @@ async def update_bot_config_raw(raw_content: common.RawContentBody):
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"保存配置文件失败: {e}")
+        common.logger.error("保存配置文件失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"保存配置文件失败: {str(e)}") from e
 
 

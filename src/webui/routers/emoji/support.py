@@ -54,7 +54,7 @@ def _background_generate_thumbnail(source_path: str, file_hash: str) -> None:
     try:
         _generate_thumbnail(source_path, file_hash)
     except Exception as e:
-        logger.warning(f"后台生成缩略图失败 {file_hash}: {e}")
+        logger.warning("后台生成缩略图失败 {file_hash}: {e}", file_hash=file_hash, e=e)
     finally:
         with _generating_lock:
             _generating_thumbnails.discard(file_hash)
@@ -95,9 +95,9 @@ def _generate_thumbnail(source_path: str, file_hash: str) -> Path:
 
                 img.thumbnail(THUMBNAIL_SIZE, Image.Resampling.LANCZOS)
                 img.save(cache_path, "WEBP", quality=THUMBNAIL_QUALITY, method=6)
-                logger.debug(f"生成缩略图: {file_hash} -> {cache_path}")
+                logger.debug("生成缩略图: {file_hash} -> {cache_path}", file_hash=file_hash, cache_path=cache_path)
         except Exception as e:
-            logger.warning(f"生成缩略图失败 {file_hash}: {e}，将返回原图")
+            logger.warning("生成缩略图失败 {file_hash}: {e}，将返回原图", file_hash=file_hash, e=e)
             raise
 
     return cache_path
@@ -131,13 +131,13 @@ def cleanup_orphaned_thumbnails() -> Tuple[int, int]:
             try:
                 cache_file.unlink()
                 cleaned += 1
-                logger.debug(f"清理孤立缩略图: {cache_file.name}")
+                logger.debug("清理孤立缩略图: {cache_file_name}", cache_file_name=cache_file.name)
             except Exception as e:
-                logger.warning(f"清理缩略图失败 {cache_file.name}: {e}")
+                logger.warning("清理缩略图失败 {cache_file_name}: {e}", cache_file_name=cache_file.name, e=e)
         else:
             kept += 1
 
     if cleaned > 0:
-        logger.info(f"清理孤立缩略图: 删除 {cleaned} 个，保留 {kept} 个")
+        logger.info("清理孤立缩略图: 删除 {cleaned} 个，保留 {kept} 个", cleaned=cleaned, kept=kept)
 
     return cleaned, kept

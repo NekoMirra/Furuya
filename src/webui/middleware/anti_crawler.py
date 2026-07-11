@@ -165,7 +165,7 @@ def _parse_allowed_ips(ip_string: str) -> List:
             if pattern:
                 allowed.append(pattern)
             else:
-                logger.warning(f"无效的通配符IP格式，已忽略: {ip_entry}")
+                logger.warning("无效的通配符IP格式，已忽略: {ip_entry}", ip_entry=ip_entry)
             continue
 
         try:
@@ -176,7 +176,7 @@ def _parse_allowed_ips(ip_string: str) -> List:
                 # 精确IP地址
                 allowed.append(ipaddress.ip_address(ip_entry))
         except (ValueError, AttributeError) as e:
-            logger.warning(f"无效的IP白名单条目，已忽略: {ip_entry} ({e})")
+            logger.warning("无效的IP白名单条目，已忽略: {ip_entry} ({e})", ip_entry=ip_entry, e=e)
 
     return allowed
 
@@ -785,7 +785,7 @@ class AntiCrawlerMiddleware(BaseHTTPMiddleware):
 
         # 检测爬虫 User-Agent
         if self.check_user_agent and self._is_crawler_user_agent(user_agent):
-            logger.warning(f"🚫 检测到爬虫请求 - IP: {client_ip}, User-Agent: {user_agent}, Path: {request.url.path}")
+            logger.warning("🚫 检测到爬虫请求 - IP: {client_ip}, User-Agent: {user_agent}, Path: {request_url_path}", client_ip=client_ip, user_agent=user_agent, request_url_path=request.url.path)
             # 根据配置决定是否阻止
             if self.block_on_detect:
                 return PlainTextResponse(
@@ -795,7 +795,7 @@ class AntiCrawlerMiddleware(BaseHTTPMiddleware):
 
         # 检查请求频率限制
         if self.check_rate_limit and self._check_rate_limit(client_ip):
-            logger.warning(f"🚫 请求频率过高 - IP: {client_ip}, User-Agent: {user_agent}, Path: {request.url.path}")
+            logger.warning("🚫 请求频率过高 - IP: {client_ip}, User-Agent: {user_agent}, Path: {request_url_path}", client_ip=client_ip, user_agent=user_agent, request_url_path=request.url.path)
             return PlainTextResponse(
                 "Too Many Requests: Rate limit exceeded",
                 status_code=429,

@@ -87,11 +87,11 @@ def set_auth_cookie(response: Response, token: str, request: Optional[Request] =
         forwarded_proto = request.headers.get("x-forwarded-proto", "").lower()
         if forwarded_proto:
             is_https = forwarded_proto == "https"
-            logger.debug(f"检测到 X-Forwarded-Proto: {forwarded_proto}, is_https={is_https}")
+            logger.debug("检测到 X-Forwarded-Proto: {forwarded_proto}, is_https={is_https}", forwarded_proto=forwarded_proto, is_https=is_https)
         else:
             # 检查 request.url.scheme
             is_https = request.url.scheme == "https"
-            logger.debug(f"检测到 scheme: {request.url.scheme}, is_https={is_https}")
+            logger.debug("检测到 scheme: {request_url_scheme}, is_https={is_https}", request_url_scheme=request.url.scheme, is_https=is_https)
 
         # 如果是 HTTP 连接，强制禁用 secure 标志
         if not is_https and is_secure:

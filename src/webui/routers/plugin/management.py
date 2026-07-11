@@ -60,7 +60,7 @@ def _read_plugin_enabled(plugin_id: str, plugin_path: Path) -> bool:
         with open(config_path, "r", encoding="utf-8") as file_obj:
             config = tomlkit.load(file_obj).unwrap()
     except Exception as exc:
-        logger.warning(f"读取插件 {plugin_id} 启用状态失败，将按启用处理: {exc}")
+        logger.warning("读取插件 {plugin_id} 启用状态失败，将按启用处理: {exc}", plugin_id=plugin_id, exc=exc)
         return True
 
     plugin_config = config.get("plugin") if isinstance(config, dict) else None
@@ -75,7 +75,7 @@ def _get_runtime_plugin_load_statuses() -> Dict[str, str]:
 
         return get_plugin_runtime_manager().get_plugin_load_statuses()
     except Exception as exc:
-        logger.warning(f"获取插件运行时加载状态失败: {exc}")
+        logger.warning("获取插件运行时加载状态失败: {exc}", exc=exc)
         return {}
 
 
@@ -85,7 +85,7 @@ def _get_runtime_plugin_load_failure_reasons() -> Dict[str, str]:
 
         return get_plugin_runtime_manager().get_plugin_load_failure_reasons()
     except Exception as exc:
-        logger.warning(f"获取插件运行时加载失败原因失败: {exc}")
+        logger.warning("获取插件运行时加载失败原因失败: {exc}", exc=exc)
         return {}
 
 
@@ -113,7 +113,7 @@ def _get_runtime_plugin_circuit_statuses() -> Dict[str, Dict[str, Any]]:
 
         return get_plugin_runtime_manager().get_plugin_circuit_statuses()
     except Exception as exc:
-        logger.warning(f"获取插件熔断状态失败: {exc}")
+        logger.warning("获取插件熔断状态失败: {exc}", exc=exc)
         return {}
 
 
@@ -123,7 +123,7 @@ def _is_runtime_loading() -> bool:
 
         return bool(get_plugin_runtime_manager().is_loading)
     except Exception as exc:
-        logger.warning(f"获取插件运行时加载中状态失败: {exc}")
+        logger.warning("获取插件运行时加载中状态失败: {exc}", exc=exc)
         return False
 
 
@@ -300,14 +300,14 @@ async def _release_plugin_runtime_before_delete(plugin_id: str, plugin_path: Pat
 
         return await run_on_main_loop(get_plugin_runtime_manager().reload_plugins_globally([plugin_id], reason="uninstall"))
     except Exception as exc:
-        logger.warning(f"插件 {plugin_id} 删除前运行时卸载失败，将继续尝试删除文件: {exc}")
+        logger.warning("插件 {plugin_id} 删除前运行时卸载失败，将继续尝试删除文件: {exc}", plugin_id=plugin_id, exc=exc)
         return False
 
 
 @router.post("/install")
 async def install_plugin(request: InstallPluginRequest, maibot_session: Optional[str] = Cookie(None)) -> Dict[str, Any]:
     require_plugin_token(maibot_session)
-    logger.info(f"收到安装插件请求: {request.plugin_id}")
+    logger.info("收到安装插件请求: {request_plugin_id}", request_plugin_id=request.plugin_id)
     plugin_id = request.plugin_id
 
     try:
@@ -328,7 +328,7 @@ async def install_plugin(request: InstallPluginRequest, maibot_session: Optional
         target_path, old_format_path = get_plugin_candidate_paths(plugin_id)
         for candidate_path in (target_path, old_format_path):
             if is_plugin_install_residue(candidate_path):
-                logger.warning(f"检测到插件安装残留目录，安装前自动清理: {candidate_path}")
+                logger.warning("检测到插件安装残留目录，安装前自动清理: {candidate_path}", candidate_path=candidate_path)
                 remove_tree(candidate_path)
         if target_path.exists() or old_format_path.exists():
             await update_progress(
@@ -436,7 +436,7 @@ async def install_plugin(request: InstallPluginRequest, maibot_session: Optional
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"安装插件失败: {e}", exc_info=True)
+        logger.error("安装插件失败: {e}", e=e, exc_info=True)
         await update_progress(
             stage="error", progress=0, message="安装失败", operation="install", plugin_id=plugin_id, error=str(e)
         )
@@ -448,7 +448,7 @@ async def uninstall_plugin(
     request: UninstallPluginRequest, maibot_session: Optional[str] = Cookie(None)
 ) -> Dict[str, Any]:
     require_plugin_token(maibot_session)
-    logger.info(f"收到卸载插件请求: {request.plugin_id}")
+    logger.info("收到卸载插件请求: {request_plugin_id}", request_plugin_id=request.plugin_id)
     plugin_id = request.plugin_id
 
     try:
@@ -498,7 +498,7 @@ async def uninstall_plugin(
             plugin_id=plugin_id,
         )
         remove_tree(plugin_path)
-        logger.info(f"成功卸载插件: {plugin_id} ({plugin_name})")
+        logger.info("成功卸载插件: {plugin_id} ({plugin_name})", plugin_id=plugin_id, plugin_name=plugin_name)
         await update_progress(
             stage="success",
             progress=100,
@@ -510,7 +510,7 @@ async def uninstall_plugin(
     except HTTPException:
         raise
     except PermissionError as e:
-        logger.error(f"卸载插件失败（权限错误）: {e}")
+        logger.error("卸载插件失败（权限错误）: {e}", e=e)
         await update_progress(
             stage="error",
             progress=0,
@@ -521,7 +521,7 @@ async def uninstall_plugin(
         )
         raise HTTPException(status_code=500, detail="权限不足，无法删除插件文件") from e
     except Exception as e:
-        logger.error(f"卸载插件失败: {e}", exc_info=True)
+        logger.error("卸载插件失败: {e}", e=e, exc_info=True)
         await update_progress(
             stage="error", progress=0, message="卸载失败", operation="uninstall", plugin_id=plugin_id, error=str(e)
         )
@@ -531,7 +531,7 @@ async def uninstall_plugin(
 @router.post("/update")
 async def update_plugin(request: UpdatePluginRequest, maibot_session: Optional[str] = Cookie(None)) -> Dict[str, Any]:
     require_plugin_token(maibot_session)
-    logger.info(f"收到更新插件请求: {request.plugin_id}")
+    logger.info("收到更新插件请求: {request_plugin_id}", request_plugin_id=request.plugin_id)
     plugin_id = request.plugin_id
 
     try:
@@ -614,7 +614,7 @@ async def update_plugin(request: UpdatePluginRequest, maibot_session: Optional[s
             new_manifest = _validate_updated_manifest(plugin_path, old_manifest_id)
             new_version = str(new_manifest.get("version", "unknown"))
             new_name = str(new_manifest.get("name", plugin_id))
-            logger.info(f"成功更新插件: {plugin_id} {old_version} → {new_version}")
+            logger.info("成功更新插件: {plugin_id} {old_version} → {new_version}", plugin_id=plugin_id, old_version=old_version, new_version=new_version)
             await update_progress(
                 stage="success",
                 progress=100,
@@ -654,7 +654,7 @@ async def update_plugin(request: UpdatePluginRequest, maibot_session: Optional[s
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"更新插件失败: {e}", exc_info=True)
+        logger.error("更新插件失败: {e}", e=e, exc_info=True)
         await update_progress(
             stage="error", progress=0, message="更新失败", operation="update", plugin_id=plugin_id, error=str(e)
         )
@@ -679,20 +679,20 @@ async def get_installed_plugins(maibot_session: Optional[str] = Cookie(None)) ->
 
             manifest_path = resolve_plugin_file_path(plugin_path, "_manifest.json")
             if not manifest_path.exists():
-                logger.warning(f"插件文件夹 {folder_name} 缺少 _manifest.json，跳过")
+                logger.warning("插件文件夹 {folder_name} 缺少 _manifest.json，跳过", folder_name=folder_name)
                 continue
 
             try:
                 manifest = load_manifest_json(manifest_path)
                 if manifest is None:
-                    logger.warning(f"插件文件夹 {folder_name} 的 _manifest.json 不安全或无效，跳过")
+                    logger.warning("插件文件夹 {folder_name} 的 _manifest.json 不安全或无效，跳过", folder_name=folder_name)
                     continue
                 if "name" not in manifest or "version" not in manifest:
-                    logger.warning(f"插件文件夹 {folder_name} 的 _manifest.json 格式无效，跳过")
+                    logger.warning("插件文件夹 {folder_name} 的 _manifest.json 格式无效，跳过", folder_name=folder_name)
                     continue
                 plugin_id = _read_manifest_plugin_id(manifest)
                 if not plugin_id:
-                    logger.warning(f"插件文件夹 {folder_name} 的 _manifest.json 缺少 id，跳过")
+                    logger.warning("插件文件夹 {folder_name} 的 _manifest.json 缺少 id，跳过", folder_name=folder_name)
                     continue
                 enabled = _read_plugin_enabled(plugin_id, plugin_path)
                 runtime_aliases = [plugin_id, str(manifest.get("id", ""))]
@@ -717,9 +717,9 @@ async def get_installed_plugins(maibot_session: Optional[str] = Cookie(None)) ->
                     }
                 )
             except json.JSONDecodeError as e:
-                logger.warning(f"插件 {folder_name} 的 _manifest.json 解析失败: {e}")
+                logger.warning("插件 {folder_name} 的 _manifest.json 解析失败: {e}", folder_name=folder_name, e=e)
             except Exception as e:
-                logger.error(f"读取插件 {folder_name} 信息时出错: {e}")
+                logger.error("读取插件 {folder_name} 信息时出错: {e}", folder_name=folder_name, e=e)
 
         seen_ids: Dict[str, str] = {}
         unique_plugins: List[Dict[str, Any]] = []
@@ -740,14 +740,14 @@ async def get_installed_plugins(maibot_session: Optional[str] = Cookie(None)) ->
         logger.info(f"找到 {len(unique_plugins)} 个已安装插件")
         return {"success": True, "plugins": unique_plugins, "total": len(unique_plugins)}
     except Exception as e:
-        logger.error(f"获取已安装插件列表失败: {e}", exc_info=True)
+        logger.error("获取已安装插件列表失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
 @router.get("/local-readme/{plugin_id}")
 async def get_local_plugin_readme(plugin_id: str, maibot_session: Optional[str] = Cookie(None)) -> Dict[str, Any]:
     require_plugin_token(maibot_session)
-    logger.info(f"获取本地插件 README: {plugin_id}")
+    logger.info("获取本地插件 README: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -760,14 +760,14 @@ async def get_local_plugin_readme(plugin_id: str, maibot_session: Optional[str] 
 
         return {"success": False, "error": "本地未找到 README 文件"}
     except Exception as e:
-        logger.error(f"获取本地 README 失败: {e}", exc_info=True)
+        logger.error("获取本地 README 失败: {e}", e=e, exc_info=True)
         return {"success": False, "error": str(e)}
 
 
 @router.get("/local-changelog/{plugin_id}")
 async def get_local_plugin_changelog(plugin_id: str, maibot_session: Optional[str] = Cookie(None)) -> Dict[str, Any]:
     require_plugin_token(maibot_session)
-    logger.info(f"获取本地插件更新日志: {plugin_id}")
+    logger.info("获取本地插件更新日志: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -780,5 +780,5 @@ async def get_local_plugin_changelog(plugin_id: str, maibot_session: Optional[st
 
         return {"success": False, "error": "本地未找到 CHANGELOG.md 文件"}
     except Exception as e:
-        logger.error(f"获取本地插件更新日志失败: {e}", exc_info=True)
+        logger.error("获取本地插件更新日志失败: {e}", e=e, exc_info=True)
         return {"success": False, "error": str(e)}

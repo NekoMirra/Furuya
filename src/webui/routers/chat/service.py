@@ -105,7 +105,7 @@ class ChatHistoryManager:
             if raw_message is not None and getattr(raw_message, "components", None):
                 segments = serialize_message_sequence(raw_message)
         except Exception as exc:  # 仅记录警告，退化为纯文本
-            logger.debug(f"序列化历史消息段失败，退化为纯文本: {exc}")
+            logger.debug("序列化历史消息段失败，退化为纯文本: {exc}", exc=exc)
             segments = []
 
         is_rich = bool(segments) and not (
@@ -171,7 +171,7 @@ class ChatHistoryManager:
 
                     target_msg = get_message_by_id(str(target_message_id), session_id or None)
                 except Exception as exc:
-                    logger.debug(f"按 ID 回查 reply 目标消息失败: {exc}")
+                    logger.debug("按 ID 回查 reply 目标消息失败: {exc}", exc=exc)
                     target_msg = None
             if target_msg is None:
                 continue
@@ -256,7 +256,7 @@ class ChatHistoryManager:
             )
             return result
         except Exception as exc:
-            logger.error(f"从数据库加载聊天记录失败: {exc}")
+            logger.error("从数据库加载聊天记录失败: {exc}", exc=exc)
             return []
 
     def clear_history(
@@ -286,7 +286,7 @@ class ChatHistoryManager:
             )
             return deleted
         except Exception as exc:
-            logger.error(f"清空聊天记录失败: {exc}")
+            logger.error("清空聊天记录失败: {exc}", exc=exc)
             return 0
 
 
@@ -422,7 +422,7 @@ class ChatConnectionManager:
             if not user_session_ids:
                 del self.user_sessions[session_connection.user_id]
 
-        logger.info(f"WebUI 聊天会话已断开: session={session_id}")
+        logger.info("WebUI 聊天会话已断开: session={session_id}", session_id=session_id)
 
     def disconnect_connection(self, connection_id: str) -> None:
         """断开物理连接下的全部逻辑聊天会话。
@@ -497,7 +497,7 @@ class ChatConnectionManager:
         try:
             await session_connection.sender(message)
         except Exception as exc:
-            logger.error(f"发送聊天消息失败: session={session_id}, error={exc}")
+            logger.error("发送聊天消息失败: session={session_id}, error={exc}", session_id=session_id, exc=exc)
 
     async def broadcast(self, message: Dict[str, Any]) -> None:
         """向全部逻辑聊天会话广播消息。
@@ -707,7 +707,7 @@ def resolve_initial_virtual_identity(
         )
         return virtual_config
     except Exception as exc:
-        logger.warning(f"通过参数配置虚拟身份失败: {exc}")
+        logger.warning("通过参数配置虚拟身份失败: {exc}", exc=exc)
         return None
 
 
@@ -1231,7 +1231,7 @@ async def handle_chat_message(
         )
         await chat_bot.message_process(message_data)
     except Exception as exc:
-        logger.error(f"处理消息时出错: {exc}")
+        logger.error("处理消息时出错: {exc}", exc=exc)
         await send_chat_error(session_id, f"处理消息时出错: {str(exc)}")
     finally:
         await chat_manager.broadcast_to_group(
@@ -1354,7 +1354,7 @@ async def enable_virtual_identity(
         )
         return current_virtual_config
     except Exception as exc:
-        logger.error(f"设置虚拟身份失败: {exc}")
+        logger.error("设置虚拟身份失败: {exc}", exc=exc)
         await send_chat_error(session_id, f"设置虚拟身份失败: {str(exc)}")
         return None
 

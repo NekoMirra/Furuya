@@ -571,7 +571,7 @@ def normalize_jargon_created_by(created_by: Any, jargon_id: Optional[int]) -> Ja
     if created_by in (JargonCreatedBy.AI, JargonCreatedBy.AI.value, None, ""):
         return JargonCreatedBy.AI
 
-    logger.warning(f"黑话记录存在未知创建来源，已按 AI 展示: id={jargon_id}, created_by={created_by!r}")
+    logger.warning("黑话记录存在未知创建来源，已按 AI 展示: id={jargon_id}, created_by={created_by}", jargon_id=jargon_id, created_by=created_by)
     return JargonCreatedBy.AI
 
 
@@ -820,7 +820,7 @@ async def get_jargon_list(
         )
 
     except Exception as e:
-        logger.error(f"获取黑话列表失败: {e}")
+        logger.error("获取黑话列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取黑话列表失败: {str(e)}") from e
 
 
@@ -883,7 +883,7 @@ async def get_chat_list(include_empty: bool = Query(False, description="是否�
         return ChatListResponse(success=True, data=result)
 
     except Exception as e:
-        logger.error(f"获取聊天列表失败: {e}")
+        logger.error("获取聊天列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取聊天列表失败: {str(e)}") from e
 
 
@@ -942,7 +942,7 @@ async def get_jargon_stats() -> JargonStatsResponse:
         )
 
     except Exception as e:
-        logger.error(f"获取黑话统计失败: {e}")
+        logger.error("获取黑话统计失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取黑话统计失败: {str(e)}") from e
 
 
@@ -990,7 +990,7 @@ async def export_jargons(request: JargonExportRequest) -> JargonExportResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"导出黑话失败: {e}")
+        logger.error("导出黑话失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"导出黑话失败: {str(e)}") from e
 
 
@@ -1065,7 +1065,7 @@ async def import_jargons(request: JargonImportRequest) -> JargonImportResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"导入黑话失败: {e}")
+        logger.error("导入黑话失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"导入黑话失败: {str(e)}") from e
 
 
@@ -1093,7 +1093,7 @@ async def get_jargon_detail(jargon_id: int) -> JargonDetailResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"获取黑话详情失败: {e}")
+        logger.error("获取黑话详情失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取黑话详情失败: {str(e)}") from e
 
 
@@ -1152,7 +1152,7 @@ async def create_jargon(request: JargonCreateRequest) -> JargonCreateResponse:
             session.add(jargon)
             session.flush()
 
-            logger.info(f"创建手动黑话成功: id={jargon.id}, content={content}, replaced_ai_count={replaced_ai_count}")
+            logger.info("创建手动黑话成功: id={jargon_id}, content={content}, replaced_ai_count={replaced_ai_count}", jargon_id=jargon.id, content=content, replaced_ai_count=replaced_ai_count)
             data = JargonResponse(**jargon_to_dict(jargon, session))
 
         return JargonCreateResponse(success=True, message="创建成功", data=data)
@@ -1160,7 +1160,7 @@ async def create_jargon(request: JargonCreateRequest) -> JargonCreateResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"创建黑话失败: {e}")
+        logger.error("创建黑话失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"创建黑话失败: {str(e)}") from e
 
 
@@ -1204,7 +1204,7 @@ async def update_jargon(jargon_id: int, request: JargonUpdateRequest) -> JargonU
                 jargon.updated_timestamp = datetime.now()
                 session.add(jargon)
 
-            logger.info(f"更新黑话成功: id={jargon_id}")
+            logger.info("更新黑话成功: id={jargon_id}", jargon_id=jargon_id)
             data = JargonResponse(**jargon_to_dict(jargon, session))
 
         return JargonUpdateResponse(success=True, message="更新成功", data=data)
@@ -1212,7 +1212,7 @@ async def update_jargon(jargon_id: int, request: JargonUpdateRequest) -> JargonU
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"更新黑话失败: {e}")
+        logger.error("更新黑话失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"更新黑话失败: {str(e)}") from e
 
 
@@ -1235,14 +1235,14 @@ async def delete_jargon(jargon_id: int) -> JargonDeleteResponse:
             content = jargon.content
             session.delete(jargon)
 
-            logger.info(f"删除黑话成功: id={jargon_id}, content={content}")
+            logger.info("删除黑话成功: id={jargon_id}, content={content}", jargon_id=jargon_id, content=content)
 
         return JargonDeleteResponse(success=True, message="删除成功", deleted_count=1)
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"删除黑话失败: {e}")
+        logger.error("删除黑话失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"删除黑话失败: {str(e)}") from e
 
 
@@ -1264,7 +1264,7 @@ async def batch_delete_jargons(request: BatchDeleteRequest) -> JargonDeleteRespo
             result = session.exec(delete(Jargon).where(col(Jargon.id).in_(request.ids)))
             deleted_count = result.rowcount or 0
 
-            logger.info(f"批量删除黑话成功: 删除了 {deleted_count} 条记录")
+            logger.info("批量删除黑话成功: 删除了 {deleted_count} 条记录", deleted_count=deleted_count)
 
         return JargonDeleteResponse(
             success=True,
@@ -1275,7 +1275,7 @@ async def batch_delete_jargons(request: BatchDeleteRequest) -> JargonDeleteRespo
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"批量删除黑话失败: {e}")
+        logger.error("批量删除黑话失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"批量删除黑话失败: {str(e)}") from e
 
 
@@ -1305,12 +1305,12 @@ async def batch_set_jargon_status(
                 session.add(jargon)
             updated_count = len(jargons)
 
-            logger.info(f"批量更新黑话状态成功: 更新了 {updated_count} 条记录，is_jargon={is_jargon}")
+            logger.info("批量更新黑话状态成功: 更新了 {updated_count} 条记录，is_jargon={is_jargon}", updated_count=updated_count, is_jargon=is_jargon)
 
         return JargonUpdateResponse(success=True, message=f"成功更新 {updated_count} 条黑话状态")
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"批量更新黑话状态失败: {e}")
+        logger.error("批量更新黑话状态失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"批量更新黑话状态失败: {str(e)}") from e

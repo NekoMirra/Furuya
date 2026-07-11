@@ -352,7 +352,7 @@ def build_profile_tag_mapping(profile: BehaviorScenarioProfile) -> dict[str, flo
                 tag_lookup=tag_lookup,
             )
     except Exception as exc:
-        logger.debug(f"构建行为画像 tag 映射失败: error={exc}")
+        logger.debug("构建行为画像 tag 映射失败: error={exc}", exc=exc)
         return {}
 
 
@@ -667,7 +667,7 @@ def retrieve_behavior_scores_from_scene_clusters(
                 else:
                     behavior_scores.update(spread_behavior_scores)
     except Exception as exc:
-        logger.error(f"行为场景簇检索失败: session_ids={session_ids} mode={active_retrieval_mode} error={exc}")
+        logger.error("行为场景簇检索失败: session_ids={session_ids} mode={active_retrieval_mode} error={exc}", session_ids=session_ids, active_retrieval_mode=active_retrieval_mode, exc=exc)
         return {}
 
     return dict(sorted(behavior_scores.items(), key=lambda item: item[1], reverse=True)[:max_count])
@@ -777,7 +777,7 @@ def debug_retrieve_behavior_scores_from_scene_clusters(
             "retrieval_debug": retrieval_debug,
         }
     except Exception as exc:
-        logger.error(f"行为场景簇调试检索失败: session_ids={session_ids} mode={active_retrieval_mode} error={exc}")
+        logger.error("行为场景簇调试检索失败: session_ids={session_ids} mode={active_retrieval_mode} error={exc}", session_ids=session_ids, active_retrieval_mode=active_retrieval_mode, exc=exc)
         return {
             "retrieval_mode": active_retrieval_mode,
             "descriptors": [],
@@ -831,7 +831,7 @@ def mark_behavior_scene_links_selected(experience_path_id: int) -> None:
             session.add(cluster)
 
     except Exception as exc:
-        logger.error(f"更新行为场景簇选中状态失败: experience_id={experience_path_id} error={exc}")
+        logger.error("更新行为场景簇选中状态失败: experience_id={experience_path_id} error={exc}", experience_path_id=experience_path_id, exc=exc)
 
 
 def apply_behavior_scene_feedback(
@@ -860,7 +860,7 @@ def apply_behavior_scene_feedback(
             session.add(cluster)
 
     except Exception as exc:
-        logger.error(f"更新行为场景簇反馈失败: experience_id={experience_path_id} error={exc}")
+        logger.error("更新行为场景簇反馈失败: experience_id={experience_path_id} error={exc}", experience_path_id=experience_path_id, exc=exc)
 
 
 def _upsert_scene_cluster(

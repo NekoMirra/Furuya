@@ -174,6 +174,6 @@ class EmbeddingServiceClient:
             try:
                 loop.run_until_complete(loop.shutdown_asyncgens())
             except Exception as exc:
-                logger.debug(f"关闭 EmbeddingService 临时异步生成器失败: {exc}")
+                logger.debug("关闭 EmbeddingService 临时异步生成器失败: {exc}", exc=exc)
             asyncio.set_event_loop(None)
             loop.close()

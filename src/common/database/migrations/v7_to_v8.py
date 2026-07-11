@@ -27,7 +27,7 @@ def migrate_v7_to_v8(context: MigrationExecutionContext) -> None:
     migrated_rows = _clear_ai_checked_expressions(connection)
     context.advance_progress(records=migrated_rows, completed_tables=1, item_name="expressions")
 
-    logger.info(f"v7 -> v8 数据库迁移完成: 已将 AI 标记的已审核表达方式改回待人工审核 {migrated_rows} 条")
+    logger.info("v7 -> v8 数据库迁移完成: 已将 AI 标记的已审核表达方式改回待人工审核 {migrated_rows} 条", migrated_rows=migrated_rows)
 
 
 def _count_ai_checked_expressions(connection: Connection) -> int:

@@ -55,7 +55,7 @@ class HeartFCMessageReceiver:
             try:
                 chat = await heartflow_manager.get_or_create_heartflow_chat(message.session_id)
             except Exception as e:
-                logger.error(f"出现错误: {e}")
+                logger.error("出现错误: {e}", e=e)
 
             await MessageUtils.store_message_to_db_async(message)  # 存储消息到数据库
             if chat is not None:
@@ -72,7 +72,7 @@ class HeartFCMessageReceiver:
             # # if not processed_plain_text:
             # # print(message)
 
-            logger.info(f"[{mes_name}]{userinfo.user_nickname}:{message.processed_plain_text}")
+            logger.info("[{mes_name}]{userinfo_user_nickname}:{message_processed_plain_text}", mes_name=mes_name, userinfo_user_nickname=userinfo.user_nickname, message_processed_plain_text=message.processed_plain_text)
 
             # 如果是群聊，获取群号和群昵称
             group_id = None
@@ -90,5 +90,5 @@ class HeartFCMessageReceiver:
             )
 
         except Exception as e:
-            logger.error(f"消息处理失败: {e}")
+            logger.error("消息处理失败: {e}", e=e)
             print(traceback.format_exc())

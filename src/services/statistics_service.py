@@ -7,7 +7,7 @@ from sqlmodel import col, select
 from src.common.database.database import get_db_session
 from src.common.database.database_model import Messages, ModelUsage, OnlineTime, ToolRecord
 from src.common.logger import get_logger
-from src.common.message_repository import count_messages
+from src.common.message_repository import count_messages, count_messages_async
 from src.manager.local_store_manager import local_storage
 from src.webui.schemas.statistics import DashboardData, ModelStatistics, StatisticsSummary, TimeSeriesData
 
@@ -94,7 +94,7 @@ def get_cached_dashboard_statistics(
         expanded_entry = _expand_dashboard_cache_entry(entry, hours=hours, generated_at=float(generated_at))
         return DashboardData.model_validate(expanded_entry)
     except Exception as e:
-        logger.warning(f"读取 WebUI 统计缓存失败，将实时计算: {e}")
+        logger.warning("读取 WebUI 统计缓存失败，将实时计算: {e}", e=e)
         return None
 
 
@@ -262,8 +262,8 @@ async def get_summary_statistics(start_time: datetime, end_time: datetime) -> St
         if end > start:
             summary.online_time += (end - start).total_seconds()
 
-    summary.total_messages = count_messages(start_time=start_time.timestamp(), end_time=end_time.timestamp())
-    summary.total_replies = count_messages(
+    summary.total_messages = await count_messages_async(start_time=start_time.timestamp(), end_time=end_time.timestamp())
+    summary.total_replies = await count_messages_async(
         start_time=start_time.timestamp(),
         end_time=end_time.timestamp(),
         has_reply_to=True,
@@ -479,7 +479,7 @@ def get_earliest_statistics_time(fallback_time: datetime) -> datetime:
                 session.exec(select(func.min(ToolRecord.timestamp))).first(),
             ]
     except Exception as e:
-        logger.warning(f"获取全量统计起始时间失败，将使用回退时间: {e}")
+        logger.warning("获取全量统计起始时间失败，将使用回退时间: {e}", e=e)
         return fallback_time
 
     valid_start_times = [item for item in start_times if isinstance(item, datetime)]

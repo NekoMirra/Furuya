@@ -126,7 +126,7 @@ def is_bot_self(platform: str, user_id: str) -> bool:
 
     if normalized_platform not in _warned_unconfigured_platforms:
         _warned_unconfigured_platforms.add(normalized_platform)
-        logger.warning(f"平台 {normalized_platform} 未配置机器人账号，无法判断用户 {user_id_str} 是否为机器人自己")
+        logger.warning("平台 {normalized_platform} 未配置机器人账号，无法判断用户 {user_id_str} 是否为机器人自己", normalized_platform=normalized_platform, user_id_str=user_id_str)
     return False
 
 
@@ -450,7 +450,7 @@ def split_into_sentences_w_remove_punctuation(text: str) -> list[str]:
         if (normalized_sentence := re.sub(r"[^\S\r\n]*[\r\n]+[^\S\r\n]*", " ", sentence).strip())
     ]
 
-    logger.debug(f"分割并合并后的句子: {final_sentences}")
+    logger.debug("分割并合并后的句子: {final_sentences}", final_sentences=final_sentences)
     return final_sentences
 
 
@@ -521,7 +521,7 @@ def process_llm_response(text: str, enable_splitter: bool = True, enable_chinese
     # 先保护颜文字
     if global_config.response_splitter.enable_kaomoji_protection:
         protected_text, kaomoji_mapping = protect_kaomoji(text)
-        logger.debug(f"保护颜文字后的文本: {protected_text}")
+        logger.debug("保护颜文字后的文本: {protected_text}", protected_text=protected_text)
     else:
         protected_text = text
         kaomoji_mapping = {}
@@ -534,7 +534,7 @@ def process_llm_response(text: str, enable_splitter: bool = True, enable_chinese
     if cleaned_text == "":
         return ["呃呃"]
 
-    logger.debug(f"{text}去除括号处理后的文本: {cleaned_text}")
+    logger.debug("{text}去除括号处理后的文本: {cleaned_text}", text=text, cleaned_text=cleaned_text)
 
     # 对清理后的文本进行进一步处理
     max_length = global_config.response_splitter.max_length * 2
@@ -811,7 +811,7 @@ def get_chat_type_and_target_info(chat_id: str) -> Tuple[bool, Optional["ChatTar
                 try:
                     person = Person(platform=platform, user_id=user_id)
                     if not person.is_known:
-                        logger.warning(f"用户 {user_nickname} 尚未认识")
+                        logger.warning("用户 {user_nickname} 尚未认识", user_nickname=user_nickname)
                         # 如果用户尚未认识，则返回False和None
                         return False, None
                     target_info.is_known = True
@@ -825,9 +825,9 @@ def get_chat_type_and_target_info(chat_id: str) -> Tuple[bool, Optional["ChatTar
 
                 chat_target_info = target_info
         else:
-            logger.warning(f"无法获取 chat_stream for {chat_id} in utils")
+            logger.warning("无法获取 chat_stream for {chat_id} in utils", chat_id=chat_id)
     except Exception as e:
-        logger.error(f"获取聊天类型和目标信息时出错 for {chat_id}: {e}", exc_info=True)
+        logger.error("获取聊天类型和目标信息时出错 for {chat_id}: {e}", chat_id=chat_id, e=e, exc_info=True)
 
     return is_group_chat, chat_target_info
 
@@ -863,9 +863,9 @@ def record_replyer_action_temp(chat_id: str, reason: str, think_level: int) -> N
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(record_data, f, ensure_ascii=False, indent=2)
 
-        logger.debug(f"已记录replyer动作选择: chat_id={chat_id}, think_level={think_level}")
+        logger.debug("已记录replyer动作选择: chat_id={chat_id}, think_level={think_level}", chat_id=chat_id, think_level=think_level)
     except Exception as e:
-        logger.warning(f"记录replyer动作选择失败: {e}")
+        logger.warning("记录replyer动作选择失败: {e}", e=e)
 
 
 def assign_message_ids(messages: List[SessionMessage]) -> List[Tuple[str, SessionMessage]]:

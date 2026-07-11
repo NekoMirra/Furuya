@@ -69,7 +69,7 @@ class UniversalMessageSender:
                     MessageUtils.fill_reply_frequency_if_available(message)
                     db_session.add(message.to_db_instance())
         except Exception as e:
-            logger.error(f"[{message.session_id}] 存储消息 {message.message_id} 时出错：{e}")
+            logger.error("[{message_session_id}] 存储消息 {message_message_id} 时出错：{e}", message_session_id=message.session_id, message_message_id=message.message_id, e=e)
             raise e
 
         return True
@@ -105,7 +105,7 @@ class UniversalMessageSender:
                     # return await self._send_with_fallback(message, message_preview, platform, show_log)
                     return False
                 if show_log:
-                    logger.info(f"已将消息 '{message_preview}' 发往平台'{message.platform}'")
+                    logger.info("已将消息 '{message_preview}' 发往平台'{message_platform}'", message_preview=message_preview, message_platform=message.platform)
                 return True
 
             except Exception:
@@ -170,11 +170,11 @@ class UniversalMessageSender:
 
             # Fallback: 使用 Platform -> API Key 映射
             platform_map = getattr(global_api, "platform_map", {})
-            logger.debug(f"[API Server Fallback] platform_map: {platform_map}, 目标平台：'{platform}'")
+            logger.debug("[API Server Fallback] platform_map: {platform_map}, 目标平台：'{platform}'", platform_map=platform_map, platform=platform)
             target_api_key = platform_map.get(platform)
 
             if not target_api_key:
-                logger.warning(f"[API Server Fallback] 未找到平台'{platform}'的 API Key 映射")
+                logger.warning("[API Server Fallback] 未找到平台'{platform}'的 API Key 映射", platform=platform)
                 if legacy_exception:
                     raise legacy_exception
                 return False
@@ -194,7 +194,7 @@ class UniversalMessageSender:
             # 直接调用 Server 的 send_message 接口，它会自动处理路由
             logger.debug("[API Server Fallback] 正在通过 extra_server 发送消息...")
             results = await extra_server.send_message(api_message)
-            logger.debug(f"[API Server Fallback] 发送结果：{results}")
+            logger.debug("[API Server Fallback] 发送结果：{results}", results=results)
 
             # 检查是否有任何连接发送成功
             if any(results.values()):
@@ -204,10 +204,10 @@ class UniversalMessageSender:
                     )
                 return True
             else:
-                logger.warning(f"[API Server Fallback] 没有连接发送成功，results={results}")
+                logger.warning("[API Server Fallback] 没有连接发送成功，results={results}", results=results)
 
         except Exception as e:
-            logger.error(f"[API Server Fallback] 发生异常：{e}")
+            logger.error("[API Server Fallback] 发生异常：{e}", e=e)
             import traceback
 
             logger.debug(traceback.format_exc())

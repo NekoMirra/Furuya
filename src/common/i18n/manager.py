@@ -89,7 +89,7 @@ class I18nManager:
         try:
             plural_category = select_plural_category(translation_locale, count)
         except Exception as exc:
-            logger.warning(f"为 key '{key}' 选择 plural category 失败: {exc}，已回退到 other")
+            logger.warning("为 key '{key}' 选择 plural category 失败: {exc}，已回退到 other", key=key, exc=exc)
             plural_category = "other"
 
         template = translation_value.get(plural_category) or translation_value.get("other")
@@ -129,7 +129,7 @@ class I18nManager:
         try:
             return format_template(template, **kwargs)
         except Exception as exc:
-            logger.error(f"翻译 key '{key}' 格式化失败: {exc}")
+            logger.error("翻译 key '{key}' 格式化失败: {exc}", key=key, exc=exc)
             return template
 
     def _get_translation_value(self, key: str, locale: str | None) -> tuple[TranslationValue | None, str]:

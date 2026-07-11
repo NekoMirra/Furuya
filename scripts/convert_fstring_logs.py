@@ -1,7 +1,7 @@
 """Convert simple single-line logger f-string calls to structlog-style kwargs.
 
 Only converts:
-  logger.(info|debug|warning|error|exception|critical)(f"...{name}...", ...)
+  [qualifier.]logger / *logger.(info|debug|...)(f"...{name}...", ...)
 
 Skips multi-line, nested braces, complex expressions (calls, ops, comprehensions).
 """
@@ -16,14 +16,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Default targets for residual simple f-string logger conversion
 TARGETS: list[str] = [
-    "src/webui/routers/expression.py",
-    "src/webui/routers/memory.py",
-    "src/maisaka",
-    "src/services/llm_service.py",
+    "src/plugin_runtime",
+    "src/webui",
+    "src/learners",
+    "src/chat",
+    "src/common",
+    "src/services",
+    "src/config",
 ]
 
 LINE_RE = re.compile(
-    r"""^(?P<indent>[ \t]*)logger\.(?P<level>info|debug|warning|error|exception|critical)\("""
+    r"""^(?P<indent>[ 	]*)(?P<logger>(?:[A-Za-z_][\w\.]*\.)?logger|[A-Za-z_]\w*logger)\."""
+    r"""(?P<level>info|debug|warning|error|exception|critical)\("""
     r"""f(?P<q>["'])(?P<body>(?:\.|(?!(?P=q)).)*)(?P=q)"""
     r"""(?P<tail>(?:,\s*[^)]*)?)\)\s*$"""
 )
@@ -90,7 +94,7 @@ def convert_line(line: str) -> str | None:
         # plain f-string without placeholders -> drop f prefix only
         q = m.group("q")
         tail = m.group("tail") or ""
-        new = f"{m.group('indent')}logger.{m.group('level')}({q}{body}{q}{tail})"
+        new = f"{m.group('indent')}{m.group('logger')}.{m.group('level')}({q}{body}{q}{tail})"
         if line.endswith("\n"):
             new += "\n"
         return new
@@ -120,7 +124,7 @@ def convert_line(line: str) -> str | None:
     if tail:
         parts.append(tail)
     q = m.group("q")
-    new = f"{m.group('indent')}logger.{m.group('level')}({q}{msg}{q}, {', '.join(parts)})"
+    new = f"{m.group('indent')}{m.group('logger')}.{m.group('level')}({q}{msg}{q}, {', '.join(parts)})"
     if line.endswith("\n"):
         new += "\n"
     return new
@@ -205,7 +209,10 @@ def main(argv: list[str] | None = None) -> int:
     if all_skipped:
         print("--- skipped hard cases ---")
         for item in all_skipped:
-            print(item)
+            try:
+                print(item)
+            except UnicodeEncodeError:
+                print(item.encode("utf-8", errors="replace").decode("utf-8", errors="replace"))
     return 0
 
 

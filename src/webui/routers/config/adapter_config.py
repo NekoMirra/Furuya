@@ -92,7 +92,7 @@ async def get_adapter_config_path():
         try:
             abs_path = str(_resolve_safe_adapter_config_path(adapter_config_path))
         except HTTPException:
-            common.logger.warning(f"已忽略不安全的适配器配置路径: {adapter_config_path}")
+            common.logger.warning("已忽略不安全的适配器配置路径: {adapter_config_path}", adapter_config_path=adapter_config_path)
             return {"success": True, "path": None}
 
         # 检查文件是否存在并返回最后修改时间
@@ -109,7 +109,7 @@ async def get_adapter_config_path():
             return {"success": True, "path": adapter_config_path, "lastModified": None}
 
     except Exception as e:
-        common.logger.error(f"获取适配器配置路径失败: {e}")
+        common.logger.error("获取适配器配置路径失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取配置路径失败: {str(e)}") from e
 
 
@@ -145,13 +145,13 @@ async def save_adapter_config_path(data: common.PathBody):
         with open(webui_data_path, "w", encoding="utf-8") as f:
             json.dump(webui_data, f, ensure_ascii=False, indent=2)
 
-        common.logger.info(f"适配器配置路径已保存: {save_path}（绝对路径: {abs_path}）")
+        common.logger.info("适配器配置路径已保存: {save_path}（绝对路径: {abs_path}）", save_path=save_path, abs_path=abs_path)
         return {"success": True, "message": "路径已保存"}
 
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"保存适配器配置路径失败: {e}")
+        common.logger.error("保存适配器配置路径失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"保存路径失败: {str(e)}") from e
 
 
@@ -172,13 +172,13 @@ async def get_adapter_config(path: str):
         with open(abs_path, "r", encoding="utf-8") as f:
             content = f.read()
 
-        common.logger.info(f"已读取适配器配置: {path} (绝对路径: {abs_path})")
+        common.logger.info("已读取适配器配置: {path} (绝对路径: {abs_path})", path=path, abs_path=abs_path)
         return {"success": True, "content": content}
 
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"读取适配器配置失败: {e}")
+        common.logger.error("读取适配器配置失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"读取配置失败: {str(e)}") from e
 
 
@@ -211,12 +211,12 @@ async def save_adapter_config(data: common.PathBody):
         with open(abs_path, "w", encoding="utf-8") as f:
             f.write(content)
 
-        common.logger.info(f"适配器配置已保存: {path} (绝对路径: {abs_path})")
+        common.logger.info("适配器配置已保存: {path} (绝对路径: {abs_path})", path=path, abs_path=abs_path)
         return {"success": True, "message": "配置已保存"}
 
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"保存适配器配置失败: {e}")
+        common.logger.error("保存适配器配置失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"保存配置失败: {str(e)}") from e
 

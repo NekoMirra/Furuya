@@ -337,7 +337,7 @@ async def get_plugin_config_bundle(plugin_id: str, maibot_session: Optional[str]
     """一次性返回插件配置页初始化所需的数据，避免重复运行时解析。"""
 
     require_plugin_token(maibot_session)
-    logger.info(f"获取插件配置初始化数据: {plugin_id}")
+    logger.info("获取插件配置初始化数据: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -348,7 +348,7 @@ async def get_plugin_config_bundle(plugin_id: str, maibot_session: Optional[str]
         try:
             runtime_snapshot = await _inspect_plugin_config_via_runtime(plugin_id)
         except ValueError as exc:
-            logger.warning(f"插件 {plugin_id} 配置初始化数据读取失败，将回退到磁盘内容: {exc}")
+            logger.warning("插件 {plugin_id} 配置初始化数据读取失败，将回退到磁盘内容: {exc}", plugin_id=plugin_id, exc=exc)
             runtime_snapshot = None
 
         if runtime_snapshot is not None:
@@ -373,7 +373,7 @@ async def get_plugin_config_bundle(plugin_id: str, maibot_session: Optional[str]
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"获取插件配置初始化数据失败: {e}", exc_info=True)
+        logger.error("获取插件配置初始化数据失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -390,7 +390,7 @@ async def get_plugin_config_schema(plugin_id: str, maibot_session: Optional[str]
     """
 
     require_plugin_token(maibot_session)
-    logger.info(f"获取插件配置 Schema: {plugin_id}")
+    logger.info("获取插件配置 Schema: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -400,7 +400,7 @@ async def get_plugin_config_schema(plugin_id: str, maibot_session: Optional[str]
         try:
             runtime_snapshot = await _inspect_plugin_config_via_runtime(plugin_id)
         except ValueError as exc:
-            logger.warning(f"插件 {plugin_id} 配置 Schema 解析失败，将回退到弱推断: {exc}")
+            logger.warning("插件 {plugin_id} 配置 Schema 解析失败，将回退到弱推断: {exc}", plugin_id=plugin_id, exc=exc)
             runtime_snapshot = None
 
         if runtime_snapshot is not None and runtime_snapshot.config_schema:
@@ -416,7 +416,7 @@ async def get_plugin_config_schema(plugin_id: str, maibot_session: Optional[str]
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"获取插件配置 Schema 失败: {e}", exc_info=True)
+        logger.error("获取插件配置 Schema 失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -433,7 +433,7 @@ async def get_plugin_config_raw(plugin_id: str, maibot_session: Optional[str] = 
     """
 
     require_plugin_token(maibot_session)
-    logger.info(f"获取插件原始配置: {plugin_id}")
+    logger.info("获取插件原始配置: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -449,7 +449,7 @@ async def get_plugin_config_raw(plugin_id: str, maibot_session: Optional[str] = 
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"获取插件原始配置失败: {e}", exc_info=True)
+        logger.error("获取插件原始配置失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -471,7 +471,7 @@ async def update_plugin_config_raw(
     """
 
     require_plugin_token(maibot_session)
-    logger.info(f"更新插件原始配置: {plugin_id}")
+    logger.info("更新插件原始配置: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -486,18 +486,18 @@ async def update_plugin_config_raw(
 
         backup_path = backup_file(config_path, "backup")
         if backup_path is not None:
-            logger.info(f"已备份配置文件: {backup_path}")
+            logger.info("已备份配置文件: {backup_path}", backup_path=backup_path)
 
         config_path.parent.mkdir(parents=True, exist_ok=True)
         with open(config_path, "w", encoding="utf-8") as file_obj:
             file_obj.write(request.config)
 
-        logger.info(f"已更新插件原始配置: {plugin_id}")
+        logger.info("已更新插件原始配置: {plugin_id}", plugin_id=plugin_id)
         return {"success": True, "message": "配置已保存", "note": "配置更改将自动热更新到对应插件"}
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"更新插件原始配置失败: {e}", exc_info=True)
+        logger.error("更新插件原始配置失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -514,7 +514,7 @@ async def get_plugin_config(plugin_id: str, maibot_session: Optional[str] = Cook
     """
 
     require_plugin_token(maibot_session)
-    logger.info(f"获取插件配置: {plugin_id}")
+    logger.info("获取插件配置: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -525,7 +525,7 @@ async def get_plugin_config(plugin_id: str, maibot_session: Optional[str] = Cook
         try:
             runtime_snapshot = await _inspect_plugin_config_via_runtime(plugin_id)
         except ValueError as exc:
-            logger.warning(f"插件 {plugin_id} 配置读取失败，将回退到磁盘内容: {exc}")
+            logger.warning("插件 {plugin_id} 配置读取失败，将回退到磁盘内容: {exc}", plugin_id=plugin_id, exc=exc)
             runtime_snapshot = None
 
         if runtime_snapshot is not None:
@@ -543,7 +543,7 @@ async def get_plugin_config(plugin_id: str, maibot_session: Optional[str] = Cook
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"获取插件配置失败: {e}", exc_info=True)
+        logger.error("获取插件配置失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -565,7 +565,7 @@ async def update_plugin_config(
     """
 
     require_plugin_token(maibot_session)
-    logger.info(f"更新插件配置: {plugin_id}")
+    logger.info("更新插件配置: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -579,7 +579,7 @@ async def update_plugin_config(
             try:
                 runtime_snapshot = await _inspect_plugin_config_via_runtime(plugin_id)
             except ValueError as exc:
-                logger.warning(f"插件 {plugin_id} 保存前配置检查失败，将回退到磁盘内容: {exc}")
+                logger.warning("插件 {plugin_id} 保存前配置检查失败，将回退到磁盘内容: {exc}", plugin_id=plugin_id, exc=exc)
 
             base_config = (
                 dict(runtime_snapshot.normalized_config)
@@ -602,18 +602,18 @@ async def update_plugin_config(
         config_path = get_plugin_config_path(plugin_id, plugin_path)
         backup_path = backup_file(config_path, "backup")
         if backup_path is not None:
-            logger.info(f"已备份配置文件: {backup_path}")
+            logger.info("已备份配置文件: {backup_path}", backup_path=backup_path)
 
         config_path.parent.mkdir(parents=True, exist_ok=True)
         save_toml_with_format(config_data, str(config_path))
-        logger.info(f"已更新插件配置: {plugin_id}")
+        logger.info("已更新插件配置: {plugin_id}", plugin_id=plugin_id)
         return {"success": True, "message": "配置已保存", "note": "配置更改将自动热更新到对应插件"}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"更新插件配置失败: {e}", exc_info=True)
+        logger.error("更新插件配置失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -630,7 +630,7 @@ async def reset_plugin_config(plugin_id: str, maibot_session: Optional[str] = Co
     """
 
     require_plugin_token(maibot_session)
-    logger.info(f"重置插件配置: {plugin_id}")
+    logger.info("重置插件配置: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -642,12 +642,12 @@ async def reset_plugin_config(plugin_id: str, maibot_session: Optional[str] = Co
             return {"success": True, "message": "配置文件不存在，无需重置"}
 
         backup_path = backup_file(config_path, "reset", move_file=True)
-        logger.info(f"已重置插件配置: {plugin_id}，备份: {backup_path}")
+        logger.info("已重置插件配置: {plugin_id}，备份: {backup_path}", plugin_id=plugin_id, backup_path=backup_path)
         return {"success": True, "message": "配置已重置，运行时将自动刷新为默认配置", "backup": str(backup_path)}
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"重置插件配置失败: {e}", exc_info=True)
+        logger.error("重置插件配置失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -664,7 +664,7 @@ async def toggle_plugin(plugin_id: str, maibot_session: Optional[str] = Cookie(N
     """
 
     require_plugin_token(maibot_session)
-    logger.info(f"切换插件状态: {plugin_id}")
+    logger.info("切换插件状态: {plugin_id}", plugin_id=plugin_id)
 
     try:
         plugin_path = find_plugin_path_by_id(plugin_id)
@@ -675,7 +675,7 @@ async def toggle_plugin(plugin_id: str, maibot_session: Optional[str] = Cookie(N
         try:
             runtime_snapshot = await _inspect_plugin_config_via_runtime(plugin_id)
         except ValueError as exc:
-            logger.warning(f"插件 {plugin_id} 状态切换前配置解析失败，将回退到磁盘内容: {exc}")
+            logger.warning("插件 {plugin_id} 状态切换前配置解析失败，将回退到磁盘内容: {exc}", plugin_id=plugin_id, exc=exc)
             runtime_snapshot = None
 
         current_config = (
@@ -701,7 +701,7 @@ async def toggle_plugin(plugin_id: str, maibot_session: Optional[str] = Cookie(N
         save_toml_with_format(config, str(config_path))
 
         status = "启用" if new_enabled else "禁用"
-        logger.info(f"已{status}插件: {plugin_id}")
+        logger.info("已{status}插件: {plugin_id}", status=status, plugin_id=plugin_id)
         return {
             "success": True,
             "enabled": new_enabled,
@@ -711,5 +711,5 @@ async def toggle_plugin(plugin_id: str, maibot_session: Optional[str] = Cookie(N
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"切换插件状态失败: {e}", exc_info=True)
+        logger.error("切换插件状态失败: {e}", e=e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e

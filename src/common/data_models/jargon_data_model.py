@@ -65,7 +65,7 @@ class MaiJargon(BaseDatabaseDataModel[Jargon]):
             # 解析存储的字符串为字典
             json_list = json.loads(db_record.session_id_dict)
         except Exception as e:
-            logger.error(f"Error parsing session_id_list: {e}")
+            logger.error("Error parsing session_id_list: {e}", e=e)
         return cls(
             item_id=db_record.id,
             content=db_record.content,

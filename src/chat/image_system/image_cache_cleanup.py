@@ -133,14 +133,14 @@ def _cleanup_tracked_image_files(
             if _record_reference_time(record, now) > cutoff_time:
                 continue
             if cache_path is None:
-                logger.warning(f"跳过不在图片缓存目录内的图片文件清理: {record.full_path}")
+                logger.warning("跳过不在图片缓存目录内的图片文件清理: {record_full_path}", record_full_path=record.full_path)
                 continue
 
             try:
                 file_size = cache_path.stat().st_size
                 cache_path.unlink()
             except OSError as exc:
-                logger.warning(f"清理图片缓存文件失败: {cache_path}, error={exc}")
+                logger.warning("清理图片缓存文件失败: {cache_path}, error={exc}", cache_path=cache_path, exc=exc)
                 continue
 
             record.no_file_flag = True
@@ -183,7 +183,7 @@ def _cleanup_orphan_image_files(*, cutoff_time: datetime, batch_size: int) -> Im
             resolved_path.relative_to(IMAGE_DIR.resolve())
             file_stat = file_path.stat()
         except (OSError, RuntimeError, ValueError) as exc:
-            logger.warning(f"读取孤立图片缓存文件失败: {file_path}, error={exc}")
+            logger.warning("读取孤立图片缓存文件失败: {file_path}, error={exc}", file_path=file_path, exc=exc)
             continue
 
         if resolved_path in tracked_paths or file_stat.st_mtime > cutoff_timestamp:
@@ -192,7 +192,7 @@ def _cleanup_orphan_image_files(*, cutoff_time: datetime, batch_size: int) -> Im
         try:
             file_path.unlink()
         except OSError as exc:
-            logger.warning(f"清理孤立图片缓存文件失败: {file_path}, error={exc}")
+            logger.warning("清理孤立图片缓存文件失败: {file_path}, error={exc}", file_path=file_path, exc=exc)
             continue
 
         result.removed_orphan_files += 1
@@ -290,6 +290,6 @@ async def periodic_image_cache_cleanup() -> None:
             try:
                 await asyncio.to_thread(run_image_cache_cleanup, config)
             except Exception as exc:
-                logger.error(f"图片缓存自动清理失败: {exc}", exc_info=True)
+                logger.error("图片缓存自动清理失败: {exc}", exc=exc, exc_info=True)
 
         await asyncio.sleep(interval_seconds if config.enabled else _DISABLED_POLL_SECONDS)

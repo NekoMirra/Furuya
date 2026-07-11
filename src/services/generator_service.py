@@ -51,7 +51,7 @@ def _get_replyer(
             request_type=request_type,
         )
     except Exception as e:
-        logger.error(f"[GeneratorService] 获取回复器时发生意外错误: {e}", exc_info=True)
+        logger.error("[GeneratorService] 获取回复器时发生意外错误: {e}", e=e, exc_info=True)
         traceback.print_exc()
         return None
 
@@ -159,11 +159,11 @@ async def generate_reply(
         raise ve
 
     except UserWarning as uw:
-        logger.warning(f"[GeneratorService] 中断了生成: {uw}")
+        logger.warning("[GeneratorService] 中断了生成: {uw}", uw=uw)
         return False, None
 
     except Exception as e:
-        logger.error(f"[GeneratorService] 生成回复时出错: {e}")
+        logger.error("[GeneratorService] 生成回复时出错: {e}", e=e)
         logger.error(traceback.format_exc())
         return False, None
 
@@ -219,7 +219,7 @@ async def rewrite_reply(
         raise ve
 
     except Exception as e:
-        logger.error(f"[GeneratorService] 重写回复时出错: {e}")
+        logger.error("[GeneratorService] 重写回复时出错: {e}", e=e)
         return False, None
 
 

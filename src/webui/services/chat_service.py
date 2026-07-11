@@ -1065,7 +1065,7 @@ def _delete_or_unlink_jargons(session: Any, session_id: str) -> Dict[str, int]:
         try:
             session_counts = json.loads(jargon.session_id_dict or "{}")
         except json.JSONDecodeError:
-            logger.warning(f"跳过无法解析 session_id_dict 的黑话记录: jargon_id={jargon.id}")
+            logger.warning("跳过无法解析 session_id_dict 的黑话记录: jargon_id={jargon_id}", jargon_id=jargon.id)
             continue
         if not isinstance(session_counts, dict) or session_id not in session_counts:
             continue
@@ -1153,7 +1153,7 @@ async def get_available_platforms() -> Dict[str, object]:
         result = [{"platform": platform, "count": count} for platform, count in platforms if platform]
         return {"success": True, "platforms": result}
     except Exception as e:
-        logger.error(f"获取平台列表失败: {e}")
+        logger.error("获取平台列表失败: {e}", e=e)
         return {"success": False, "error": str(e), "platforms": []}
 
 
@@ -1193,7 +1193,7 @@ async def get_persons_by_platform(
             ]
         return {"success": True, "persons": result, "total": len(result)}
     except Exception as e:
-        logger.error(f"获取用户列表失败: {e}")
+        logger.error("获取用户列表失败: {e}", e=e)
         return {"success": False, "error": str(e), "persons": []}
 
 

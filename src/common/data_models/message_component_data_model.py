@@ -545,5 +545,5 @@ class MessageSequence:
                 forward_components.append(forward_component)
             return ForwardNodeComponent(forward_components=forward_components)
         else:
-            logger.warning(f"Unofficial component type in dict: {item_type}, defaulting to DictComponent")
+            logger.warning("Unofficial component type in dict: {item_type}, defaulting to DictComponent", item_type=item_type)
             return DictComponent(data=item.get("data") or {})

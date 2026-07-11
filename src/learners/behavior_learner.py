@@ -375,7 +375,7 @@ def parse_behavior_response(response: str, *, scene_start: str) -> list[Behavior
 
     parse_result = parse_behavior_response_with_diagnostics(response, scene_start=scene_start)
     if parse_result.diagnostics.parse_error:
-        logger.warning(f"行为学习结果解析失败: {parse_result.diagnostics.normalized_response!r}")
+        logger.warning("行为学习结果解析失败: {parse_result_diagnostics_normalized_response}", parse_result_diagnostics_normalized_response=parse_result.diagnostics.normalized_response)
     return parse_result.candidates
 
 
@@ -389,7 +389,7 @@ def parse_behavior_feedback_response(response: str) -> list[BehaviorFeedbackCand
     try:
         parsed_response = json.loads(repair_json(normalized_response))
     except Exception:
-        logger.warning(f"行为路径反馈结果解析失败: {normalized_response!r}")
+        logger.warning("行为路径反馈结果解析失败: {normalized_response}", normalized_response=normalized_response)
         return []
 
     if isinstance(parsed_response, dict):
@@ -602,7 +602,7 @@ class BehaviorLearner:
         for behavior_id in reference_ids:
             path = get_behavior_pattern(behavior_id)
             if path is None:
-                logger.info(f"行为反馈评估跳过不存在的行为路径: behavior_id={behavior_id}")
+                logger.info("行为反馈评估跳过不存在的行为路径: behavior_id={behavior_id}", behavior_id=behavior_id)
                 continue
             payload = behavior_pattern_to_dict(path)
             if not payload:
@@ -722,7 +722,7 @@ class BehaviorLearner:
                 output_content=response,
             )
         except Exception as exc:
-            logger.error(f"行为路径反馈评估失败: {exc}")
+            logger.error("行为路径反馈评估失败: {exc}", exc=exc)
             return False
 
         feedback_items = parse_behavior_feedback_response(response)
@@ -784,7 +784,7 @@ class BehaviorLearner:
         acquire_result = await behavior_learning_batch_gate.acquire(learning_session_id)
         if not acquire_result.acquired:
             if acquire_result.reason == "session_busy":
-                logger.info(f"{log_prefix} 已有行为学习批次正在运行，放弃新的批次")
+                logger.info("{log_prefix} 已有行为学习批次正在运行，放弃新的批次", log_prefix=log_prefix)
             elif acquire_result.reason == "global_limit":
                 logger.info(
                     f"{log_prefix} 行为学习全局并发已满，放弃新的批次: "
@@ -865,7 +865,7 @@ class BehaviorLearner:
             session_display_name=session_display_name,
         )
         if not scene_segments:
-            logger.debug(f"{log_prefix} 行为学习未形成可用场景片段，跳过本批次")
+            logger.debug("{log_prefix} 行为学习未形成可用场景片段，跳过本批次", log_prefix=log_prefix)
             return False
 
         scene_start_by_segment_id = {
@@ -876,7 +876,7 @@ class BehaviorLearner:
         primary_segment = scene_segments[0]
         scene_start = scene_start_by_segment_id.get(primary_segment.segment_id, "")
         if not scene_start:
-            logger.debug(f"{log_prefix} 行为学习未形成可用 tag 场景，跳过本批次")
+            logger.debug("{log_prefix} 行为学习未形成可用 tag 场景，跳过本批次", log_prefix=log_prefix)
             return False
 
         prompt = load_prompt(
@@ -902,7 +902,7 @@ class BehaviorLearner:
                 output_content=response,
             )
         except Exception as exc:
-            logger.error(f"{log_prefix} 学习行为表现失败: {exc}")
+            logger.error("{log_prefix} 学习行为表现失败: {exc}", log_prefix=log_prefix, exc=exc)
             return False
 
         parse_result = parse_behavior_response_with_diagnostics(
@@ -1364,7 +1364,7 @@ class BehaviorLearner:
                 output_content=output_content,
             )
         except Exception as exc:
-            logger.warning(f"[{session_display_name}] 行为学习场景画像预览保存失败: {exc}")
+            logger.warning("[{session_display_name}] 行为学习场景画像预览保存失败: {exc}", session_display_name=session_display_name, exc=exc)
             return
 
         logger.info(
@@ -1400,7 +1400,7 @@ class BehaviorLearner:
                 output_content=output_content,
             )
         except Exception as exc:
-            logger.warning(f"[{session_display_name}] 行为学习上下文预览保存失败: {exc}")
+            logger.warning("[{session_display_name}] 行为学习上下文预览保存失败: {exc}", session_display_name=session_display_name, exc=exc)
             return
 
         logger.info(
@@ -1437,7 +1437,7 @@ class BehaviorLearner:
                 output_content=output_content,
             )
         except Exception as exc:
-            logger.warning(f"{log_prefix} 行为路径反馈预览保存失败: {exc}")
+            logger.warning("{log_prefix} 行为路径反馈预览保存失败: {exc}", log_prefix=log_prefix, exc=exc)
             return
 
         logger.info(

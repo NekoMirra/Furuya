@@ -169,7 +169,7 @@ async def test_model_capability(request: ModelTestRequest):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"模型测试失败: model={model_name}, error={e}", exc_info=True)
+        logger.error("模型测试失败: model={model_name}, error={e}", model_name=model_name, e=e, exc_info=True)
         latency_ms = round((time.time() - start_time) * 1000, 2)
         return _build_model_test_response(
             model_name=model_name,
@@ -316,7 +316,7 @@ async def _fetch_models_from_provider(
                 status_code=502, detail=f"上游服务请求失败 ({e.response.status_code}): {e.response.text[:200]}"
             ) from e
     except Exception as e:
-        logger.error(f"获取模型列表失败: {e}")
+        logger.error("获取模型列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取模型列表失败: {str(e)}") from e
 
     # 根据解析器类型解析响应
@@ -350,7 +350,7 @@ def _get_provider_config(provider_name: str) -> Optional[Dict]:
         provider = next((provider for provider in providers if provider.get("name") == provider_name), None)
         return dict(provider) if provider is not None else None
     except Exception as e:
-        logger.error(f"读取提供商配置失败: {e}")
+        logger.error("读取提供商配置失败: {e}", e=e)
         return None
 
 
@@ -376,7 +376,7 @@ def _get_model_config(model_name: str) -> Optional[Dict]:
         model = next((model for model in models if model.get("name") == model_name), None)
         return dict(model) if model is not None else None
     except Exception as e:
-        logger.error(f"读取模型配置失败: {e}")
+        logger.error("读取模型配置失败: {e}", e=e)
         return None
 
 
@@ -397,7 +397,7 @@ def _get_embedding_task_model_names() -> Set[str]:
         task_config = config_data.get("model_task_config", {}).get("embedding", {})
         return {str(name) for name in task_config.get("model_list", [])}
     except Exception as e:
-        logger.error(f"读取嵌入任务配置失败: {e}")
+        logger.error("读取嵌入任务配置失败: {e}", e=e)
         return set()
 
 
@@ -423,7 +423,7 @@ async def _test_embedding_model(model_name: str) -> ModelTestResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"嵌入模型测试失败: model={model_name}, error={e}", exc_info=True)
+        logger.error("嵌入模型测试失败: model={model_name}, error={e}", model_name=model_name, e=e, exc_info=True)
         latency_ms = round((time.time() - start_time) * 1000, 2)
         return ModelTestResponse(
             success=False,
@@ -717,7 +717,7 @@ async def test_provider_connection(
 
         except Exception as e:
             # API Key 验证失败不影响网络连通性结果
-            logger.warning(f"API Key 验证失败: {e}")
+            logger.warning("API Key 验证失败: {e}", e=e)
             result["api_key_valid"] = None
 
     return result

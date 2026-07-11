@@ -157,7 +157,7 @@ class DatabaseMigrationManager:
                     f"执行迁移步骤 {step.name} ({step.version_from} -> {step.version_to}) 失败。"
                 ) from exc
             current_version = step.version_to
-            logger.info(f"数据库迁移步骤执行完成: {step.name}，当前版本已更新为 {current_version}")
+            logger.info("数据库迁移步骤执行完成: {step_name}，当前版本已更新为 {current_version}", step_name=step.name, current_version=current_version)
 
         return migration_plan
 

@@ -45,7 +45,7 @@ async def get_bot_config_schema():
         schema = common._get_cached_schema("bot", common.Config)
         return {"success": True, "schema": schema}
     except Exception as e:
-        common.logger.error(f"获取配置架构失败: {e}")
+        common.logger.error("获取配置架构失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取配置架构失败: {str(e)}") from e
 
 
@@ -68,7 +68,7 @@ async def get_model_config_schema():
         schema = common._get_cached_schema("model", common.ModelConfig)
         return {"success": True, "schema": schema}
     except Exception as e:
-        common.logger.error(f"获取模型配置架构失败: {e}")
+        common.logger.error("获取模型配置架构失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取模型配置架构失败: {str(e)}") from e
 
 
@@ -145,7 +145,7 @@ async def get_config_section_schema(section_name: str):
         schema = common._get_cached_schema(f"section:{section_name}", config_class, include_nested=False)
         return {"success": True, "schema": schema}
     except Exception as e:
-        common.logger.error(f"获取配置节架构失败: {e}")
+        common.logger.error("获取配置节架构失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取配置节架构失败: {str(e)}") from e
 
 

@@ -190,7 +190,7 @@ async def verify_token(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Token 验证失败: {e}")
+        logger.error("Token 验证失败: {e}", e=e)
         raise HTTPException(status_code=500, detail="Token 验证失败") from e
 
 
@@ -220,7 +220,7 @@ async def check_auth_status(
         认证状态
     """
     try:
-        logger.debug(f"检查认证状态，结果: {authenticated}")
+        logger.debug("检查认证状态，结果: {authenticated}", authenticated=authenticated)
         if not authenticated:
             return {"authenticated": False}
 
@@ -231,7 +231,7 @@ async def check_auth_status(
             "requires_custom_token": token_source == TOKEN_SOURCE_TEMPORARY,
         }
     except Exception as e:
-        logger.error(f"认证检查失败: {e}", exc_info=True)
+        logger.error("认证检查失败: {e}", e=e, exc_info=True)
         return {"authenticated": False}
 
 
@@ -264,7 +264,7 @@ async def update_token(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Token 更新失败: {e}")
+        logger.error("Token 更新失败: {e}", e=e)
         raise HTTPException(status_code=500, detail="Token 更新失败") from e
 
 
@@ -294,7 +294,7 @@ async def regenerate_token(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Token 重新生成失败: {e}")
+        logger.error("Token 重新生成失败: {e}", e=e)
         raise HTTPException(status_code=500, detail="Token 重新生成失败") from e
 
 
@@ -323,7 +323,7 @@ async def get_setup_status():
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"获取配置状态失败: {e}")
+        logger.error("获取配置状态失败: {e}", e=e)
         raise HTTPException(status_code=500, detail="获取配置状态失败") from e
 
 
@@ -345,7 +345,7 @@ async def complete_setup():
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"标记配置完成失败: {e}")
+        logger.error("标记配置完成失败: {e}", e=e)
         raise HTTPException(status_code=500, detail="标记配置完成失败") from e
 
 
@@ -367,5 +367,5 @@ async def reset_setup():
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"重置配置状态失败: {e}")
+        logger.error("重置配置状态失败: {e}", e=e)
         raise HTTPException(status_code=500, detail="重置配置状态失败") from e

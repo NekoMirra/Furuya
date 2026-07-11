@@ -31,7 +31,7 @@ def migrate_v4_to_v5(context: MigrationExecutionContext) -> None:
         item_name="chat_sessions",
     )
 
-    logger.info(f"v4 -> v5 数据库迁移完成: 已清空群聊 chat_sessions.user_id {normalized_rows} 条")
+    logger.info("v4 -> v5 数据库迁移完成: 已清空群聊 chat_sessions.user_id {normalized_rows} 条", normalized_rows=normalized_rows)
 
 
 def _count_group_sessions_with_user_id(connection: Connection) -> int:

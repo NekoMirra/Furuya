@@ -337,7 +337,7 @@ def behavior_experience_to_dict(path: BehaviorExperiencePath) -> dict[str, Any]:
                 return {}
             return _path_to_dict_from_session(session, attached_path)
     except Exception as exc:
-        logger.error(f"读取行为经验路径文本失败: id={path.id} error={exc}")
+        logger.error("读取行为经验路径文本失败: id={path_id} error={exc}", path_id=path.id, exc=exc)
         return {}
 
 
@@ -575,7 +575,7 @@ def list_behavior_experiences_for_sessions(
                 session.expunge(path)
             return list(paths)
     except Exception as exc:
-        logger.error(f"读取行为经验路径候选失败: {exc}")
+        logger.error("读取行为经验路径候选失败: {exc}", exc=exc)
         return []
 
 
@@ -589,7 +589,7 @@ def get_behavior_experience(path_id: int) -> Optional[BehaviorExperiencePath]:
                 session.expunge(path)
             return path
     except Exception as exc:
-        logger.error(f"读取行为经验路径失败: id={path_id} error={exc}")
+        logger.error("读取行为经验路径失败: id={path_id} error={exc}", path_id=path_id, exc=exc)
         return None
 
 
@@ -611,7 +611,7 @@ def mark_behavior_experience_selected(path_id: int) -> Optional[BehaviorExperien
             session.expunge(path)
             selected_path = path
     except Exception as exc:
-        logger.error(f"更新行为经验路径激活状态失败: id={path_id} error={exc}")
+        logger.error("更新行为经验路径激活状态失败: id={path_id} error={exc}", path_id=path_id, exc=exc)
         return None
 
     mark_behavior_scene_links_selected(path_id)
@@ -671,7 +671,7 @@ def apply_behavior_feedback(
             session.expunge(path)
             feedback_path = path
     except Exception as exc:
-        logger.error(f"写入行为经验路径反馈失败: id={pattern_id} error={exc}")
+        logger.error("写入行为经验路径反馈失败: id={pattern_id} error={exc}", pattern_id=pattern_id, exc=exc)
         return None
 
     apply_behavior_scene_feedback(

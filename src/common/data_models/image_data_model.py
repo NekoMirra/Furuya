@@ -71,7 +71,7 @@ class BaseImageDataModel(BaseDatabaseDataModel[Images]):
         if new_full_path.exists():
             existing_file_hash = hashlib.sha256(self.read_image_bytes(new_full_path)).hexdigest()
             if existing_file_hash == self.file_hash:
-                logger.info(f"[初始化] {new_full_path.name} 已存在且内容一致，复用已有文件")
+                logger.info("[初始化] {new_full_path_name} 已存在且内容一致，复用已有文件", new_full_path_name=new_full_path.name)
                 self.full_path.unlink(missing_ok=True)
                 self._set_full_path(new_full_path)
                 return
@@ -101,10 +101,10 @@ class BaseImageDataModel(BaseDatabaseDataModel[Images]):
             with open(path, "rb") as file:
                 return file.read()
         except FileNotFoundError as exc:
-            logger.error(f"[读取图片文件] 文件未找到: {path}")
+            logger.error("[读取图片文件] 文件未找到: {path}", path=path)
             raise exc
         except Exception as exc:
-            logger.error(f"[读取图片文件] 读取文件时发生错误: {exc}")
+            logger.error("[读取图片文件] 读取文件时发生错误: {exc}", exc=exc)
             raise exc
 
     def get_image_format(self, image_bytes: bytes) -> str:
@@ -123,7 +123,7 @@ class BaseImageDataModel(BaseDatabaseDataModel[Images]):
                     raise ValueError("无法识别图片格式")
                 return img.format.lower()
         except Exception as exc:
-            logger.error(f"[获取图片格式] 读取图片格式时发生错误: {exc}")
+            logger.error("[获取图片格式] 读取图片格式时发生错误: {exc}", exc=exc)
             raise exc
 
     async def calculate_hash_format(self) -> bool:
@@ -134,20 +134,20 @@ class BaseImageDataModel(BaseDatabaseDataModel[Images]):
             成功返回 `True`，失败返回 `False`。
         """
         try:
-            logger.debug(f"[初始化] 计算 {self.file_name} 的哈希值...")
+            logger.debug("[初始化] 计算 {file_name} 的哈希值...", file_name=self.file_name)
             if self.image_bytes is None:
-                logger.debug(f"[初始化] 正在读取文件: {self.full_path}")
+                logger.debug("[初始化] 正在读取文件: {full_path}", full_path=self.full_path)
                 image_bytes = await asyncio.to_thread(self.read_image_bytes, self.full_path)
             else:
                 image_bytes = self.image_bytes
 
             self.image_bytes = image_bytes
             self.file_hash = hashlib.sha256(image_bytes).hexdigest()
-            logger.debug(f"[初始化] {self.file_name} 计算哈希值成功: {self.file_hash}")
+            logger.debug("[初始化] {file_name} 计算哈希值成功: {file_hash}", file_name=self.file_name, file_hash=self.file_hash)
 
-            logger.debug(f"[初始化] 读取 {self.file_name} 的图片格式...")
+            logger.debug("[初始化] 读取 {file_name} 的图片格式...", file_name=self.file_name)
             self.image_format = await asyncio.to_thread(self.get_image_format, image_bytes)
-            logger.debug(f"[初始化] {self.file_name} 读取图片格式成功: {self.image_format}")
+            logger.debug("[初始化] {file_name} 读取图片格式成功: {image_format}", file_name=self.file_name, image_format=self.image_format)
 
             file_ext = self.file_name.split(".")[-1].lower()
             if file_ext != self.image_format:
@@ -160,7 +160,7 @@ class BaseImageDataModel(BaseDatabaseDataModel[Images]):
 
             return True
         except Exception as exc:
-            logger.error(f"[初始化] 初始化图片时发生错误: {exc}")
+            logger.error("[初始化] 初始化图片时发生错误: {exc}", exc=exc)
             logger.error(traceback.format_exc())
             return False
 

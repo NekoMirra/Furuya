@@ -28,7 +28,7 @@ async def get_model_config():
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"读取配置文件失败: {e}")
+        common.logger.error("读取配置文件失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"读取配置文件失败: {str(e)}") from e
 
 
@@ -58,7 +58,7 @@ async def create_model_config_version(request: schemas.ModelConfigVersionCreateR
 
     active_path = model_version_support._active_model_config_path()
     version = model_version_support._copy_model_config_to_version(active_path, request.label)
-    common.logger.info(f"已创建模型配置副本: {version.id} ({version.label})")
+    common.logger.info("已创建模型配置副本: {version_id} ({version_label})", version_id=version.id, version_label=version.label)
     return schemas.ModelConfigVersionResponse(version=version, message="模型配置副本已创建")
 
 
@@ -91,7 +91,7 @@ async def delete_model_config_version(version_id: str):
 
     version_path.unlink()
     model_version_support._remove_model_version_metadata(normalized_version_id)
-    common.logger.info(f"已删除模型配置副本: {normalized_version_id}")
+    common.logger.info("已删除模型配置副本: {normalized_version_id}", normalized_version_id=normalized_version_id)
     return {"success": True, "message": "模型配置副本已删除"}
 
 
@@ -127,7 +127,7 @@ async def activate_model_config_version(version_id: str, request: schemas.ModelC
         version_path.unlink()
         model_version_support._remove_model_version_metadata(normalized_version_id)
     except OSError as exc:
-        common.logger.warning(f"模型配置副本已切换，但删除已启用副本文件失败: {version_path}，原因: {exc}")
+        common.logger.warning("模型配置副本已切换，但删除已启用副本文件失败: {version_path}，原因: {exc}", version_path=version_path, exc=exc)
 
     model_version_support._set_active_model_config_label(selected_label)
 
@@ -140,7 +140,7 @@ async def activate_model_config_version(version_id: str, request: schemas.ModelC
         config_path=active_path,
         active=True,
     )
-    common.logger.info(f"已切换模型配置副本: {normalized_version_id}")
+    common.logger.info("已切换模型配置副本: {normalized_version_id}", normalized_version_id=normalized_version_id)
     return schemas.ModelConfigVersionResponse(version=active_version, message="模型配置副本已切换")
 
 @common.router.post("/model")
@@ -164,7 +164,7 @@ async def update_model_config(config_data: common.ConfigBody):
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"保存配置文件失败: {e}")
+        common.logger.error("保存配置文件失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"保存配置文件失败: {str(e)}") from e
 
 @common.router.post("/model/section/{section_name}")
@@ -240,11 +240,11 @@ async def update_model_config_section(section_name: str, section_data: common.Se
         # 保存配置（格式化数组为多行，保留注释）
         save_toml_with_format(config_data, config_path)
 
-        common.logger.info(f"配置节 '{section_name}' 已更新（保留注释）")
+        common.logger.info("配置节 '{section_name}' 已更新（保留注释）", section_name=section_name)
         return {"success": True, "message": f"配置节 '{section_name}' 已保存"}
     except HTTPException:
         raise
     except Exception as e:
-        common.logger.error(f"更新配置节失败: {e}")
+        common.logger.error("更新配置节失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"更新配置节失败: {str(e)}") from e
 

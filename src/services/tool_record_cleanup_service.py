@@ -168,7 +168,7 @@ def run_startup_tool_record_vacuum_if_needed() -> bool:
             checkpoint_result = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
             if checkpoint_result is not None and int(checkpoint_result[0] or 0) != 0:
                 raise OperationalError(f"VACUUM 后 WAL checkpoint 未完成: {checkpoint_result}")
-            logger.info(f"工具记录维护 WAL checkpoint 完成：{checkpoint_result}")
+            logger.info("工具记录维护 WAL checkpoint 完成：{checkpoint_result}", checkpoint_result=checkpoint_result)
         finally:
             connection.close()
     except Exception as exc:

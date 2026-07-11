@@ -139,7 +139,7 @@ def _save_uploaded_emoji_file(file_content: bytes, emoji_hash: str, image_format
     with open(full_path, "wb") as output_file:
         _ = output_file.write(file_content)
 
-    logger.info(f"表情包文件已保存: {full_path}")
+    logger.info("表情包文件已保存: {full_path}", full_path=full_path)
     return serialize_stored_image_path(full_path)
 
 
@@ -153,16 +153,16 @@ def _delete_emoji_file(full_path: str) -> bool:
         if not file_path.exists():
             return True
         if not file_path.is_file():
-            logger.warning(f"跳过删除非文件路径: {full_path}")
+            logger.warning("跳过删除非文件路径: {full_path}", full_path=full_path)
             return False
         file_path.unlink()
-        logger.info(f"表情包文件已删除: {full_path}")
+        logger.info("表情包文件已删除: {full_path}", full_path=full_path)
         return True
     except StoredImagePathError:
-        logger.warning(f"跳过删除目录外表情包文件: {full_path}")
+        logger.warning("跳过删除目录外表情包文件: {full_path}", full_path=full_path)
         return True
     except Exception as exc:
-        logger.error(f"删除表情包文件失败: {full_path}, error={exc}")
+        logger.error("删除表情包文件失败: {full_path}, error={exc}", full_path=full_path, exc=exc)
         return False
 
 
@@ -208,7 +208,7 @@ async def _review_emoji_record_for_registration(
             raise FileNotFoundError(emoji.full_path)
         target_emoji = MaiEmoji(full_path=emoji_path, image_bytes=image_bytes)
     except Exception as exc:
-        logger.warning(f"表情包注册审核失败，无法读取文件: id={emoji.id}, path={emoji.full_path}, error={exc}")
+        logger.warning("表情包注册审核失败，无法读取文件: id={emoji_id}, path={emoji_full_path}, error={exc}", emoji_id=emoji.id, emoji_full_path=emoji.full_path, exc=exc)
         return False
 
     target_emoji.file_hash = emoji.image_hash
@@ -306,7 +306,7 @@ async def get_emoji_list(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表情包列表失败: {e}")
+        logger.exception("获取表情包列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表情包列表失败: {str(e)}") from e
 
 
@@ -336,7 +336,7 @@ async def get_emoji_detail(emoji_id: int, maibot_session: Optional[str] = Cookie
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表情包详情失败: {e}")
+        logger.exception("获取表情包详情失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表情包详情失败: {str(e)}") from e
 
 
@@ -416,7 +416,7 @@ async def update_emoji(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"更新表情包失败: {e}")
+        logger.exception("更新表情包失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"更新表情包失败: {str(e)}") from e
 
 
@@ -453,12 +453,12 @@ async def delete_emoji(emoji_id: int, maibot_session: Optional[str] = Cookie(Non
             if was_registered:
                 _remove_emoji_from_memory(emoji_hash)
             session.delete(emoji)
-            logger.info(f"表情包已删除: ID={emoji_id}, hash={emoji_hash}")
+            logger.info("表情包已删除: ID={emoji_id}, hash={emoji_hash}", emoji_id=emoji_id, emoji_hash=emoji_hash)
             return EmojiDeleteResponse(success=True, message=f"成功删除表情包: {emoji_hash}")
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"删除表情包失败: {e}")
+        logger.exception("删除表情包失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"删除表情包失败: {str(e)}") from e
 
 
@@ -562,7 +562,7 @@ async def get_emoji_stats(maibot_session: Optional[str] = Cookie(None)) -> Dict[
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取统计数据失败: {e}")
+        logger.exception("获取统计数据失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取统计数据失败: {str(e)}") from e
 
 
@@ -599,12 +599,12 @@ async def register_emoji(emoji_id: int, maibot_session: Optional[str] = Cookie(N
             emoji.register_time = datetime.now()
             session.add(emoji)
 
-            logger.info(f"表情包已注册: ID={emoji_id}")
+            logger.info("表情包已注册: ID={emoji_id}", emoji_id=emoji_id)
             return EmojiUpdateResponse(success=True, message="表情包注册成功", data=emoji_to_response(emoji))
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"注册表情包失败: {e}")
+        logger.exception("注册表情包失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"注册表情包失败: {str(e)}") from e
 
 
@@ -644,12 +644,12 @@ async def ban_emoji(emoji_id: int, maibot_session: Optional[str] = Cookie(None))
             ]
             emoji_manager._emoji_num = len(emoji_manager.emojis)
 
-            logger.info(f"表情包已禁用: ID={emoji_id}")
+            logger.info("表情包已禁用: ID={emoji_id}", emoji_id=emoji_id)
             return EmojiUpdateResponse(success=True, message="表情包禁用成功", data=emoji_to_response(emoji))
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"禁用表情包失败: {e}")
+        logger.exception("禁用表情包失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"禁用表情包失败: {str(e)}") from e
 
 
@@ -740,7 +740,7 @@ async def get_emoji_thumbnail(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取表情包缩略图失败: {e}")
+        logger.exception("获取表情包缩略图失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取表情包缩略图失败: {str(e)}") from e
 
 
@@ -788,12 +788,12 @@ async def batch_delete_emojis(
                             _remove_emoji_from_memory(emoji_hash)
                         session.delete(emoji)
                         deleted_count += 1
-                        logger.info(f"批量删除表情包: {emoji_id}")
+                        logger.info("批量删除表情包: {emoji_id}", emoji_id=emoji_id)
                     else:
                         failed_count += 1
                         failed_ids.append(emoji_id)
             except Exception as e:
-                logger.error(f"删除表情包 {emoji_id} 失败: {e}")
+                logger.error("删除表情包 {emoji_id} 失败: {e}", emoji_id=emoji_id, e=e)
                 failed_count += 1
                 failed_ids.append(emoji_id)
 
@@ -811,7 +811,7 @@ async def batch_delete_emojis(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"批量删除表情包失败: {e}")
+        logger.exception("批量删除表情包失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"批量删除失败: {str(e)}") from e
 
 
@@ -917,7 +917,7 @@ async def upload_emoji(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"上传表情包失败: {e}")
+        logger.exception("上传表情包失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"上传失败: {str(e)}") from e
 
 
@@ -1037,7 +1037,7 @@ async def batch_upload_emoji(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"批量上传表情包失败: {e}")
+        logger.exception("批量上传表情包失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"批量上传失败: {str(e)}") from e
 
 
@@ -1075,7 +1075,7 @@ async def get_thumbnail_cache_stats(maibot_session: Optional[str] = Cookie(None)
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取缩略图缓存统计失败: {e}")
+        logger.exception("获取缩略图缓存统计失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取统计失败: {str(e)}") from e
 
 
@@ -1102,7 +1102,7 @@ async def cleanup_thumbnail_cache(maibot_session: Optional[str] = Cookie(None)) 
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"清理缩略图缓存失败: {e}")
+        logger.exception("清理缩略图缓存失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"清理失败: {str(e)}") from e
 
 
@@ -1170,7 +1170,7 @@ async def preheat_thumbnail_cache(
                 )
                 generated += 1
             except Exception as e:
-                logger.warning(f"预热缩略图失败 {image_hash}: {e}")
+                logger.warning("预热缩略图失败 {image_hash}: {e}", image_hash=image_hash, e=e)
                 failed += 1
 
         return ThumbnailPreheatResponse(
@@ -1183,7 +1183,7 @@ async def preheat_thumbnail_cache(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"预热缩略图缓存失败: {e}")
+        logger.exception("预热缩略图缓存失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"预热失败: {str(e)}") from e
 
 
@@ -1214,9 +1214,9 @@ async def clear_all_thumbnail_cache(maibot_session: Optional[str] = Cookie(None)
                 cache_file.unlink()
                 cleaned += 1
             except Exception as e:
-                logger.warning(f"删除缓存文件失败 {cache_file.name}: {e}")
+                logger.warning("删除缓存文件失败 {cache_file_name}: {e}", cache_file_name=cache_file.name, e=e)
 
-        logger.info(f"已清空缩略图缓存: 删除 {cleaned} 个文件")
+        logger.info("已清空缩略图缓存: 删除 {cleaned} 个文件", cleaned=cleaned)
         return ThumbnailCleanupResponse(
             success=True,
             message=f"已清空所有缩略图缓存：删除 {cleaned} 个文件",
@@ -1226,5 +1226,5 @@ async def clear_all_thumbnail_cache(maibot_session: Optional[str] = Cookie(None)
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"清空缩略图缓存失败: {e}")
+        logger.exception("清空缩略图缓存失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"清空失败: {str(e)}") from e

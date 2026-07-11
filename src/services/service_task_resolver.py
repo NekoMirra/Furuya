@@ -24,13 +24,13 @@ def get_available_models() -> Dict[str, TaskConfig]:
             try:
                 attr_value = getattr(models, attr_name)
             except Exception as exc:
-                logger.debug(f"获取模型任务配置属性 {attr_name} 失败: {exc}")
+                logger.debug("获取模型任务配置属性 {attr_name} 失败: {exc}", attr_name=attr_name, exc=exc)
                 continue
             if not callable(attr_value) and isinstance(attr_value, TaskConfig):
                 available_models[attr_name] = attr_value
         return available_models
     except Exception as exc:
-        logger.error(f"获取可用模型配置失败: {exc}")
+        logger.error("获取可用模型配置失败: {exc}", exc=exc)
         return {}
 
 
@@ -104,5 +104,5 @@ def resolve_task_name_from_model_config(model_config: Any, preferred_task_name: 
                     return task_name
 
     if normalized_preferred:
-        logger.warning(f"无法映射旧版 model_config，回退默认任务: preferred={normalized_preferred}")
+        logger.warning("无法映射旧版 model_config，回退默认任务: preferred={normalized_preferred}", normalized_preferred=normalized_preferred)
     return resolve_task_name("")

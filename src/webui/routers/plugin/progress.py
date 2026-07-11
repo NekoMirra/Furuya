@@ -109,7 +109,7 @@ async def update_progress(
     progress_data.update({key: value for key, value in optional_fields.items() if value is not None})
 
     await broadcast_progress(progress_data)
-    logger.debug(f"进度更新: [{operation}] {stage} - {progress}% - {message}")
+    logger.debug("进度更新: [{operation}] {stage} - {progress}% - {message}", operation=operation, stage=stage, progress=progress, message=message)
 
 
 @router.websocket("/ws/plugin-progress")
@@ -152,14 +152,14 @@ async def websocket_plugin_progress(websocket: WebSocket, token: Optional[str] =
                 if data == "ping":
                     await websocket.send_text("pong")
             except Exception as exc:
-                logger.error(f"处理客户端消息时出错: {exc}")
+                logger.error("处理客户端消息时出错: {exc}", exc=exc)
                 break
 
     except WebSocketDisconnect:
         active_connections.discard(websocket)
         logger.info(f"📡 插件进度 WebSocket 客户端已断开，当前连接数: {len(active_connections)}")
     except Exception as exc:
-        logger.error(f"❌ WebSocket 错误: {exc}")
+        logger.error("❌ WebSocket 错误: {exc}", exc=exc)
         active_connections.discard(websocket)
 
 

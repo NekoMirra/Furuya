@@ -118,7 +118,7 @@ def _compress_image_component(
     try:
         compressed_bytes = ImageUtils.compress_image_to_size(image_bytes, max_image_size_bytes)
     except Exception as exc:
-        logger.warning(f"接收{component_name}压缩失败，保持原图: {exc}")
+        logger.warning("接收{component_name}压缩失败，保持原图: {exc}", component_name=component_name, exc=exc)
         return
     if len(compressed_bytes) >= len(image_bytes):
         return

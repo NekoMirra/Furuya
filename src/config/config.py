@@ -213,11 +213,11 @@ def _migrate_legacy_a_memorix_config(config_data: dict[str, Any]) -> tuple[dict[
         with A_MEMORIX_LEGACY_CONFIG_PATH.open("r", encoding="utf-8") as handle:
             legacy_data = tomlkit.load(handle).unwrap()
     except Exception as exc:
-        logger.warning(f"读取旧版 A_Memorix 配置失败，已使用主配置默认值: {A_MEMORIX_LEGACY_CONFIG_PATH}，原因: {exc}")
+        logger.warning("读取旧版 A_Memorix 配置失败，已使用主配置默认值: {A_MEMORIX_LEGACY_CONFIG_PATH}，原因: {exc}", A_MEMORIX_LEGACY_CONFIG_PATH=A_MEMORIX_LEGACY_CONFIG_PATH, exc=exc)
         return config_data, False
 
     if not isinstance(legacy_data, dict):
-        logger.warning(f"旧版 A_Memorix 配置内容无效，已使用主配置默认值: {A_MEMORIX_LEGACY_CONFIG_PATH}")
+        logger.warning("旧版 A_Memorix 配置内容无效，已使用主配置默认值: {A_MEMORIX_LEGACY_CONFIG_PATH}", A_MEMORIX_LEGACY_CONFIG_PATH=A_MEMORIX_LEGACY_CONFIG_PATH)
         return config_data, False
 
     migrated_data = copy.deepcopy(config_data)
@@ -554,9 +554,9 @@ def remove_legacy_env_file(env_path: Path) -> None:
     try:
         env_path.unlink()
     except OSError as exc:
-        logger.warning(f"旧版 .env 配置文件删除失败，请手动删除: {env_path}，原因: {exc}")
+        logger.warning("旧版 .env 配置文件删除失败，请手动删除: {env_path}，原因: {exc}", env_path=env_path, exc=exc)
     else:
-        logger.warning(f"检测到旧版环境变量绑定配置迁移成功，已删除旧版 .env 文件: {env_path}")
+        logger.warning("检测到旧版环境变量绑定配置迁移成功，已删除旧版 .env 文件: {env_path}", env_path=env_path)
 
 
 def load_config_from_file(
@@ -564,7 +564,7 @@ def load_config_from_file(
 ) -> tuple[T, bool]:
     attribute_data = AttributeData()
     if not config_path.exists():
-        logger.warning(f"配置文件缺失，正在生成默认配置: {config_path}")
+        logger.warning("配置文件缺失，正在生成默认配置: {config_path}", config_path=config_path)
         generate_new_config_file(config_class, config_path, new_ver, override_repr)
     with open(config_path, "r", encoding="utf-8") as f:
         config_data = tomlkit.load(f)
@@ -587,7 +587,7 @@ def load_config_from_file(
         env_migration = migrate_legacy_bind_env_to_bot_config_dict(config_data)
         env_migration_applied = env_migration.migrated
         if env_migration.migrated:
-            logger.warning(f"检测到旧版环境变量绑定配置，已迁移到主配置: {env_migration.reason}")
+            logger.warning("检测到旧版环境变量绑定配置，已迁移到主配置: {env_migration_reason}", env_migration_reason=env_migration.reason)
             legacy_config_migration_reasons.append(env_migration.reason)
         config_data = env_migration.data
         legacy_migration = try_migrate_legacy_bot_config_dict(config_data)
@@ -603,7 +603,7 @@ def load_config_from_file(
     hook_result = apply_config_upgrade_hooks(config_data, config_path.name, old_ver, new_ver)
     upgrade_hook_applied = hook_result.migrated
     if hook_result.migrated:
-        logger.warning(f"检测到配置升级钩子变更，已应用: {hook_result.reason}")
+        logger.warning("检测到配置升级钩子变更，已应用: {hook_result_reason}", hook_result_reason=hook_result.reason)
     config_data = hook_result.data
     # 保留一份“干净”的原始数据副本，避免第一次 from_dict 过程中对 dict 的就地修改
     original_data: dict[str, Any] = copy.deepcopy(config_data)

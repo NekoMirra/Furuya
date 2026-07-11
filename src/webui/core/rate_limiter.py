@@ -57,7 +57,7 @@ class RateLimiter:
         expired = [ip for ip, unblock_time in self._blocked.items() if now > unblock_time]
         for ip in expired:
             del self._blocked[ip]
-            logger.info(f"🔓 IP {ip} 封禁已解除")
+            logger.info("🔓 IP {ip} 封禁已解除", ip=ip)
 
     def is_blocked(self, request: Request) -> Tuple[bool, Optional[int]]:
         """
@@ -119,7 +119,7 @@ class RateLimiter:
         """
         ip = self._get_client_ip(request)
         self._blocked[ip] = time.time() + duration_seconds
-        logger.warning(f"🔒 IP {ip} 已被封禁 {duration_seconds} 秒")
+        logger.warning("🔒 IP {ip} 已被封禁 {duration_seconds} 秒", ip=ip, duration_seconds=duration_seconds)
 
     def record_failed_attempt(
         self, request: Request, max_failures: int = 5, window_seconds: int = 300, block_duration: int = 600
@@ -157,11 +157,11 @@ class RateLimiter:
         # 检查是否需要封禁
         if current_failures >= max_failures:
             self.block_ip(request, block_duration)
-            logger.warning(f"⚠️ IP {ip} 认证失败次数过多 ({current_failures}/{max_failures})，已封禁")
+            logger.warning("⚠️ IP {ip} 认证失败次数过多 ({current_failures}/{max_failures})，已封禁", ip=ip, current_failures=current_failures, max_failures=max_failures)
             return True, 0
 
         if current_failures >= max_failures - 2:
-            logger.warning(f"⚠️ IP {ip} 认证失败 {current_failures}/{max_failures} 次")
+            logger.warning("⚠️ IP {ip} 认证失败 {current_failures}/{max_failures} 次", ip=ip, current_failures=current_failures, max_failures=max_failures)
 
         return False, max(0, remaining)
 

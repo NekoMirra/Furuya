@@ -255,7 +255,7 @@ class MessageUtils:
             is_group_chat = getattr(message.message_info, "group_info", None) is not None
             message.reply_frequency = float(ChatConfigUtils.get_talk_value(session_id, is_group_chat=is_group_chat))
         except Exception as exc:
-            logger.debug(f"补充消息回复频率失败: session_id={session_id} error={exc}")
+            logger.debug("补充消息回复频率失败: session_id={session_id} error={exc}", session_id=session_id, exc=exc)
 
     @staticmethod
     def _persist_image_components(components: List[StandardMessageComponents], session: Any) -> None:
@@ -330,7 +330,7 @@ class MessageUtils:
                 if image_format:
                     return image_format
         except Exception as exc:
-            logger.warning(f"识别消息图片格式失败，将按 png 保存: {exc}")
+            logger.warning("识别消息图片格式失败，将按 png 保存: {exc}", exc=exc)
         return "png"
 
     @staticmethod
@@ -845,7 +845,7 @@ class MessageUtils:
                     .limit(1)
                 ).all()
         except Exception as e:
-            logger.error(f"查询动作记录失败: {e}")
+            logger.error("查询动作记录失败: {e}", e=e)
             return []
 
         # 合并两部分动作记录

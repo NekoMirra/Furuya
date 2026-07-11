@@ -105,7 +105,7 @@ def load_recent_logs(limit: int = 100) -> List[Dict]:
                     except (json.JSONDecodeError, KeyError):
                         continue
         except Exception as e:
-            logger.error(f"读取日志文件失败 {log_file}: {e}")
+            logger.error("读取日志文件失败 {log_file}: {e}", log_file=log_file, e=e)
             continue
 
     # 反转列表，使其按时间顺序排列（旧到新）
@@ -156,7 +156,7 @@ async def websocket_logs(websocket: WebSocket, token: Optional[str] = Query(None
         for log_entry in recent_logs:
             await websocket.send_text(json.dumps(log_entry, ensure_ascii=False))
     except Exception as e:
-        logger.error(f"发送历史日志失败: {e}")
+        logger.error("发送历史日志失败: {e}", e=e)
 
     try:
         # 保持连接，等待客户端消息或断开
@@ -174,7 +174,7 @@ async def websocket_logs(websocket: WebSocket, token: Optional[str] = Query(None
         active_connections.discard(websocket)
         logger.info(f"📡 WebSocket 客户端已断开，当前连接数: {len(active_connections)}")
     except Exception as e:
-        logger.error(f"❌ WebSocket 错误: {e}")
+        logger.error("❌ WebSocket 错误: {e}", e=e)
         active_connections.discard(websocket)
 
 

@@ -27,7 +27,7 @@ def migrate_v24_to_v25(context: MigrationExecutionContext) -> None:
     )
     migrated_count = _normalize_scene_cluster_distributions(context.connection)
     context.advance_progress(records=migrated_count, completed_tables=1, item_name="behavior_scene_clusters")
-    logger.info(f"v24 -> v25 数据库迁移完成：已规整 {migrated_count} 个 domain-only 行为场景簇")
+    logger.info("v24 -> v25 数据库迁移完成：已规整 {migrated_count} 个 domain-only 行为场景簇", migrated_count=migrated_count)
 
 
 def _normalize_scene_cluster_distributions(connection: Connection) -> int:

@@ -214,7 +214,7 @@ async def get_person_list(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取人物列表失败: {e}")
+        logger.exception("获取人物列表失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取人物列表失败: {str(e)}") from e
 
 
@@ -243,7 +243,7 @@ async def get_person_detail(person_id: str) -> PersonDetailResponse:
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取人物详情失败: {e}")
+        logger.exception("获取人物详情失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取人物详情失败: {str(e)}") from e
 
 
@@ -297,7 +297,7 @@ async def update_person(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"更新人物信息失败: {e}")
+        logger.exception("更新人物信息失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"更新人物信息失败: {str(e)}") from e
 
 
@@ -324,14 +324,14 @@ async def delete_person(person_id: str) -> PersonDeleteResponse:
 
             session.exec(delete(PersonInfo).where(col(PersonInfo.person_id) == person_id))
 
-        logger.info(f"人物信息已删除: {person_id} ({person_name})")
+        logger.info("人物信息已删除: {person_id} ({person_name})", person_id=person_id, person_name=person_name)
 
         return PersonDeleteResponse(success=True, message=f"成功删除人物信息: {person_name}")
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"删除人物信息失败: {e}")
+        logger.exception("删除人物信息失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"删除人物信息失败: {str(e)}") from e
 
 
@@ -360,7 +360,7 @@ async def get_person_stats() -> Dict[str, Any]:
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"获取统计数据失败: {e}")
+        logger.exception("获取统计数据失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"获取统计数据失败: {str(e)}") from e
 
 
@@ -393,12 +393,12 @@ async def batch_delete_persons(
                     if person:
                         session.exec(delete(PersonInfo).where(col(PersonInfo.person_id) == person_id))
                         deleted_count += 1
-                        logger.info(f"批量删除: {person_id}")
+                        logger.info("批量删除: {person_id}", person_id=person_id)
                     else:
                         failed_count += 1
                         failed_ids.append(person_id)
             except Exception as e:
-                logger.error(f"删除 {person_id} 失败: {e}")
+                logger.error("删除 {person_id} 失败: {e}", person_id=person_id, e=e)
                 failed_count += 1
                 failed_ids.append(person_id)
 
@@ -417,5 +417,5 @@ async def batch_delete_persons(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"批量删除人物信息失败: {e}")
+        logger.exception("批量删除人物信息失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"批量删除失败: {str(e)}") from e

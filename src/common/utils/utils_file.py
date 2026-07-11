@@ -34,7 +34,7 @@ class FileUtils:
                 session.add(binary_data_record)
                 session.commit()
         except Exception as e:
-            logger.error(f"保存文件 {file_path} 失败: {e}")
+            logger.error("保存文件 {file_path} 失败: {e}", file_path=file_path, e=e)
             raise e
 
     @staticmethod

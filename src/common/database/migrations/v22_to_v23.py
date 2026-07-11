@@ -23,7 +23,7 @@ def migrate_v22_to_v23(context: MigrationExecutionContext) -> None:
     )
     migrated_count = _rebuild_behavior_scene_clusters_table(context.connection)
     context.advance_progress(records=migrated_count, completed_tables=1, item_name="behavior_scene_clusters")
-    logger.info(f"v22 -> v23 数据库迁移完成：behavior_scene_clusters 已移除冗余字段，共保留 {migrated_count} 条记录")
+    logger.info("v22 -> v23 数据库迁移完成：behavior_scene_clusters 已移除冗余字段，共保留 {migrated_count} 条记录", migrated_count=migrated_count)
 
 
 def _rebuild_behavior_scene_clusters_table(connection: Connection) -> int:

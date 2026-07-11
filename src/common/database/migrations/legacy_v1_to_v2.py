@@ -85,7 +85,7 @@ def migrate_legacy_v1_to_v2(context: MigrationExecutionContext) -> None:
         migrated_counts[table_name] = migration_handler(context)
 
     summary_text = ", ".join(f"{table_name}={count}" for table_name, count in migrated_counts.items())
-    logger.info(f"旧版数据库迁移完成: {summary_text}")
+    logger.info("旧版数据库迁移完成: {summary_text}", summary_text=summary_text)
 
 
 def _legacy_backup_table_name(table_name: str) -> str:

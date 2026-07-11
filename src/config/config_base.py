@@ -190,7 +190,7 @@ class ConfigBase(BaseModel, AttrDocBase):
         if self._validate_any:
             raise TypeError(f"字段'{field_name}'中不允许使用 Any 类型注解")
         if not self.suppress_any_warning:
-            logger.warning(f"字段'{field_name}'中使用了 Any 类型注解，建议使用更具体的类型注解以提高类型安全性")
+            logger.warning("字段'{field_name}'中使用了 Any 类型注解，建议使用更具体的类型注解以提高类型安全性", field_name=field_name)
 
     def _get_real_type(self, annotation: type[Any] | Any | None):
         """获取真实类型，处理 dict 等没有参数的情况"""

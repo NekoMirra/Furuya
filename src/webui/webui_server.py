@@ -107,7 +107,7 @@ class WebUIServer:
                             sock.close()
                         except OSError:
                             pass
-                    logger.warning(f"⚠️ WebUI 无法绑定到 {host}:{self.port} ({sa}): {bind_err}")
+                    logger.warning("⚠️ WebUI 无法绑定到 {host}:{port} ({sa}): {bind_err}", host=host, port=self.port, sa=sa, bind_err=bind_err)
                     continue
 
         return sockets
@@ -120,13 +120,13 @@ class WebUIServer:
 
         for host in self.hosts:
             if ":" in host:
-                logger.info(f"🌐 访问地址: http://[{host}]:{self.port}")
+                logger.info("🌐 访问地址: http://[{host}]:{port}", host=host, port=self.port)
                 if host == "::":
                     has_v6_wildcard = True
                 elif host == "::1":
                     has_v6_localhost = True
             else:
-                logger.info(f"🌐 访问地址: http://{host}:{self.port}")
+                logger.info("🌐 访问地址: http://{host}:{port}", host=host, port=self.port)
                 if host == "0.0.0.0":
                     has_v4_wildcard = True
                 elif host == "127.0.0.1":
@@ -190,10 +190,10 @@ class WebUIServer:
                         config_hint="webui.port (config/bot_config.toml)",
                     )
             else:
-                logger.error(f"❌ WebUI 服务器启动失败 (网络错误): {e}")
+                logger.error("❌ WebUI 服务器启动失败 (网络错误): {e}", e=e)
             raise
         except Exception as e:
-            logger.error(f"❌ WebUI 服务器运行错误: {e}", exc_info=True)
+            logger.error("❌ WebUI 服务器运行错误: {e}", e=e, exc_info=True)
             raise
         finally:
             self._maybe_unregister_reload_callback()
@@ -209,7 +209,7 @@ class WebUIServer:
             except asyncio.TimeoutError:
                 logger.warning("⚠️ WebUI 服务器关闭超时")
             except Exception as e:
-                logger.error(f"❌ WebUI 服务器关闭失败: {e}")
+                logger.error("❌ WebUI 服务器关闭失败: {e}", e=e)
             finally:
                 self._server = None
 
@@ -267,7 +267,7 @@ class ThreadedWebUIServer:
             self._startup_error = exc
             if not self._startup_event.is_set():
                 self._startup_event.set()
-            logger.error(f"WebUI 独立线程运行失败: {exc}", exc_info=True)
+            logger.error("WebUI 独立线程运行失败: {exc}", exc=exc, exc_info=True)
         finally:
             if not self._startup_event.is_set():
                 self._startup_event.set()
@@ -279,7 +279,7 @@ class ThreadedWebUIServer:
                     loop.run_until_complete(asyncio.gather(*pending_tasks, return_exceptions=True))
                 loop.run_until_complete(loop.shutdown_asyncgens())
             except Exception as exc:
-                logger.debug(f"清理 WebUI 线程事件循环时出现异常: {exc}")
+                logger.debug("清理 WebUI 线程事件循环时出现异常: {exc}", exc=exc)
             finally:
                 loop.close()
                 self._server = None
@@ -347,7 +347,7 @@ class ThreadedWebUIServer:
                 logger.warning("WebUI 线程关闭等待超时")
                 future.cancel()
             except Exception as exc:
-                logger.warning(f"WebUI 线程关闭时出现异常: {exc}")
+                logger.warning("WebUI 线程关闭时出现异常: {exc}", exc=exc)
 
         if thread.is_alive():
             await asyncio.to_thread(thread.join, timeout)

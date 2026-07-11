@@ -42,7 +42,7 @@ class TokenManager:
     def _ensure_config(self):
         """确保配置文件存在且包含有效的 token"""
         if not self.config_path.exists():
-            logger.info(f"WebUI 配置文件不存在，正在创建: {self.config_path}")
+            logger.info("WebUI 配置文件不存在，正在创建: {config_path}", config_path=self.config_path)
             self._create_new_token()
         else:
             # 验证配置文件格式
@@ -63,7 +63,7 @@ class TokenManager:
                     else:
                         logger.info(f"WebUI Token 已加载: {config['access_token'][:8]}...")
             except Exception as e:
-                logger.error(f"读取 WebUI 配置文件失败: {e}，正在重新创建")
+                logger.error("读取 WebUI 配置文件失败: {e}，正在重新创建", e=e)
                 self._create_new_token()
 
     def _resolve_token_source(self, config: Dict) -> str:
@@ -97,7 +97,7 @@ class TokenManager:
             with open(self.config_path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception as e:
-            logger.error(f"加载 WebUI 配置失败: {e}")
+            logger.error("加载 WebUI 配置失败: {e}", e=e)
             return {}
 
     def _save_config(self, config: Dict):
@@ -105,9 +105,9 @@ class TokenManager:
         try:
             with open(self.config_path, "w", encoding="utf-8") as f:
                 json.dump(config, f, ensure_ascii=False, indent=2)
-            logger.info(f"WebUI 配置已保存到: {self.config_path}")
+            logger.info("WebUI 配置已保存到: {config_path}", config_path=self.config_path)
         except Exception as e:
-            logger.error(f"保存 WebUI 配置失败: {e}")
+            logger.error("保存 WebUI 配置失败: {e}", e=e)
             raise
 
     def _create_new_token(
@@ -189,7 +189,7 @@ class TokenManager:
         # 验证新 token 格式
         is_valid, error_msg = self._validate_custom_token(new_token)
         if not is_valid:
-            logger.error(f"Token 格式无效: {error_msg}")
+            logger.error("Token 格式无效: {error_msg}", error_msg=error_msg)
             return False, error_msg
 
         try:
@@ -205,7 +205,7 @@ class TokenManager:
 
             return True, "Token 更新成功"
         except Exception as e:
-            logger.error(f"更新 Token 失败: {e}")
+            logger.error("更新 Token 失败: {e}", e=e)
             return False, f"更新失败: {str(e)}"
 
     def regenerate_token(self) -> str:
@@ -325,7 +325,7 @@ class TokenManager:
             logger.info("首次配置已标记为完成")
             return True
         except Exception as e:
-            logger.error(f"标记首次配置完成失败: {e}")
+            logger.error("标记首次配置完成失败: {e}", e=e)
             return False
 
     def reset_setup_status(self) -> bool:
@@ -344,7 +344,7 @@ class TokenManager:
             logger.info("首次配置状态已重置")
             return True
         except Exception as e:
-            logger.error(f"重置首次配置状态失败: {e}")
+            logger.error("重置首次配置状态失败: {e}", e=e)
             return False
 
 

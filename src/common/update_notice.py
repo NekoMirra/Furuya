@@ -83,7 +83,7 @@ def _read_json_state(state_path: Path = _STATE_PATH) -> dict[str, StateValue]:
         with state_path.open("r", encoding="utf-8") as state_file:
             data = json.load(state_file)
     except (OSError, json.JSONDecodeError) as exc:
-        logger.warning(f"读取更新公告状态失败，将重新初始化: {exc}")
+        logger.warning("读取更新公告状态失败，将重新初始化: {exc}", exc=exc)
         return {}
     if not isinstance(data, dict):
         return {}
@@ -145,7 +145,7 @@ def parse_changelog_entries(changelog_path: Path = _CHANGELOG_PATH) -> list[Chan
     try:
         changelog_text = changelog_path.read_text(encoding="utf-8")
     except OSError as exc:
-        logger.warning(f"读取更新日志失败: {changelog_path}, error={exc}")
+        logger.warning("读取更新日志失败: {changelog_path}, error={exc}", changelog_path=changelog_path, exc=exc)
         return []
 
     matches = list(_VERSION_HEADING_RE.finditer(changelog_text))

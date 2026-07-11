@@ -162,7 +162,7 @@ class SessionMessage(MaiMessage):
         processed_texts: List[str] = []
         for result in results:
             if isinstance(result, BaseException):
-                logger.error(f"处理消息组件时发生错误: {result}")
+                logger.error("处理消息组件时发生错误: {result}", result=result)
             else:
                 processed_texts.append(result)
         self.processed_plain_text = " ".join(processed_texts)
@@ -448,7 +448,7 @@ class SessionMessage(MaiMessage):
                         tgt_msg_s_name = db_msg.user_cardname or db_msg.user_nickname or db_msg.user_id
                         return f"[回复了{tgt_msg_s_name}的消息: {db_msg.processed_plain_text}]"
             except Exception as e:
-                logger.error(f"查询回复消息时发生错误: {e}")
+                logger.error("查询回复消息时发生错误: {e}", e=e)
 
             return "[回复了一条消息，但原消息已无法访问]"
 
@@ -496,7 +496,7 @@ class SessionMessage(MaiMessage):
         forward_texts = []
         for idx, result in enumerate(results):
             if isinstance(result, BaseException):
-                logger.error(f"处理转发消息组件时发生错误: {result}")
+                logger.error("处理转发消息组件时发生错误: {result}", result=result)
             else:
                 usr_info = node_user_info_list[idx]
                 msg_sender_name = usr_info.user_cardname or usr_info.user_nickname or usr_info.user_id or "未知用户"
@@ -538,7 +538,7 @@ class SessionMessage(MaiMessage):
         processed_texts: List[str] = []
         for result in results:
             if isinstance(result, BaseException):
-                logger.error(f"处理消息组件时发生错误: {result}")
+                logger.error("处理消息组件时发生错误: {result}", result=result)
             else:
                 processed_texts.append(result)
         return " ".join(processed_texts)

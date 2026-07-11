@@ -166,7 +166,7 @@ def _iter_export_files(root: Path, archive_root: str, job: _TransferJob) -> list
             relative_path = resolved_path.relative_to(root_resolved).as_posix()
             files.append((resolved_path, f"{archive_root}/{relative_path}", resolved_path.stat().st_size))
         except (OSError, RuntimeError, ValueError) as exc:
-            logger.warning(f"跳过无法导出的文件: {file_path}, error={exc}")
+            logger.warning("跳过无法导出的文件: {file_path}, error={exc}", file_path=file_path, exc=exc)
     return files
 
 
@@ -265,14 +265,14 @@ def _run_export_job(job_id: str, request: DataExportRequest) -> None:
             try:
                 archive_path.unlink(missing_ok=True)
             except OSError as exc:
-                logger.warning(f"清理已取消导出文件失败: {archive_path}, error={exc}")
+                logger.warning("清理已取消导出文件失败: {archive_path}, error={exc}", archive_path=archive_path, exc=exc)
     except HTTPException as exc:
-        logger.warning(f"导出 MaiBot 数据失败: {exc.detail}")
+        logger.warning("导出 MaiBot 数据失败: {exc_detail}", exc_detail=exc.detail)
         job.status = "failed"
         job.error = str(exc.detail)
         job.message = "导出失败"
     except Exception as exc:
-        logger.exception(f"导出 MaiBot 数据失败: {exc}")
+        logger.exception("导出 MaiBot 数据失败: {exc}", exc=exc)
         job.status = "failed"
         job.error = str(exc)
         job.message = "导出失败"
@@ -357,17 +357,17 @@ def _run_import_job(job_id: str, archive_path: Path, enabled_parts: set[str]) ->
         job.progress = 100
         job.message = "导入完成"
     except HTTPException as exc:
-        logger.warning(f"导入 MaiBot 数据包失败: {exc.detail}")
+        logger.warning("导入 MaiBot 数据包失败: {exc_detail}", exc_detail=exc.detail)
         job.status = "failed"
         job.error = str(exc.detail)
         job.message = "导入失败"
     except zipfile.BadZipFile as exc:
-        logger.warning(f"导入 MaiBot 数据包失败，文件不是合法 zip: {exc}")
+        logger.warning("导入 MaiBot 数据包失败，文件不是合法 zip: {exc}", exc=exc)
         job.status = "failed"
         job.error = "上传文件不是合法的 zip 压缩包"
         job.message = "导入失败"
     except Exception as exc:
-        logger.exception(f"导入 MaiBot 数据包失败: {exc}")
+        logger.exception("导入 MaiBot 数据包失败: {exc}", exc=exc)
         job.status = "failed"
         job.error = str(exc)
         job.message = "导入失败"
@@ -375,7 +375,7 @@ def _run_import_job(job_id: str, archive_path: Path, enabled_parts: set[str]) ->
         try:
             archive_path.unlink(missing_ok=True)
         except OSError as exc:
-            logger.warning(f"清理导入临时文件失败: {archive_path}, error={exc}")
+            logger.warning("清理导入临时文件失败: {archive_path}, error={exc}", archive_path=archive_path, exc=exc)
 
 
 async def _save_upload_file(file: UploadFile, target_path: Path) -> None:
@@ -469,6 +469,6 @@ async def delete_data_transfer_job(job_id: str) -> dict[str, bool]:
         try:
             job.file_path.unlink(missing_ok=True)
         except OSError as exc:
-            logger.warning(f"清理数据迁移任务文件失败: {job.file_path}, error={exc}")
+            logger.warning("清理数据迁移任务文件失败: {job_file_path}, error={exc}", job_file_path=job.file_path, exc=exc)
     _jobs.pop(job_id, None)
     return {"success": True}

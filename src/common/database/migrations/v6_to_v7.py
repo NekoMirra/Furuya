@@ -102,7 +102,7 @@ def _delete_checked_rejected_expressions(connection: Connection) -> int:
             """
         )
     )
-    logger.info(f"已删除 checked=1 且 rejected=1 的表达方式 {deleted_rows} 条")
+    logger.info("已删除 checked=1 且 rejected=1 的表达方式 {deleted_rows} 条", deleted_rows=deleted_rows)
     return deleted_rows
 
 

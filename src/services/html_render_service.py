@@ -372,7 +372,7 @@ class HTMLRenderService:
             logger.info("HTML 渲染服务已连接到现有浏览器")
             return browser
         except Exception as exc:
-            logger.warning(f"连接现有浏览器失败，将回退为本地启动: {exc}")
+            logger.warning("连接现有浏览器失败，将回退为本地启动: {exc}", exc=exc)
             return None
 
     async def _launch_browser(self, playwright: Any, config: PluginRuntimeRenderConfig) -> Any:
@@ -406,7 +406,7 @@ class HTMLRenderService:
             return browser
         except Exception as exc:
             if self._should_auto_download_browser(exc, launch_options, config):
-                logger.warning(f"HTML 渲染服务未找到可用浏览器，将尝试自动下载 Chromium: {exc}")
+                logger.warning("HTML 渲染服务未找到可用浏览器，将尝试自动下载 Chromium: {exc}", exc=exc)
                 await self._install_chromium_browser(config)
                 retry_browser = await playwright.chromium.launch(**launch_options)
                 self._update_managed_browser_record(config, install_source="auto_download")
@@ -483,7 +483,7 @@ class HTMLRenderService:
         error_text = str(exc).lower()
         should_download = "executable doesn't exist" in error_text or "browser executable" in error_text
         if not should_download:
-            logger.warning(f"浏览器启动失败，但错误不属于可自动下载恢复的类型: {exc}")
+            logger.warning("浏览器启动失败，但错误不属于可自动下载恢复的类型: {exc}", exc=exc)
         return should_download
 
     def _resolve_executable_path(self, config: PluginRuntimeRenderConfig) -> str:
@@ -500,13 +500,13 @@ class HTMLRenderService:
         if configured_path:
             path = Path(configured_path).expanduser()
             if path.exists():
-                logger.info(f"HTML 渲染服务使用配置指定的浏览器路径: {path}")
+                logger.info("HTML 渲染服务使用配置指定的浏览器路径: {path}", path=path)
                 return str(path)
-            logger.warning(f"配置的浏览器路径不存在，将尝试自动探测: {configured_path}")
+            logger.warning("配置的浏览器路径不存在，将尝试自动探测: {configured_path}", configured_path=configured_path)
 
         detected_path = self._detect_local_browser_executable()
         if detected_path:
-            logger.info(f"HTML 渲染服务自动探测到本机浏览器: {detected_path}")
+            logger.info("HTML 渲染服务自动探测到本机浏览器: {detected_path}", detected_path=detected_path)
         else:
             logger.info("HTML 渲染服务未探测到本机浏览器，将尝试使用 Playwright 托管浏览器")
         return detected_path
@@ -524,7 +524,7 @@ class HTMLRenderService:
         browsers_path = self._get_managed_browsers_path(config)
         browsers_path.mkdir(parents=True, exist_ok=True)
         os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(browsers_path)
-        logger.debug(f"HTML 渲染服务使用 Playwright 浏览器目录: {browsers_path}")
+        logger.debug("HTML 渲染服务使用 Playwright 浏览器目录: {browsers_path}", browsers_path=browsers_path)
         return browsers_path
 
     def _get_managed_browsers_path(self, config: PluginRuntimeRenderConfig) -> Path:
@@ -568,10 +568,10 @@ class HTMLRenderService:
         try:
             raw_payload = json.loads(state_path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
-            logger.warning(f"HTML 渲染浏览器状态文件读取失败，将忽略并继续: {state_path}")
+            logger.warning("HTML 渲染浏览器状态文件读取失败，将忽略并继续: {state_path}", state_path=state_path)
             return None
         if not isinstance(raw_payload, dict):
-            logger.warning(f"HTML 渲染浏览器状态文件格式无效，将忽略并继续: {state_path}")
+            logger.warning("HTML 渲染浏览器状态文件格式无效，将忽略并继续: {state_path}", state_path=state_path)
             return None
         browser_record = ManagedBrowserRecord.from_dict(raw_payload)
         if browser_record is not None:
@@ -674,7 +674,7 @@ class HTMLRenderService:
 
         if not self._has_managed_browser_artifact(browsers_path):
             raise RuntimeError("Chromium 下载完成后未检测到可用浏览器文件")
-        logger.info(f"HTML 渲染服务自动下载 Chromium 完成: target_dir={browsers_path}")
+        logger.info("HTML 渲染服务自动下载 Chromium 完成: target_dir={browsers_path}", browsers_path=browsers_path)
 
     @staticmethod
     def _get_playwright_version() -> str:

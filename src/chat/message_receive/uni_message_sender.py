@@ -130,9 +130,9 @@ async def _send_message(message: SessionMessage, show_log: bool = True) -> bool:
 
             if show_log:
                 if is_webui_virtual_group(group_id):
-                    logger.info(f"已将消息  '{message_preview}'  发往 WebUI 虚拟群 (平台: {platform})")
+                    logger.info("已将消息  '{message_preview}'  发往 WebUI 虚拟群 (平台: {platform})", message_preview=message_preview, platform=platform)
                 else:
-                    logger.info(f"已将消息  '{message_preview}'  发往 WebUI 聊天室")
+                    logger.info("已将消息  '{message_preview}'  发往 WebUI 聊天室", message_preview=message_preview)
             return True
 
         # Fallback 逻辑: 尝试通过 API Server 发送
@@ -173,11 +173,11 @@ async def _send_message(message: SessionMessage, show_log: bool = True) -> bool:
                 # Fallback: 使用极其简单的 Platform -> API Key 映射
                 # 只有收到过该平台的消息，我们才知道该平台的 API Key，才能回传消息
                 platform_map = getattr(global_api, "platform_map", {})
-                logger.debug(f"[API Server Fallback] platform_map: {platform_map}, 目标平台: '{platform}'")
+                logger.debug("[API Server Fallback] platform_map: {platform_map}, 目标平台: '{platform}'", platform_map=platform_map, platform=platform)
                 target_api_key = platform_map.get(platform)
 
                 if not target_api_key:
-                    logger.warning(f"[API Server Fallback] 未找到平台'{platform}'的API Key映射")
+                    logger.warning("[API Server Fallback] 未找到平台'{platform}'的API Key映射", platform=platform)
                     if legacy_exception:
                         raise legacy_exception
                     return False
@@ -197,7 +197,7 @@ async def _send_message(message: SessionMessage, show_log: bool = True) -> bool:
                 # 直接调用 Server 的 send_message 接口，它会自动处理路由
                 logger.debug("[API Server Fallback] 正在通过extra_server发送消息...")
                 results = await extra_server.send_message(api_message)
-                logger.debug(f"[API Server Fallback] 发送结果: {results}")
+                logger.debug("[API Server Fallback] 发送结果: {results}", results=results)
 
                 # 检查是否有任何连接发送成功
                 if any(results.values()):
@@ -207,9 +207,9 @@ async def _send_message(message: SessionMessage, show_log: bool = True) -> bool:
                         )
                     return True
                 else:
-                    logger.warning(f"[API Server Fallback] 没有连接发送成功, results={results}")
+                    logger.warning("[API Server Fallback] 没有连接发送成功, results={results}", results=results)
             except Exception as e:
-                logger.error(f"[API Server Fallback] 发生异常: {e}")
+                logger.error("[API Server Fallback] 发生异常: {e}", e=e)
                 import traceback
 
                 logger.debug(traceback.format_exc())
@@ -224,7 +224,7 @@ async def _send_message(message: SessionMessage, show_log: bool = True) -> bool:
             send_result = await get_global_api().send_message(message_base)
             if send_result:
                 if show_log:
-                    logger.info(f"已将消息  '{message_preview}'  发往平台'{message.platform}'")
+                    logger.info("已将消息  '{message_preview}'  发往平台'{message_platform}'", message_preview=message_preview, message_platform=message.platform)
                 return True
             else:
                 # Legacy API 返回 False (发送失败但未报错)，尝试 Fallback
@@ -363,10 +363,10 @@ class UniversalMessageSender:
 
                 await memory_automation_service.on_message_sent(message)
             except Exception as exc:
-                logger.warning(f"[{chat_id}] 长期记忆人物事实写回注册失败: {exc}")
+                logger.warning("[{chat_id}] 长期记忆人物事实写回注册失败: {exc}", chat_id=chat_id, exc=exc)
 
             return sent_msg
 
         except Exception as e:
-            logger.error(f"[{chat_id}] 处理或存储消息 {message_id} 时出错: {e}")
+            logger.error("[{chat_id}] 处理或存储消息 {message_id} 时出错: {e}", chat_id=chat_id, message_id=message_id, e=e)
             raise e

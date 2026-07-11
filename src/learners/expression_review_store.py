@@ -124,7 +124,7 @@ def read_review_log_entries() -> List[Dict[str, Any]]:
         with REVIEW_LOG_PATH.open("r", encoding="utf-8") as log_file:
             parsed = json.load(log_file)
     except json.JSONDecodeError as exc:
-        logger.warning(f"表达方式审核日志 JSON 解析失败，已忽略当前文件: {exc}")
+        logger.warning("表达方式审核日志 JSON 解析失败，已忽略当前文件: {exc}", exc=exc)
         return []
 
     if not isinstance(parsed, list):

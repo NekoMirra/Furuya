@@ -107,7 +107,7 @@ class BaseMaisakaReplyGenerator:
                 prompt_lines.append(emotion_suffix)
             return "\n".join(prompt_lines)
         except Exception as exc:
-            logger.warning(f"构建 Maisaka 人设提示词失败: {exc}")
+            logger.warning("构建 Maisaka 人设提示词失败: {exc}", exc=exc)
             return "你的名字是麦麦。\n是人类。"
 
     @staticmethod
@@ -759,7 +759,7 @@ class BaseMaisakaReplyGenerator:
                 reply_tool_args=dict(reply_tool_args),
             )
         except Exception as exc:
-            logger.warning(f"Maisaka 回复器 before_model_request Hook 调用失败，将继续使用当前请求消息: {exc}")
+            logger.warning("Maisaka 回复器 before_model_request Hook 调用失败，将继续使用当前请求消息: {exc}", exc=exc)
             return request_messages
 
         raw_messages = hook_result.kwargs.get("messages")
@@ -769,7 +769,7 @@ class BaseMaisakaReplyGenerator:
         try:
             return deserialize_prompt_messages(raw_messages)
         except Exception as exc:
-            logger.warning(f"Hook maisaka.replyer.before_model_request 返回的 messages 无法反序列化，已忽略: {exc}")
+            logger.warning("Hook maisaka.replyer.before_model_request 返回的 messages 无法反序列化，已忽略: {exc}", exc=exc)
             return request_messages
 
     def _resolve_enable_visual_message(self, model_info: Optional[ModelInfo] = None) -> bool:
@@ -1005,7 +1005,7 @@ class BaseMaisakaReplyGenerator:
                 if isinstance(before_request_kwargs.get("reply_tool_args"), dict):
                     active_reply_tool_args = dict(before_request_kwargs["reply_tool_args"])
             except Exception as exc:
-                logger.warning(f"Maisaka 回复器 before_request Hook 调用失败，将继续使用当前请求参数: {exc}")
+                logger.warning("Maisaka 回复器 before_request Hook 调用失败，将继续使用当前请求参数: {exc}", exc=exc)
                 before_request_kwargs = {}
 
             active_task_name = str(before_request_kwargs.get("task_name") or default_task_name).strip()
@@ -1136,7 +1136,7 @@ class BaseMaisakaReplyGenerator:
                 )
                 after_response_kwargs = after_response_result.kwargs
             except Exception as exc:
-                logger.warning(f"Maisaka 回复器 after_response Hook 调用失败，将继续使用当前回复: {exc}")
+                logger.warning("Maisaka 回复器 after_response Hook 调用失败，将继续使用当前回复: {exc}", exc=exc)
                 after_response_kwargs = {}
             if "response" in after_response_kwargs:
                 hook_modified_response = str(after_response_kwargs.get("response") or "").strip()

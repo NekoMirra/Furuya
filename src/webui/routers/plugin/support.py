@@ -32,18 +32,18 @@ def require_plugin_token(maibot_session: Optional[str]) -> str:
 def validate_safe_path(user_path: str, base_path: Path) -> Path:
     base_resolved = base_path.resolve()
     if any(pattern in user_path for pattern in ["..", "\x00"]):
-        logger.warning(f"检测到可疑路径: {user_path}")
+        logger.warning("检测到可疑路径: {user_path}", user_path=user_path)
         raise HTTPException(status_code=400, detail="路径包含非法字符")
 
     if user_path.startswith("/") or user_path.startswith("\\") or (len(user_path) > 1 and user_path[1] == ":"):
-        logger.warning(f"检测到绝对路径: {user_path}")
+        logger.warning("检测到绝对路径: {user_path}", user_path=user_path)
         raise HTTPException(status_code=400, detail="不允许使用绝对路径")
 
     target_path = (base_path / user_path).resolve()
     try:
         target_path.relative_to(base_resolved)
     except ValueError as e:
-        logger.warning(f"路径遍历攻击检测: {user_path} -> {target_path}")
+        logger.warning("路径遍历攻击检测: {user_path} -> {target_path}", user_path=user_path, target_path=target_path)
         raise HTTPException(status_code=400, detail="路径超出允许范围") from e
 
     return target_path
@@ -62,12 +62,12 @@ def _resolve_safe_plugin_directory(plugin_path: Path, plugins_dir: Path, strict:
     except HTTPException:
         if strict:
             raise
-        logger.warning(f"已跳过不安全的插件目录: {plugin_path}")
+        logger.warning("已跳过不安全的插件目录: {plugin_path}", plugin_path=plugin_path)
         return None
     except (OSError, RuntimeError, ValueError):
         if strict:
             raise HTTPException(status_code=400, detail="插件目录超出允许范围") from None
-        logger.warning(f"已跳过越界的插件目录: {plugin_path}")
+        logger.warning("已跳过越界的插件目录: {plugin_path}", plugin_path=plugin_path)
         return None
 
 
@@ -97,15 +97,15 @@ def validate_plugin_id(plugin_id: str) -> str:
 
     for pattern in ["/", "\\", "\x00", "..", "\n", "\r", "\t"]:
         if pattern in plugin_id:
-            logger.warning(f"非法插件 ID 格式: {plugin_id} (包含危险字符)")
+            logger.warning("非法插件 ID 格式: {plugin_id} (包含危险字符)", plugin_id=plugin_id)
             raise HTTPException(status_code=400, detail="插件 ID 包含非法字符")
 
     if plugin_id.startswith(".") or plugin_id.endswith("."):
-        logger.warning(f"非法插件 ID: {plugin_id}")
+        logger.warning("非法插件 ID: {plugin_id}", plugin_id=plugin_id)
         raise HTTPException(status_code=400, detail="插件 ID 不能以点开头或结尾")
 
     if plugin_id in {".", ".."}:
-        logger.warning(f"非法插件 ID: {plugin_id}")
+        logger.warning("非法插件 ID: {plugin_id}", plugin_id=plugin_id)
         raise HTTPException(status_code=400, detail="插件 ID 不能为特殊目录名")
 
     return plugin_id
@@ -120,7 +120,7 @@ def parse_version(version_str: str) -> Tuple[int, int, int]:
     try:
         return int(parts[0]), int(parts[1]), int(parts[2])
     except (ValueError, IndexError):
-        logger.warning(f"无法解析版本号: {version_str}，返回默认值 (0, 0, 0)")
+        logger.warning("无法解析版本号: {version_str}，返回默认值 (0, 0, 0)", version_str=version_str)
         return 0, 0, 0
 
 
@@ -146,17 +146,17 @@ def normalize_dotted_keys(obj: Dict[str, Any]) -> Dict[str, Any]:
         normalized_value = normalize_dotted_keys(value) if isinstance(value, dict) else value
         parts = dotted_key.split(".")
         if "" in parts:
-            logger.warning(f"键路径包含空段: '{dotted_key}'")
+            logger.warning("键路径包含空段: '{dotted_key}'", dotted_key=dotted_key)
             parts = [part for part in parts if part]
         if not parts:
-            logger.warning(f"忽略空键路径: '{dotted_key}'")
+            logger.warning("忽略空键路径: '{dotted_key}'", dotted_key=dotted_key)
             continue
 
         current = result
         for index, part in enumerate(parts[:-1]):
             if part in current and not isinstance(current[part], dict):
                 path_ctx = ".".join(parts[: index + 1])
-                logger.warning(f"键冲突：{part} 已存在且非字典，覆盖为字典以展开 {dotted_key} (路径 {path_ctx})")
+                logger.warning("键冲突：{part} 已存在且非字典，覆盖为字典以展开 {dotted_key} (路径 {path_ctx})", part=part, dotted_key=dotted_key, path_ctx=path_ctx)
                 current[part] = {}
             current = current.setdefault(part, {})
 
@@ -244,13 +244,13 @@ def load_manifest_json(manifest_path: Path) -> Optional[Dict[str, Any]]:
         return None
 
     if manifest_path.is_symlink():
-        logger.warning(f"已拒绝读取符号链接 manifest: {manifest_path}")
+        logger.warning("已拒绝读取符号链接 manifest: {manifest_path}", manifest_path=manifest_path)
         return None
 
     try:
         manifest_path.resolve().relative_to(manifest_path.parent.resolve())
     except (OSError, RuntimeError, ValueError):
-        logger.warning(f"已拒绝读取越界 manifest: {manifest_path}")
+        logger.warning("已拒绝读取越界 manifest: {manifest_path}", manifest_path=manifest_path)
         return None
 
     try:
@@ -273,7 +273,7 @@ def read_plugin_changelog(plugin_path: Path) -> Optional[str]:
             with open(changelog_path, "r", encoding="utf-8") as file_obj:
                 return file_obj.read(MAX_PLUGIN_CHANGELOG_CHARS + 1)[:MAX_PLUGIN_CHANGELOG_CHARS]
         except Exception as exc:
-            logger.warning(f"读取插件更新日志失败: {changelog_path} ({exc})")
+            logger.warning("读取插件更新日志失败: {changelog_path} ({exc})", changelog_path=changelog_path, exc=exc)
             return None
 
     return None
@@ -292,7 +292,7 @@ def read_plugin_readme(plugin_path: Path) -> Optional[str]:
             with open(readme_path, "r", encoding="utf-8") as file_obj:
                 return file_obj.read(MAX_PLUGIN_README_CHARS + 1)[:MAX_PLUGIN_README_CHARS]
         except Exception as exc:
-            logger.warning(f"读取插件 README 失败: {readme_path} ({exc})")
+            logger.warning("读取插件 README 失败: {readme_path} ({exc})", readme_path=readme_path, exc=exc)
             return None
 
     return None
@@ -328,7 +328,7 @@ def find_plugin_path_by_id(plugin_id: str) -> Optional[Path]:
             casefold_matched_path = plugin_path
 
     if casefold_matched_path is not None:
-        logger.warning(f"插件 ID 大小写不一致，已按大小写不敏感匹配: {plugin_id} -> {casefold_matched_path}")
+        logger.warning("插件 ID 大小写不一致，已按大小写不敏感匹配: {plugin_id} -> {casefold_matched_path}", plugin_id=plugin_id, casefold_matched_path=casefold_matched_path)
         return casefold_matched_path
 
     return None

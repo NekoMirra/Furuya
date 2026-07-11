@@ -263,7 +263,7 @@ class ChatConfigUtils:
 
             chat_stream = chat_manager.get_session_by_session_id(session_id)
         except Exception as e:
-            logger.debug(f"解析额外 Prompt 聊天流失败: session_id={session_id} error={e}")
+            logger.debug("解析额外 Prompt 聊天流失败: session_id={session_id} error={e}", session_id=session_id, e=e)
             chat_stream = None
 
         for chat_prompt_item in global_config.chat.reply_style.chat_prompts:
@@ -366,7 +366,7 @@ class ChatConfigUtils:
 
             return chat_manager.get_session_by_session_id(session_id)
         except Exception as e:
-            logger.debug(f"获取聊天流失败: session_id={session_id} error={e}")
+            logger.debug("获取聊天流失败: session_id={session_id} error={e}", session_id=session_id, e=e)
             return None
 
     @staticmethod
@@ -429,7 +429,7 @@ class ChatConfigUtils:
                 ):
                     matched_session_ids.add(chat_stream.session_id)
         except Exception as e:
-            logger.debug(f"解析通配配置内存聊天流失败: platform={platform} item_id={item_id} error={e}")
+            logger.debug("解析通配配置内存聊天流失败: platform={platform} item_id={item_id} error={e}", platform=platform, item_id=item_id, e=e)
 
         try:
             from sqlmodel import select
@@ -449,7 +449,7 @@ class ChatConfigUtils:
                         continue
                     matched_session_ids.add(chat_session.session_id)
         except Exception as e:
-            logger.debug(f"解析通配配置数据库聊天流失败: platform={platform} item_id={item_id} error={e}")
+            logger.debug("解析通配配置数据库聊天流失败: platform={platform} item_id={item_id} error={e}", platform=platform, item_id=item_id, e=e)
 
         return matched_session_ids
 
@@ -528,7 +528,7 @@ class ChatConfigUtils:
                     return False
                 return bool(str(chat_session.group_id or "").strip()) == config_is_group
         except Exception as e:
-            logger.debug(f"解析平台兜底配置失败: platform={platform} session_id={session_id} error={e}")
+            logger.debug("解析平台兜底配置失败: platform={platform} session_id={session_id} error={e}", platform=platform, session_id=session_id, e=e)
             return False
 
     @staticmethod
@@ -591,7 +591,7 @@ class ChatConfigUtils:
 
             chat_stream = chat_manager.get_session_by_session_id(session_id)
         except Exception as e:
-            logger.debug(f"解析聊天流类型失败: session_id={session_id} error={e}")
+            logger.debug("解析聊天流类型失败: session_id={session_id} error={e}", session_id=session_id, e=e)
             return None
         if chat_stream is None:
             return None

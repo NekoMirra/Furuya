@@ -87,7 +87,7 @@ def get_global_api() -> MessageServer:  # sourcery skip: extract-method
                     if api_key in allowed_keys:
                         return True
 
-                    api_logger.warning(f"Rejected connection with invalid API Key: {api_key}")
+                    api_logger.warning("Rejected connection with invalid API Key: {api_key}", api_key=api_key)
                     return False
 
                 server_config.on_auth = auth_handler  # type: ignore # maim_message库写错类型了
@@ -115,13 +115,13 @@ def get_global_api() -> MessageServer:  # sourcery skip: extract-method
                             # Get api_key from metadata, use uuid as fallback if api_key is empty
                             api_key = metadata.get("api_key") or metadata.get("uuid") or "unknown"
                             platform = msg_info.get("platform")
-                            api_logger.debug(f"Bridge received: api_key='{api_key}', platform='{platform}'")
+                            api_logger.debug("Bridge received: api_key='{api_key}', platform='{platform}'", api_key=api_key, platform=platform)
 
                             if platform:
                                 global_api.platform_map[platform] = api_key  # type: ignore
-                                api_logger.info(f"Updated platform_map: {platform} -> {api_key}")
+                                api_logger.info("Updated platform_map: {platform} -> {api_key}", platform=platform, api_key=api_key)
                         except Exception as e:
-                            api_logger.warning(f"Failed to update platform map: {e}")
+                            api_logger.warning("Failed to update platform map: {e}", e=e)
 
                     # Compatibility Layer: Ensure raw_message exists (even if None) as it's part of MessageBase
                     if "raw_message" not in msg_dict:
@@ -144,11 +144,11 @@ def get_global_api() -> MessageServer:  # sourcery skip: extract-method
                             handler = global_api._custom_message_handlers.get("message_id_echo")  # type: ignore # 已经不知道这是什么了
                             if handler:
                                 await handler(payload)
-                                api_logger.debug(f"Processed message_id_echo: {payload}")
+                                api_logger.debug("Processed message_id_echo: {payload}", payload=payload)
                             else:
-                                api_logger.debug(f"No handler for message_id_echo, payload: {payload}")
+                                api_logger.debug("No handler for message_id_echo, payload: {payload}", payload=payload)
                     except Exception as e:
-                        api_logger.warning(f"Failed to process message_id_echo: {e}")
+                        api_logger.warning("Failed to process message_id_echo: {e}", e=e)
 
                 server_config.register_custom_handler("message_id_echo", custom_message_id_echo_handler)  # type: ignore # maim_message库写错类型了
 

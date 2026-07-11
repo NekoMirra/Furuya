@@ -1,4 +1,4 @@
-﻿from dataclasses import dataclass
+from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, List, Optional, Sequence, Tuple
 
@@ -357,7 +357,7 @@ class ExpressionLearner:
         acquire_result = await expression_learning_batch_gate.acquire(learning_session_id)
         if not acquire_result.acquired:
             if acquire_result.reason == "session_busy":
-                logger.info(f"{learning_session_id} 已有表达学习批次正在运行，放弃新的批次")
+                logger.info("{learning_session_id} 已有表达学习批次正在运行，放弃新的批次", learning_session_id=learning_session_id)
             elif acquire_result.reason == "global_limit":
                 logger.info(
                     f"表达学习全局并发已满，放弃新的批次: "
@@ -409,7 +409,7 @@ class ExpressionLearner:
             )
             response = generation_result.response
         except Exception as e:
-            logger.error(f"学习表达方式失败: {e}")
+            logger.error("学习表达方式失败: {e}", e=e)
             return False
 
         expressions: List[Tuple[str, str, str]]
@@ -427,7 +427,7 @@ class ExpressionLearner:
             jargon_entries=[],
         )
         if after_extract_result.aborted:
-            logger.info(f"{self.session_id} 表达方式选择 Hook 中止")
+            logger.info("{session_id} 表达方式选择 Hook 中止", session_id=self.session_id)
             return False
 
         after_extract_kwargs = after_extract_result.kwargs
@@ -449,7 +449,7 @@ class ExpressionLearner:
         learnt_expressions_str = "\n".join(f"{situation}->{style}" for situation, style in learnt_expressions)
         session_display_name = self._get_session_display_name(learning_session_id)
         expression_log_title = "待优化的表达方式" if global_config.expression.expression_self_reflect else "学习到的表达"
-        logger.info(f"[{session_display_name}] {expression_log_title}：\n{learnt_expressions_str}")
+        logger.info("[{session_display_name}] {expression_log_title}：\n{learnt_expressions_str}", session_display_name=session_display_name, expression_log_title=expression_log_title, learnt_expressions_str=learnt_expressions_str)
 
         written_expressions: List[MaiExpression] = []
         for situation, style in learnt_expressions:
@@ -460,14 +460,14 @@ class ExpressionLearner:
                 style=style,
             )
             if before_upsert_result.aborted:
-                logger.info(f"{self.session_id} 表达方式写入 Hook 中止: situation={situation!r}")
+                logger.info("{session_id} 表达方式写入 Hook 中止: situation={situation}", session_id=self.session_id, situation=situation)
                 continue
 
             upsert_kwargs = before_upsert_result.kwargs
             situation = str(upsert_kwargs.get("situation", situation) or "").strip()
             style = normalize_expression_style_for_learning(str(upsert_kwargs.get("style", style) or "").strip())
             if not situation or not style:
-                logger.info(f"{self.session_id} 表达方式写入 Hook 中止: situation={situation!r}")
+                logger.info("{session_id} 表达方式写入 Hook 中止: situation={situation}", session_id=self.session_id, situation=situation)
                 continue
 
             expression_self_reflect = global_config.expression.expression_self_reflect
@@ -603,7 +603,7 @@ class ExpressionLearner:
                 output_content=output_content,
             )
         except Exception as exc:
-            logger.warning(f"{self.session_id} 表达学习上下文预览保存失败: {exc}")
+            logger.warning("{session_id} 表达学习上下文预览保存失败: {exc}", session_id=self.session_id, exc=exc)
             return
 
         logger.info(
@@ -661,10 +661,10 @@ class ExpressionLearner:
             # 过滤掉 style 与机器人名称/昵称重复的表达
             normalized_style = normalize_expression_style_for_learning(style)
             if not normalized_style:
-                logger.info(f"跳过清洗后为空的表达方式：situation={situation}, style={style}, source_id={source_id}")
+                logger.info("跳过清洗后为空的表达方式：situation={situation}, style={style}, source_id={source_id}", situation=situation, style=style, source_id=source_id)
                 continue
             if "SELF" in situation or "SELF" in normalized_style or "SELF" in context:
-                logger.info(f"跳过包含 SELF 的表达方式：situation={situation}, style={style}, source_id={source_id}")
+                logger.info("跳过包含 SELF 的表达方式：situation={situation}, style={style}, source_id={source_id}", situation=situation, style=style, source_id=source_id)
                 continue
             if normalized_style and normalized_style.casefold() in banned_casefold:
                 logger.debug(
@@ -673,11 +673,11 @@ class ExpressionLearner:
                 continue
             # 过滤掉包含 "[表情" 的内容
             if "[表情包" in situation or "[表情包" in normalized_style or "[表情包" in context:
-                logger.info(f"跳过包含表情标记的表达方式：situation={situation}, style={style}, source_id={source_id}")
+                logger.info("跳过包含表情标记的表达方式：situation={situation}, style={style}, source_id={source_id}", situation=situation, style=style, source_id=source_id)
                 continue
             # 过滤掉包含 "[图片" 的内容
             if "[图片" in situation or "[图片" in normalized_style or "[图片" in context:
-                logger.info(f"跳过包含图片标记的表达方式：situation={situation}, style={style}, source_id={source_id}")
+                logger.info("跳过包含图片标记的表达方式：situation={situation}, style={style}, source_id={source_id}", situation=situation, style=style, source_id=source_id)
                 continue
 
             filtered_expressions.append((situation, normalized_style))
@@ -795,7 +795,7 @@ class ExpressionLearner:
                 db.refresh(new_expr)
                 return MaiExpression.from_db_instance(new_expr)
         except Exception as e:
-            logger.error(f"创建表达方式失败: {e}")
+            logger.error("创建表达方式失败: {e}", e=e)
         return None
 
     async def _update_existing_expression(
@@ -835,9 +835,9 @@ class ExpressionLearner:
                     session.add(db_expr)
                     return expr
                 else:
-                    logger.warning(f"表达方式 ID {expr.item_id} 在数据库中未找到，无法更新")
+                    logger.warning("表达方式 ID {expr_item_id} 在数据库中未找到，无法更新", expr_item_id=expr.item_id)
         except Exception as e:
-            logger.error(f"更新表达方式失败: {e}")
+            logger.error("更新表达方式失败: {e}", e=e)
         return None
 
     async def _check_expression_before_upsert(
@@ -865,7 +865,7 @@ class ExpressionLearner:
                 source="learn_before_upsert",
                 error=error,
             )
-            logger.error(f"检查表达方式时发生错误: {error}")
+            logger.error("检查表达方式时发生错误: {error}", error=error)
             return False
 
         append_ai_review_log(
@@ -905,7 +905,7 @@ class ExpressionLearner:
             if summary := summary.strip():
                 return summary
         except Exception as e:
-            logger.error(f"使用 LLM 生成表达方式概括失败: {e}")
+            logger.error("使用 LLM 生成表达方式概括失败: {e}", e=e)
         return None
 
     def _find_similar_expression(
@@ -945,9 +945,9 @@ class ExpressionLearner:
                     candidate_situations = [expression.situation, *expression.content]
                     for candidate_situation in candidate_situations:
                         if candidate_situation.strip() == normalized_situation:
-                            logger.debug(f"找到完全一致表达方式 [ID: {expression.item_id}]")
+                            logger.debug("找到完全一致表达方式 [ID: {expression_item_id}]", expression_item_id=expression.item_id)
                             return expression, 1.0
 
         except Exception as e:
-            logger.error(f"查找相似表达方式失败: {e}")
+            logger.error("查找相似表达方式失败: {e}", e=e)
         return None

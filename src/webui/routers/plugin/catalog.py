@@ -79,7 +79,7 @@ async def add_mirror(request: AddMirrorRequest, maibot_session: Optional[str] = 
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        logger.error(f"添加镜像源失败: {e}")
+        logger.error("添加镜像源失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -110,7 +110,7 @@ async def update_mirror(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"更新镜像源失败: {e}")
+        logger.error("更新镜像源失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e
 
 
@@ -131,7 +131,7 @@ async def fetch_raw_file(
     maibot_session: Optional[str] = Cookie(None),
 ) -> FetchRawFileResponse:
     require_plugin_token(maibot_session)
-    logger.info(f"收到获取 Raw 文件请求: {request.owner}/{request.repo}/{request.branch}/{request.file_path}")
+    logger.info("收到获取 Raw 文件请求: {request_owner}/{request_repo}/{request_branch}/{request_file_path}", request_owner=request.owner, request_repo=request.repo, request_branch=request.branch, request_file_path=request.file_path)
 
     await update_progress(
         stage="loading",
@@ -177,7 +177,7 @@ async def fetch_raw_file(
 
         return FetchRawFileResponse(**result)
     except Exception as e:
-        logger.error(f"获取 Raw 文件失败: {e}")
+        logger.error("获取 Raw 文件失败: {e}", e=e)
         await update_progress(
             stage="error", progress=0, message="加载失败", error=str(e), total_plugins=0, loaded_plugins=0
         )
@@ -190,7 +190,7 @@ async def clone_repository(
     maibot_session: Optional[str] = Cookie(None),
 ) -> CloneRepositoryResponse:
     require_plugin_token(maibot_session)
-    logger.info(f"收到克隆仓库请求: {request.owner}/{request.repo} -> {request.target_path}")
+    logger.info("收到克隆仓库请求: {request_owner}/{request_repo} -> {request_target_path}", request_owner=request.owner, request_repo=request.repo, request_target_path=request.target_path)
 
     try:
         target_path = validate_safe_path(request.target_path, get_plugins_dir())
@@ -206,5 +206,5 @@ async def clone_repository(
         )
         return CloneRepositoryResponse(**result)
     except Exception as e:
-        logger.error(f"克隆仓库失败: {e}")
+        logger.error("克隆仓库失败: {e}", e=e)
         raise HTTPException(status_code=500, detail=f"服务器错误: {str(e)}") from e

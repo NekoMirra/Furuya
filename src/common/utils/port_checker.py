@@ -53,11 +53,11 @@ def log_port_conflict(
     config_hint: Optional[str] = None,
 ) -> None:
     logger.error(f"❌ {build_port_conflict_message(service_name=service_name, host=host, port=port)}")
-    logger.error(f"💡 请检查是否有其他程序正在使用端口 {port}")
+    logger.error("💡 请检查是否有其他程序正在使用端口 {port}", port=port)
     if config_hint:
-        logger.error(f"💡 请修改配置项 {config_hint} 来更改端口")
-    logger.error(f"💡 Windows 用户可以运行: netstat -ano | findstr :{port}")
-    logger.error(f"💡 Linux/Mac 用户可以运行: lsof -i :{port}")
+        logger.error("💡 请修改配置项 {config_hint} 来更改端口", config_hint=config_hint)
+    logger.error("💡 Windows 用户可以运行: netstat -ano | findstr :{port}", port=port)
+    logger.error("💡 Linux/Mac 用户可以运行: lsof -i :{port}", port=port)
 
 
 def assert_port_available(

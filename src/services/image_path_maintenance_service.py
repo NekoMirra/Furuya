@@ -414,7 +414,7 @@ async def run_image_path_maintenance_background() -> None:
                 logger.info("图片路径规整一次性维护已中断，下次启动后继续")
                 raise
             except Exception as exc:
-                logger.warning(f"图片路径规整批次失败，将在下次启动后继续: {exc}")
+                logger.warning("图片路径规整批次失败，将在下次启动后继续: {exc}", exc=exc)
                 return
 
             if result.completed:

@@ -133,7 +133,7 @@ class ImageUtils:
         target_width = int((target_height / frame_height) * frame_width)
         # 宽度也不能是0
         if target_width == 0:
-            logger.warning(f"计算出的目标宽度为0 (原始尺寸 {frame_width}x{frame_height})，调整为1")
+            logger.warning("计算出的目标宽度为0 (原始尺寸 {frame_width}x{frame_height})，调整为1", frame_width=frame_width, frame_height=frame_height)
             target_width = 1
         # 调整所有选中帧的大小
         resized_frames = [
@@ -163,7 +163,7 @@ class ImageUtils:
                 image.seek(0)
                 working_image = ImageUtils._prepare_image_for_receive_compression(image)
         except Exception as exc:
-            logger.warning(f"接收图片压缩失败，无法识别图片格式: {exc}")
+            logger.warning("接收图片压缩失败，无法识别图片格式: {exc}", exc=exc)
             return image_bytes
 
         compressed = ImageUtils._compress_static_image_to_size(working_image, target_size)
@@ -235,12 +235,12 @@ class ImageUtils:
         try:
             path = Path(image_path)
             if not path.exists():
-                logger.error(f"图片文件不存在: {path}")
+                logger.error("图片文件不存在: {path}", path=path)
                 return None
             image_bytes = path.read_bytes()
             return base64.b64encode(image_bytes).decode("utf-8")
         except Exception as e:
-            logger.error(f"读取图片文件失败: {e}")
+            logger.error("读取图片文件失败: {e}", e=e)
             return None
 
     @staticmethod
@@ -253,5 +253,5 @@ class ImageUtils:
             path.write_bytes(image_bytes)
             return True
         except Exception as e:
-            logger.error(f"保存图片文件失败: {e}")
+            logger.error("保存图片文件失败: {e}", e=e)
             return False

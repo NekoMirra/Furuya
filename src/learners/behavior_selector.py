@@ -63,7 +63,7 @@ class BehaviorPatternSelector:
             use_behavior, _ = BehaviorConfigUtils.get_behavior_config_for_chat(session_id)
             return use_behavior
         except Exception as exc:
-            logger.error(f"检查行为表现使用开关失败: {exc}")
+            logger.error("检查行为表现使用开关失败: {exc}", exc=exc)
             return False
 
     def _resolve_behavior_group_scope(self, session_id: str) -> tuple[set[str], bool]:
@@ -287,7 +287,7 @@ class BehaviorPatternSelector:
         if not session_id:
             return BehaviorPatternRetrievalResult()
         if not self._can_use_behaviors(session_id):
-            logger.debug(f"行为表现召回已跳过：当前会话未启用行为使用，session_id={session_id}")
+            logger.debug("行为表现召回已跳过：当前会话未启用行为使用，session_id={session_id}", session_id=session_id)
             return BehaviorPatternRetrievalResult()
 
         scenario_profile = await behavior_scenario_analyzer.analyze(
@@ -302,7 +302,7 @@ class BehaviorPatternSelector:
             max_count=max(1, min(3, int(max_count))),
         )
         if not candidates:
-            logger.debug(f"行为表现召回未命中候选：session_id={session_id}")
+            logger.debug("行为表现召回未命中候选：session_id={session_id}", session_id=session_id)
             return BehaviorPatternRetrievalResult(scenario_profile=scenario_profile)
 
         selected_behaviors: list[dict[str, Any]] = []

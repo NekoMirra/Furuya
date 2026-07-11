@@ -52,7 +52,7 @@ class PersonFactWritebackService:
         except asyncio.CancelledError:
             pass
         except Exception as exc:
-            logger.warning(f"关闭人物事实写回 worker 失败: {exc}")
+            logger.warning("关闭人物事实写回 worker 失败: {exc}", exc=exc)
 
     async def enqueue(self, message: Any) -> None:
         if not bool(global_config.a_memorix.integration.person_fact_writeback_enabled):
@@ -71,7 +71,7 @@ class PersonFactWritebackService:
                 try:
                     await self._handle_message(message)
                 except Exception as exc:
-                    logger.warning(f"人物事实写回处理失败: {exc}", exc_info=True)
+                    logger.warning("人物事实写回处理失败: {exc}", exc=exc, exc_info=True)
                 finally:
                     self._queue.task_done()
         except asyncio.CancelledError:
@@ -146,7 +146,7 @@ class PersonFactWritebackService:
             try:
                 replies = await find_messages_async(message_id=reply_to, limit=1)
             except Exception as exc:
-                logger.debug(f"查询 reply_to 目标失败: {exc}")
+                logger.debug("查询 reply_to 目标失败: {exc}", exc=exc)
                 replies = []
             if replies:
                 person = self._person_from_user_message(replies[0], fallback_platform=session_platform)
@@ -170,7 +170,7 @@ class PersonFactWritebackService:
                 filter_bot=True,
             )
         except Exception as exc:
-            logger.debug(f"查询最近用户消息目标失败: {exc}")
+            logger.debug("查询最近用户消息目标失败: {exc}", exc=exc)
             return None
         for candidate in reversed(candidates):
             person = self._person_from_user_message(candidate, fallback_platform=session_platform)
@@ -368,7 +368,7 @@ class PersonFactWritebackService:
                 self._extractor = LLMServiceClient(task_name="utils", request_type="A_Memorix.person_fact_writeback")
             response_result = await self._extractor.generate_response(prompt)
         except Exception as exc:
-            logger.debug(f"人物事实提取模型调用失败: {exc}")
+            logger.debug("人物事实提取模型调用失败: {exc}", exc=exc)
             return []
         return self._parse_fact_list(response_result.response)
 
@@ -450,7 +450,7 @@ class ChatSummaryWritebackService:
         except asyncio.CancelledError:
             pass
         except Exception as exc:
-            logger.warning(f"关闭聊天摘要写回 worker 失败: {exc}")
+            logger.warning("关闭聊天摘要写回 worker 失败: {exc}", exc=exc)
 
     async def enqueue(self, message: Any) -> None:
         if not bool(global_config.a_memorix.integration.chat_summary_writeback_enabled):
@@ -469,7 +469,7 @@ class ChatSummaryWritebackService:
                 try:
                     await self._handle_message(message)
                 except Exception as exc:
-                    logger.warning(f"聊天摘要写回处理失败: {exc}", exc_info=True)
+                    logger.warning("聊天摘要写回处理失败: {exc}", exc=exc, exc_info=True)
                 finally:
                     self._queue.task_done()
         except asyncio.CancelledError:
@@ -568,7 +568,7 @@ class ChatSummaryWritebackService:
             # 至少避免重启后立刻重复写入一条相近摘要。
             return total_message_count
         except Exception as exc:
-            logger.debug(f"恢复聊天摘要写回游标失败: session_id={session_id} error={exc}")
+            logger.debug("恢复聊天摘要写回游标失败: session_id={session_id} error={exc}", session_id=session_id, exc=exc)
             return 0
 
     @staticmethod

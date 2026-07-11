@@ -927,7 +927,7 @@ def cleanup_old_logs():
                     deleted_size += file_size
             except Exception as e:
                 logger = get_logger("logger")
-                logger.warning(f"清理日志文件 {log_file} 时出错: {e}")
+                logger.warning("清理日志文件 {log_file} 时出错: {e}", log_file=log_file, e=e)
 
         if deleted_count > 0:
             logger = get_logger("logger")
@@ -935,7 +935,7 @@ def cleanup_old_logs():
 
     except Exception as e:
         logger = get_logger("logger")
-        logger.error(f"清理旧日志文件时出错: {e}")
+        logger.error("清理旧日志文件时出错: {e}", e=e)
 
 
 def start_log_cleanup_task():

@@ -293,7 +293,7 @@ class ExpressionVectorIndex:
         """按 mtime 缓存并加载索引文件。"""
 
         if not index_path.exists():
-            logger.warning(f"表达向量索引不存在，跳过向量召回: {index_path}")
+            logger.warning("表达向量索引不存在，跳过向量召回: {index_path}", index_path=index_path)
             return None
 
         mtime = index_path.stat().st_mtime

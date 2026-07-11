@@ -1,4 +1,4 @@
-﻿from dataclasses import dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Awaitable, Callable, Dict, List, Optional
 
@@ -54,7 +54,7 @@ class MaisakaExpressionSelector:
             use_expression, _ = ExpressionConfigUtils.get_expression_config_for_chat(session_id)
             return use_expression
         except Exception as exc:
-            logger.error(f"检查表达方式使用开关失败: {exc}")
+            logger.error("检查表达方式使用开关失败: {exc}", exc=exc)
             return False
 
     @staticmethod
@@ -298,7 +298,7 @@ class MaisakaExpressionSelector:
         try:
             parsed_result = json.loads(repair_json(raw_response))
         except Exception:
-            logger.warning(f"表达方式选择结果解析失败: {raw_response!r}")
+            logger.warning("表达方式选择结果解析失败: {raw_response}", raw_response=raw_response)
             return []
 
         raw_selected_ids = parsed_result.get("selected_ids", []) if isinstance(parsed_result, dict) else []
@@ -515,7 +515,7 @@ class MaisakaExpressionSelector:
                     f"候选数={len(vector_candidates)} 候选预览={self._format_candidate_preview(vector_candidates)}"
                 )
                 return vector_candidates
-            logger.info(f"表达方式向量候选池为空，回退随手候选：session_id={session_id}")
+            logger.info("表达方式向量候选池为空，回退随手候选：session_id={session_id}", session_id=session_id)
         elif self._use_vector_candidate_pool():
             logger.info("表达方式向量候选池需要配置 embedding 模型，已回退随手候选")
 
@@ -541,7 +541,7 @@ class MaisakaExpressionSelector:
         try:
             raw_response = await sub_agent_runner(selector_prompt)
         except Exception as exc:
-            logger.warning(f"表达方式 LLM 选择子代理执行失败，回退为直接注入: {exc}")
+            logger.warning("表达方式 LLM 选择子代理执行失败，回退为直接注入: {exc}", exc=exc)
             return self._build_direct_selection_result(
                 session_id=session_id,
                 candidates=candidates,
@@ -582,12 +582,12 @@ class MaisakaExpressionSelector:
             logger.info("表达方式选择已跳过：缺少 session_id")
             return MaisakaExpressionSelectionResult()
         if not self._can_use_expressions(session_id):
-            logger.info(f"表达方式选择已跳过：当前会话未启用表达方式，session_id={session_id}")
+            logger.info("表达方式选择已跳过：当前会话未启用表达方式，session_id={session_id}", session_id=session_id)
             return MaisakaExpressionSelectionResult()
 
         all_candidates = self._load_all_expression_candidates(session_id)
         if len(all_candidates) < 10:
-            logger.info(f"表达方式选择已跳过：本地候选不足，session_id={session_id}")
+            logger.info("表达方式选择已跳过：本地候选不足，session_id={session_id}", session_id=session_id)
             return MaisakaExpressionSelectionResult()
 
         candidates = await self._build_expression_candidate_pool(
@@ -597,7 +597,7 @@ class MaisakaExpressionSelector:
             all_candidates=all_candidates,
         )
         if not candidates:
-            logger.info(f"表达方式选择已跳过：本地候选不足，session_id={session_id}")
+            logger.info("表达方式选择已跳过：本地候选不足，session_id={session_id}", session_id=session_id)
             return MaisakaExpressionSelectionResult()
 
         chat_info = self._build_chat_info(chat_history)
@@ -621,7 +621,7 @@ class MaisakaExpressionSelector:
             **hook_kwargs,
         )
         if before_select_result.aborted:
-            logger.info(f"表达方式选择在开始前被 Hook 中止：session_id={session_id}")
+            logger.info("表达方式选择在开始前被 Hook 中止：session_id={session_id}", session_id=session_id)
             return MaisakaExpressionSelectionResult()
 
         before_kwargs = before_select_result.kwargs
@@ -630,7 +630,7 @@ class MaisakaExpressionSelector:
         if max_num >= 0:
             candidates = candidates[:max_num]
         if not candidates:
-            logger.info(f"表达方式选择已跳过：Hook 过滤后候选为空，session_id={session_id}")
+            logger.info("表达方式选择已跳过：Hook 过滤后候选为空，session_id={session_id}", session_id=session_id)
             return MaisakaExpressionSelectionResult()
 
         selection_result = await self._build_default_selection_result(
@@ -657,7 +657,7 @@ class MaisakaExpressionSelector:
             },
         )
         if after_selection_result.aborted:
-            logger.info(f"表达方式选择结果被 Hook 中止：session_id={session_id}")
+            logger.info("表达方式选择结果被 Hook 中止：session_id={session_id}", session_id=session_id)
             return MaisakaExpressionSelectionResult()
 
         after_kwargs = after_selection_result.kwargs

@@ -67,7 +67,7 @@ def migrate_v3_to_v4(context: MigrationExecutionContext) -> None:
         item_name="mai_messages",
     )
 
-    logger.info(f"v3 -> v4 数据库迁移完成: mai_messages重建={migrated_message_rows}")
+    logger.info("v3 -> v4 数据库迁移完成: mai_messages重建={migrated_message_rows}", migrated_message_rows=migrated_message_rows)
 
 
 def _count_table_rows(connection: Connection, table_name: str) -> int:

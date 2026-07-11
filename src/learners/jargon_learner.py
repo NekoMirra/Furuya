@@ -388,7 +388,7 @@ class JargonLearner:
 
         learning_session_id = self._resolve_learning_session_id(pending_messages)
         if learning_session_id is None:
-            logger.warning(f"黑话学习已跳过：无法解析到有效聊天流，learner_session_id={self.session_id}")
+            logger.warning("黑话学习已跳过：无法解析到有效聊天流，learner_session_id={session_id}", session_id=self.session_id)
             return False
         if learning_session_id != self.session_id:
             logger.info(
@@ -399,7 +399,7 @@ class JargonLearner:
         acquire_result = await jargon_learning_batch_gate.acquire(learning_session_id)
         if not acquire_result.acquired:
             if acquire_result.reason == "session_busy":
-                logger.info(f"{learning_session_id} 已有黑话学习批次正在运行，放弃新的批次")
+                logger.info("{learning_session_id} 已有黑话学习批次正在运行，放弃新的批次", learning_session_id=learning_session_id)
             elif acquire_result.reason == "global_limit":
                 logger.info(
                     f"黑话学习全局并发已满，放弃新的批次: "
@@ -459,7 +459,7 @@ class JargonLearner:
             )
             response = generation_result.response
         except Exception as e:
-            logger.error(f"学习黑话失败: {e}")
+            logger.error("学习黑话失败: {e}", e=e)
             return False
 
         jargon_entries = parse_jargon_response(response)
@@ -471,7 +471,7 @@ class JargonLearner:
                     continue
                 jargon_entries.append((content, source_id))
                 existing_contents.add(content)
-                logger.info(f"从缓存中找到黑话: {content}")
+                logger.info("从缓存中找到黑话: {content}", content=content)
 
         if not jargon_entries:
             logger.info("没有可学习的黑话")
@@ -681,7 +681,7 @@ class JargonLearner:
                 metadata={"model_name": generation_result.model_name},
             )
         except Exception as exc:
-            logger.warning(f"{self.session_id} 黑话抽取 Prompt 保存失败: {exc}")
+            logger.warning("{session_id} 黑话抽取 Prompt 保存失败: {exc}", session_id=self.session_id, exc=exc)
             return
 
         logger.info(
@@ -778,25 +778,25 @@ class JargonLearner:
                 continue
 
             if "SELF" in content:
-                logger.info(f"跳过包含 SELF 的黑话：{content}")
+                logger.info("跳过包含 SELF 的黑话：{content}", content=content)
                 skipped_entries.append({"content": content, "source_id": source_id, "reason": "contains_self"})
                 continue
 
             # TODO: 多平台兼容
             bot_nickname = global_config.bot.nickname
             if bot_nickname and bot_nickname in content:
-                logger.info(f"跳过包含机器人昵称的黑话：{content}")
+                logger.info("跳过包含机器人昵称的黑话：{content}", content=content)
                 skipped_entries.append({"content": content, "source_id": source_id, "reason": "contains_bot_nickname"})
                 continue
 
             if not source_id.isdigit():
-                logger.warning(f"黑话条目 source_id 无效：content={content}, source_id={source_id}")
+                logger.warning("黑话条目 source_id 无效：content={content}, source_id={source_id}", content=content, source_id=source_id)
                 skipped_entries.append({"content": content, "source_id": source_id, "reason": "invalid_source_id"})
                 continue
 
             line_index = int(source_id) - 1
             if line_index < 0 or line_index >= len(messages):
-                logger.warning(f"黑话条目 source_id 超出范围：content={content}, source_id={source_id}")
+                logger.warning("黑话条目 source_id 超出范围：content={content}, source_id={source_id}", content=content, source_id=source_id)
                 skipped_entries.append({"content": content, "source_id": source_id, "reason": "source_id_out_of_range"})
                 continue
 
@@ -812,7 +812,7 @@ class JargonLearner:
                 ]
             )
             if not context_paragraph:
-                logger.warning(f"黑话条目上下文为空：content={content}, source_id={source_id}")
+                logger.warning("黑话条目上下文为空：content={content}, source_id={source_id}", content=content, source_id=source_id)
                 skipped_entries.append({"content": content, "source_id": source_id, "reason": "empty_context"})
                 continue
 
@@ -827,7 +827,7 @@ class JargonLearner:
                     evidence_messages.append({"platform": platform, "message_id": message_id})
 
             if not evidence_messages:
-                logger.debug(f"黑话条目上下文没有真实消息证据，仅保留本轮原始上下文：content={content}, source_id={source_id}")
+                logger.debug("黑话条目上下文没有真实消息证据，仅保留本轮原始上下文：content={content}, source_id={source_id}", content=content, source_id=source_id)
 
             entries.append(
                 {

@@ -56,7 +56,7 @@ async def _request_stats_service(method: str, path: str, payload: Dict[str, Any]
     try:
         data = response.json()
     except ValueError as exc:
-        logger.warning(f"插件统计服务返回了非 JSON 响应: {url} - status={response.status_code}")
+        logger.warning("插件统计服务返回了非 JSON 响应: {url} - status={response_status_code}", url=url, response_status_code=response.status_code)
         raise HTTPException(status_code=502, detail="插件统计服务响应格式无效") from exc
 
     return JSONResponse(status_code=response.status_code, content=data)

@@ -77,7 +77,7 @@ class UnifiedWebSocketManager:
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            logger.error(f"统一 WebSocket 发送失败: connection={connection.connection_id}, error={exc}")
+            logger.error("统一 WebSocket 发送失败: connection={connection_connection_id}, error={exc}", connection_connection_id=connection.connection_id, exc=exc)
 
     async def connect(self, connection_id: str, websocket: WebSocket) -> WebSocketConnection:
         """注册一个新的物理 WebSocket 连接。
@@ -108,7 +108,7 @@ class UnifiedWebSocketManager:
         try:
             await self._close_websocket(connection)
         except Exception as exc:
-            logger.debug(f"关闭统一 WebSocket 底层连接时出现异常: connection={connection_id}, error={exc}")
+            logger.debug("关闭统一 WebSocket 底层连接时出现异常: connection={connection_id}, error={exc}", connection_id=connection_id, exc=exc)
 
         await connection.send_queue.put(None)
         if connection.sender_task is not None:
@@ -117,7 +117,7 @@ class UnifiedWebSocketManager:
             except asyncio.CancelledError:
                 pass
             except Exception as exc:
-                logger.debug(f"等待发送协程退出时出现异常: connection={connection_id}, error={exc}")
+                logger.debug("等待发送协程退出时出现异常: connection={connection_id}, error={exc}", connection_id=connection_id, exc=exc)
 
     def get_connection(self, connection_id: str) -> Optional[WebSocketConnection]:
         """获取指定连接上下文。
@@ -237,7 +237,7 @@ class UnifiedWebSocketManager:
         try:
             future = asyncio.run_coroutine_threadsafe(connection.send_queue.put(message), target_loop)
         except RuntimeError as exc:
-            logger.debug(f"统一 WebSocket 跨线程投递失败: connection={connection_id}, error={exc}")
+            logger.debug("统一 WebSocket 跨线程投递失败: connection={connection_id}, error={exc}", connection_id=connection_id, exc=exc)
             return
 
         try:
@@ -246,7 +246,7 @@ class UnifiedWebSocketManager:
             future.cancel()
             raise
         except Exception as exc:
-            logger.debug(f"统一 WebSocket 等待跨线程投递时出现异常: connection={connection_id}, error={exc}")
+            logger.debug("统一 WebSocket 等待跨线程投递时出现异常: connection={connection_id}, error={exc}", connection_id=connection_id, exc=exc)
 
     async def send_response(
         self,
