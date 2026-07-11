@@ -1,4 +1,4 @@
-﻿"""Maisaka 推理引擎。"""
+"""Maisaka 推理引擎。"""
 
 from base64 import b64decode
 from binascii import Error as BinasciiError
@@ -283,7 +283,7 @@ class MaisakaReasoningEngine:
                 },
             )
         except Exception as exc:
-            logger.warning(f"{self._runtime.log_prefix} 行为表现情景分析 Prompt 预览保存失败: {exc}")
+            logger.warning("{self__runtime_log_prefix} 行为表现情景分析 Prompt 预览保存失败: {exc}", self__runtime_log_prefix=self._runtime.log_prefix, exc=exc)
             return
 
         console.print(
@@ -294,7 +294,7 @@ class MaisakaReasoningEngine:
                 padding=(0, 1),
             )
         )
-        logger.info(f"{self._runtime.log_prefix} 行为表现情景分析请求预览已生成，已在控制台显示可点击链接")
+        logger.info("{self__runtime_log_prefix} 行为表现情景分析请求预览已生成，已在控制台显示可点击链接", self__runtime_log_prefix=self._runtime.log_prefix)
 
     def _clear_behavior_reference_messages(
         self,
@@ -486,7 +486,7 @@ class MaisakaReasoningEngine:
                     session_id=str(self._runtime.session_id or ""),
                 )
             except Exception as exc:
-                logger.debug(f"{self._runtime.log_prefix} 启发式记忆自然拉起失败，已跳过: {exc}")
+                logger.debug("{self__runtime_log_prefix} 启发式记忆自然拉起失败，已跳过: {exc}", self__runtime_log_prefix=self._runtime.log_prefix, exc=exc)
                 return ""
 
         async def build_profile_messages() -> list[str]:
@@ -496,7 +496,7 @@ class MaisakaReasoningEngine:
                     pending_messages=source_messages,
                 )
             except Exception as exc:
-                logger.debug(f"{self._runtime.log_prefix} 人物画像自动注入失败，已跳过: {exc}")
+                logger.debug("{self__runtime_log_prefix} 人物画像自动注入失败，已跳过: {exc}", self__runtime_log_prefix=self._runtime.log_prefix, exc=exc)
                 return []
 
         heuristic_memory_message, profile_messages = await asyncio.gather(
@@ -601,7 +601,7 @@ class MaisakaReasoningEngine:
             planner_extra_lines,
             status_line="状态：已结束本轮思考",
         )
-        logger.info(f"{self._runtime.log_prefix} Planner 已结束本轮思考")
+        logger.info("{self__runtime_log_prefix} Planner 已结束本轮思考", self__runtime_log_prefix=self._runtime.log_prefix)
         return planner_no_tool_count, cycle_end, True
 
     def _end_planner_no_tool_cycle(
@@ -635,7 +635,7 @@ class MaisakaReasoningEngine:
             response.content = reasoning_content
             response.reasoning = reasoning_content
             response.raw_message.content = reasoning_content
-            logger.info(f"{self._runtime.log_prefix} 当前思考与上一轮过于相似，已替换为重新思考提示")
+            logger.info("{self__runtime_log_prefix} 当前思考与上一轮过于相似，已替换为重新思考提示", self__runtime_log_prefix=self._runtime.log_prefix)
 
         self._last_reasoning_content = reasoning_content
         self._runtime._chat_history.append(response.raw_message)
@@ -688,9 +688,9 @@ class MaisakaReasoningEngine:
         try:
             jargon_reference_message = self._refresh_jargon_reference_message()
             if jargon_reference_message is not None:
-                logger.debug(f"{self._runtime.log_prefix} 已刷新黑话参考消息")
+                logger.debug("{self__runtime_log_prefix} 已刷新黑话参考消息", self__runtime_log_prefix=self._runtime.log_prefix)
         except Exception as exc:
-            logger.debug(f"{self._runtime.log_prefix} 黑话参考消息刷新失败，已跳过: {exc}")
+            logger.debug("{self__runtime_log_prefix} 黑话参考消息刷新失败，已跳过: {exc}", self__runtime_log_prefix=self._runtime.log_prefix, exc=exc)
         injected_user_messages = await self._build_planner_injected_user_messages(
             profile_message=trigger_message,
             source_messages=source_messages,
@@ -724,9 +724,9 @@ class MaisakaReasoningEngine:
         try:
             mid_term_reference_message = await self._refresh_mid_term_memory_reference_message()
             if mid_term_reference_message is not None:
-                logger.debug(f"{self._runtime.log_prefix} 已刷新聊天回想参考消息")
+                logger.debug("{self__runtime_log_prefix} 已刷新聊天回想参考消息", self__runtime_log_prefix=self._runtime.log_prefix)
         except Exception as exc:
-            logger.debug(f"{self._runtime.log_prefix} 聊天回想参考刷新失败，已跳过: {exc}", exc_info=True)
+            logger.debug("{self__runtime_log_prefix} 聊天回想参考刷新失败，已跳过: {exc}", self__runtime_log_prefix=self._runtime.log_prefix, exc=exc, exc_info=True)
         finally:
             cycle_detail.time_records["mid_term_memory_recall"] = time.time() - started_at
 
@@ -856,7 +856,7 @@ class MaisakaReasoningEngine:
         refreshed_message_count = await self._refresh_chat_history_visual_placeholders()
         cycle_detail.time_records["visual_refresh"] = time.time() - visual_refresh_started_at
         if refreshed_message_count > 0:
-            logger.info(f"{self._runtime.log_prefix} 本轮思考前已刷新 {refreshed_message_count} 条视觉占位历史消息")
+            logger.info("{self__runtime_log_prefix} 本轮思考前已刷新 {refreshed_message_count} 条视觉占位历史消息", self__runtime_log_prefix=self._runtime.log_prefix, refreshed_message_count=refreshed_message_count)
 
     async def _prepare_turn_start_context(
         self,
@@ -875,7 +875,7 @@ class MaisakaReasoningEngine:
             and not silent_reply_frequency
         ):
             self._runtime._mark_message_turn_unscheduled()
-            logger.debug(f"{self._runtime.log_prefix} 当前仍处于 wait 状态，忽略消息触发并继续等待超时")
+            logger.debug("{self__runtime_log_prefix} 当前仍处于 wait 状态，忽略消息触发并继续等待超时", self__runtime_log_prefix=self._runtime.log_prefix)
             return TurnStartContext([], None, timeout_triggered, proactive_triggered, silent_reply_frequency)
 
         if message_triggered:
@@ -902,9 +902,9 @@ class MaisakaReasoningEngine:
                 else None
             )
             if trigger_message is None:
-                logger.warning(f"{self._runtime.log_prefix} wait 超时后没有可复用的触发消息，跳过本轮")
+                logger.warning("{self__runtime_log_prefix} wait 超时后没有可复用的触发消息，跳过本轮", self__runtime_log_prefix=self._runtime.log_prefix)
                 return TurnStartContext([], None, timeout_triggered, proactive_triggered, silent_reply_frequency)
-            logger.info(f"{self._runtime.log_prefix} 等待结束，再看一眼！")
+            logger.info("{self__runtime_log_prefix} 等待结束，再看一眼！", self__runtime_log_prefix=self._runtime.log_prefix)
             if self._runtime._has_pending_wait_tool_call():
                 self._runtime._chat_history.append(self._build_wait_completed_message(has_new_messages=False))
 
@@ -981,7 +981,7 @@ class MaisakaReasoningEngine:
                     is_group_chat=self._runtime.chat_stream.is_group_session,
                 ):
                     self._runtime._mark_message_turn_unscheduled()
-                    logger.debug(f"{self._runtime.log_prefix} 当前不在 focus 状态，忽略已排队的 Maisaka 触发")
+                    logger.debug("{self__runtime_log_prefix} 当前不在 focus 状态，忽略已排队的 Maisaka 触发", self__runtime_log_prefix=self._runtime.log_prefix)
                     continue
 
                 turn_start_context = await self._prepare_turn_start_context(queued_trigger)
@@ -1001,7 +1001,7 @@ class MaisakaReasoningEngine:
 
                 try:
                     if force_continue_reason := self._runtime._consume_forced_turn_reason():
-                        logger.info(f"{self._runtime.log_prefix} {force_continue_reason}")
+                        logger.info("{self__runtime_log_prefix} {force_continue_reason}", self__runtime_log_prefix=self._runtime.log_prefix, force_continue_reason=force_continue_reason)
                     planner_no_tool_count = 0
                     mid_term_reference_refreshed = False
                     round_index = 0
@@ -1243,7 +1243,7 @@ class MaisakaReasoningEngine:
         results = await asyncio.gather(*load_tasks, return_exceptions=True)
         for result in results:
             if isinstance(result, Exception):
-                logger.warning(f"{self._runtime.log_prefix} 回填图片或表情二进制数据失败，Maisaka 将退化为文本占位: {result}")
+                logger.warning("{self__runtime_log_prefix} 回填图片或表情二进制数据失败，Maisaka 将退化为文本占位: {result}", self__runtime_log_prefix=self._runtime.log_prefix, result=result)
 
     async def _refresh_chat_history_visual_placeholders(self) -> int:
         """在进入新一轮规划前，尝试用已完成的识图结果刷新历史占位。"""
@@ -1382,9 +1382,9 @@ class MaisakaReasoningEngine:
                     f"token={summary_result.total_tokens}"
                 )
             else:
-                logger.debug(f"{self._runtime.log_prefix} 聊天回想未产生可插入内容，已跳过")
+                logger.debug("{self__runtime_log_prefix} 聊天回想未产生可插入内容，已跳过", self__runtime_log_prefix=self._runtime.log_prefix)
         elif process_result.removed_messages:
-            logger.debug(f"{self._runtime.log_prefix} 聊天回想未启用，跳过生成")
+            logger.debug("{self__runtime_log_prefix} 聊天回想未启用，跳过生成", self__runtime_log_prefix=self._runtime.log_prefix)
 
         removed_behavior_reference_messages: list[ReferenceMessage] = []
         if process_result.removed_messages:
@@ -1395,9 +1395,9 @@ class MaisakaReasoningEngine:
                     target_history=final_history,
                 )
                 if reference_message is not None:
-                    logger.debug(f"{self._runtime.log_prefix} 裁切后行为表现参考已刷新")
+                    logger.debug("{self__runtime_log_prefix} 裁切后行为表现参考已刷新", self__runtime_log_prefix=self._runtime.log_prefix)
             except Exception as exc:
-                logger.debug(f"{self._runtime.log_prefix} 裁切后行为表现参考刷新失败，已跳过: {exc}")
+                logger.debug("{self__runtime_log_prefix} 裁切后行为表现参考刷新失败，已跳过: {exc}", self__runtime_log_prefix=self._runtime.log_prefix, exc=exc)
 
         self._runtime._chat_history = final_history
         if process_result.removed_count <= 0:
@@ -1448,7 +1448,7 @@ class MaisakaReasoningEngine:
             return False
 
         similarity = self._calculate_similarity(current_content, self._last_reasoning_content)
-        logger.debug(f"{self._runtime.log_prefix} 思考内容相似度: {similarity:.2f}")
+        logger.debug("{self__runtime_log_prefix} 思考内容相似度: {similarity}", self__runtime_log_prefix=self._runtime.log_prefix, similarity=similarity)
         return similarity > 0.9
 
     def _build_tool_invocation(self, tool_call: ToolCall, latest_thought: str) -> ToolInvocation:
@@ -1871,7 +1871,7 @@ class MaisakaReasoningEngine:
             asyncio.get_running_loop().create_task(self._recognize_tool_result_media_images(readable_images, media_index))
         except RuntimeError:
             runtime_log_prefix = self._runtime.log_prefix if hasattr(self._runtime, "log_prefix") else ""
-            logger.debug(f"{runtime_log_prefix} 当前无运行中的事件循环，跳过 tool result 图片识别调度")
+            logger.debug("{runtime_log_prefix} 当前无运行中的事件循环，跳过 tool result 图片识别调度", runtime_log_prefix=runtime_log_prefix)
 
     async def _recognize_tool_result_media_images(self, images: list[ImageComponent], media_index: str) -> None:
         """后台触发 tool result 图片描述构建，不阻塞工具执行链路。"""
@@ -2087,7 +2087,7 @@ class MaisakaReasoningEngine:
             )
 
             if not result.success and tool_call.func_name == "reply":
-                logger.warning(f"{self._runtime.log_prefix} 回复工具未生成可见消息，将继续下一轮循环")
+                logger.warning("{self__runtime_log_prefix} 回复工具未生成可见消息，将继续下一轮循环", self__runtime_log_prefix=self._runtime.log_prefix)
 
             if bool(result.metadata.get("wait_rest", False)):
                 self._runtime._reset_consecutive_wait_count("wait_limit_rest")

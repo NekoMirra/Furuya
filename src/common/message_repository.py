@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Any
 
+import asyncio
 import json
 import traceback
 
@@ -204,7 +205,10 @@ def find_messages(
                     for field_name, direction in sort:
                         sort_field = _resolve_field(field_name)
                         if sort_field is None:
-                            logger.warning(f"排序字段 '{field_name}' 在 Messages 模型中未找到。将跳过此排序条件。")
+                            logger.warning(
+                                "排序字段在 Messages 模型中未找到，已跳过",
+                                field_name=field_name,
+                            )
                             continue
                         order_terms.append(sort_field.asc() if direction == 1 else sort_field.desc())
                     if order_terms:
@@ -292,3 +296,75 @@ def count_messages(
         )
         logger.error(log_message)
         return 0
+
+async def find_messages_async(
+    *,
+    session_id: str | None = None,
+    user_id: str | None = None,
+    group_id: str | None = None,
+    platform: str | None = None,
+    message_id: str | None = None,
+    reply_to: str | None = None,
+    start_time: float | None = None,
+    end_time: float | None = None,
+    before_time: float | None = None,
+    after_time: float | None = None,
+    sort: list[tuple[str, int]] | None = None,
+    limit: int = 0,
+    limit_mode: str = "latest",
+    filter_bot: bool = False,
+    filter_command: bool = False,
+    filter_intercept_message_level: int | None = None,
+) -> list[SessionMessage]:
+    """异步封装：把同步 SQL 查询放到线程池，避免阻塞事件循环。"""
+    return await asyncio.to_thread(
+        find_messages,
+        session_id=session_id,
+        user_id=user_id,
+        group_id=group_id,
+        platform=platform,
+        message_id=message_id,
+        reply_to=reply_to,
+        start_time=start_time,
+        end_time=end_time,
+        before_time=before_time,
+        after_time=after_time,
+        sort=sort,
+        limit=limit,
+        limit_mode=limit_mode,
+        filter_bot=filter_bot,
+        filter_command=filter_command,
+        filter_intercept_message_level=filter_intercept_message_level,
+    )
+
+
+async def count_messages_async(
+    *,
+    session_id: str | None = None,
+    user_id: str | None = None,
+    group_id: str | None = None,
+    platform: str | None = None,
+    message_id: str | None = None,
+    reply_to: str | None = None,
+    start_time: float | None = None,
+    end_time: float | None = None,
+    before_time: float | None = None,
+    after_time: float | None = None,
+    has_reply_to: bool | None = None,
+) -> int:
+    """异步封装：把同步计数查询放到线程池。"""
+    return await asyncio.to_thread(
+        count_messages,
+        session_id=session_id,
+        user_id=user_id,
+        group_id=group_id,
+        platform=platform,
+        message_id=message_id,
+        reply_to=reply_to,
+        start_time=start_time,
+        end_time=end_time,
+        before_time=before_time,
+        after_time=after_time,
+        has_reply_to=has_reply_to,
+    )
+

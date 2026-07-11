@@ -65,6 +65,19 @@ class DriverRegistry:
             drivers = [driver for driver in drivers if driver.descriptor.platform == platform]
         return drivers
 
+    def find_legacy_by_platform(self, platform: str) -> Optional[PlatformIODriver]:
+        """按平台查找 legacy 发送驱动。
+
+        Args:
+            platform: 平台名称。
+
+        Returns:
+            Optional[PlatformIODriver]: 匹配的 legacy 驱动；不存在则 None。
+        """
+        for driver in self.list(kind=DriverKind.LEGACY, platform=platform):
+            return driver
+        return None
+
     def clear(self) -> None:
         """清空全部已注册驱动。"""
         self._drivers.clear()

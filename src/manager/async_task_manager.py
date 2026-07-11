@@ -63,9 +63,9 @@ class AsyncTaskManager:
         if task_name in self.tasks:
             # 任务完成后移除任务
             del self.tasks[task_name]
-            logger.debug(f"已移除任务 '{task_name}'")
+            logger.debug("已移除任务 '{task_name}'", task_name=task_name)
         else:
-            logger.warning(f"尝试移除不存在的任务 '{task_name}'")
+            logger.warning("尝试移除不存在的任务 '{task_name}'", task_name=task_name)
 
     @staticmethod
     def _default_finish_call_back(task: Task):
@@ -89,7 +89,7 @@ class AsyncTaskManager:
 
         async with self._lock:  # 由于可能需要await等待任务完成，所以需要加异步锁
             if task.task_name in self.tasks:
-                logger.warning(f"已存在名称为 '{task.task_name}' 的任务，正在尝试取消并替换")
+                logger.warning("已存在名称为 '{task_task_name}' 的任务，正在尝试取消并替换", task_task_name=task.task_name)
                 old_task = self.tasks[task.task_name]
                 old_task.cancel()  # 取消已存在的任务
 
@@ -97,13 +97,13 @@ class AsyncTaskManager:
                 try:
                     await asyncio.wait_for(old_task, timeout=5.0)
                 except asyncio.TimeoutError:
-                    logger.warning(f"等待任务 '{task.task_name}' 完成超时")
+                    logger.warning("等待任务 '{task_task_name}' 完成超时", task_task_name=task.task_name)
                 except asyncio.CancelledError:
-                    logger.info(f"任务 '{task.task_name}' 已成功取消")
+                    logger.info("任务 '{task_task_name}' 已成功取消", task_task_name=task.task_name)
                 except Exception as e:
-                    logger.error(f"等待任务 '{task.task_name}' 完成时发生异常: {e}")
+                    logger.error("等待任务 '{task_task_name}' 完成时发生异常: {e}", task_task_name=task.task_name, e=e)
 
-                logger.info(f"成功结束任务 '{task.task_name}'")
+                logger.info("成功结束任务 '{task_task_name}'", task_task_name=task.task_name)
 
             # 创建新任务
             task_inst = asyncio.create_task(task.start_task(self.abort_flag))
@@ -114,7 +114,7 @@ class AsyncTaskManager:
             )  # 添加完成回调函数-用户自定义，或默认的FallBack
 
             self.tasks[task.task_name] = task_inst  # 将任务添加到任务列表
-            logger.debug(f"已启动任务 '{task.task_name}'")
+            logger.debug("已启动任务 '{task_task_name}'", task_task_name=task.task_name)
 
     def get_tasks_status(self) -> Dict[str, Dict[str, str]]:
         """
@@ -138,22 +138,22 @@ class AsyncTaskManager:
                 if not inst.done():
                     try:
                         inst.cancel()
-                        logger.debug(f"已请求取消任务 '{name}'")
+                        logger.debug("已请求取消任务 '{name}'", name=name)
                     except Exception as e:
-                        logger.warning(f"取消任务 '{name}' 时发生异常: {e}")
+                        logger.warning("取消任务 '{name}' 时发生异常: {e}", name=name, e=e)
 
             # 等待所有任务完成，添加超时保护
             for task_name, task_inst in task_items:
                 if not task_inst.done():
                     try:
                         await asyncio.wait_for(task_inst, timeout=10.0)
-                        logger.debug(f"任务 '{task_name}' 已完成")
+                        logger.debug("任务 '{task_name}' 已完成", task_name=task_name)
                     except asyncio.TimeoutError:
-                        logger.warning(f"等待任务 '{task_name}' 完成超时")
+                        logger.warning("等待任务 '{task_name}' 完成超时", task_name=task_name)
                     except asyncio.CancelledError:
-                        logger.info(f"任务 '{task_name}' 已取消")
+                        logger.info("任务 '{task_name}' 已取消", task_name=task_name)
                     except Exception as e:
-                        logger.error(f"任务 '{task_name}' 执行时发生异常: {e}", exc_info=True)
+                        logger.error("任务 '{task_name}' 执行时发生异常: {e}", task_name=task_name, e=e, exc_info=True)
 
             # 清空任务列表
             self.tasks.clear()

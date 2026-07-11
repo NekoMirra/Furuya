@@ -133,26 +133,35 @@ class ChatManager:
 
         # 内存没有就找db
         try:
-            with get_db_session() as db_session:
-                statement = select(ChatSession).filter_by(session_id=session_id).limit(1)
-                if result := db_session.exec(statement).first():
-                    session = BotChatSession.from_db_instance(result)
-                    route_metadata_changed = self._apply_route_metadata(session, account_id=account_id, scope=scope)
-                    identity_changed = False
-                    if session.session_id in self.last_messages:
-                        session.set_context(self.last_messages[session.session_id])
-                        identity_changed = self._update_session_identity(session, self.last_messages[session.session_id])
-                    if route_metadata_changed or identity_changed:
-                        result.account_id = session.account_id
-                        result.scope = session.scope
-                        result.user_id = session.user_id
-                        result.user_nickname = session.user_nickname
-                        result.user_cardname = session.user_cardname
-                        result.group_id = session.group_id
-                        result.group_name = session.group_name
+            def _load_session_from_db() -> BotChatSession | None:
+                with get_db_session() as db_session:
+                    statement = select(ChatSession).filter_by(session_id=session_id).limit(1)
+                    result = db_session.exec(statement).first()
+                    if not result:
+                        return None
+                    session_obj = BotChatSession.from_db_instance(result)
+                    route_changed = self._apply_route_metadata(session_obj, account_id=account_id, scope=scope)
+                    identity_changed_local = False
+                    if session_obj.session_id in self.last_messages:
+                        session_obj.set_context(self.last_messages[session_obj.session_id])
+                        identity_changed_local = self._update_session_identity(
+                            session_obj, self.last_messages[session_obj.session_id]
+                        )
+                    if route_changed or identity_changed_local:
+                        result.account_id = session_obj.account_id
+                        result.scope = session_obj.scope
+                        result.user_id = session_obj.user_id
+                        result.user_nickname = session_obj.user_nickname
+                        result.user_cardname = session_obj.user_cardname
+                        result.group_id = session_obj.group_id
+                        result.group_name = session_obj.group_name
                         db_session.add(result)
-                    self.sessions[session.session_id] = session
-                    return session
+                    return session_obj
+
+            session = await asyncio.to_thread(_load_session_from_db)
+            if session is not None:
+                self.sessions[session.session_id] = session
+                return session
         except Exception as e:
             logger.error("从数据库获取会话时发生错误", error=e)
             raise e

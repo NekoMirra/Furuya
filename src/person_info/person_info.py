@@ -62,7 +62,7 @@ def get_person_id_by_person_name(person_name: str) -> str:
             person_id = session.exec(statement).first()
             return str(person_id) if person_id else ""
     except Exception as e:
-        logger.error(f"根据用户名 {person_name} 获取用户ID时出错: {e}")
+        logger.error("根据用户名 {person_name} 获取用户ID时出错: {e}", person_name=person_name, e=e)
         return ""
 
 
@@ -212,7 +212,7 @@ class Person:
         person_id = get_person_id(platform, user_id)
 
         if is_person_known(person_id=person_id):
-            logger.debug(f"用户 {nickname} 已存在")
+            logger.debug("用户 {nickname} 已存在", nickname=nickname)
             person = Person(person_id=person_id)
             # 如果是群聊，更新群昵称
             if group_id and group_nick_name:
@@ -245,7 +245,7 @@ class Person:
         # 同步到数据库
         person.sync_to_database()
 
-        logger.info(f"成功注册新用户：{person_id}，平台：{platform}，昵称：{nickname}")
+        logger.info("成功注册新用户：{person_id}，平台：{platform}，昵称：{nickname}", person_id=person_id, platform=platform, nickname=nickname)
 
         return person
 
@@ -286,7 +286,7 @@ class Person:
             self.person_id = get_person_id_by_person_name(person_name)
             if not self.person_id:
                 self.is_known = False
-                logger.warning(f"根据用户名 {person_name} 获取用户ID时，不存在用户{person_name}")
+                logger.warning("根据用户名 {person_name} 获取用户ID时，不存在用户{person_name_2}", person_name=person_name, person_name_2=person_name)
                 return
         elif platform and user_id:
             self.person_id = get_person_id(platform, user_id)
@@ -298,7 +298,7 @@ class Person:
 
         if not is_person_known(person_id=self.person_id):
             self.is_known = False
-            logger.debug(f"用户 {platform}:{user_id}:{person_name}:{person_id} 尚未认识")
+            logger.debug("用户 {platform}:{user_id}:{person_name}:{person_id} 尚未认识", platform=platform, user_id=user_id, person_name=person_name, person_id=person_id)
             self.person_name = f"未知用户{self.person_id[:4]}"
             return
             # raise ValueError(f"用户 {platform}:{user_id}:{person_name}:{person_id} 尚未认识")
@@ -362,7 +362,7 @@ class Person:
             # 如果相似度达到阈值，则删除（不添加到保留列表）
             if similarity >= similarity_threshold:
                 deleted_count += 1
-                logger.debug(f"删除记忆点: {memory_point} (相似度: {similarity:.4f})")
+                logger.debug("删除记忆点: {memory_point} (相似度: {similarity})", memory_point=memory_point, similarity=similarity)
             else:
                 memory_points_to_keep.append(memory_point)
 
@@ -372,7 +372,7 @@ class Person:
         # 同步到数据库
         if deleted_count > 0:
             self.sync_to_database()
-            logger.info(f"成功删除 {deleted_count} 个记忆点，分类: {category}")
+            logger.info("成功删除 {deleted_count} 个记忆点，分类: {category}", deleted_count=deleted_count, category=category)
 
         return deleted_count
 
@@ -393,13 +393,13 @@ class Person:
                 # 更新现有记录
                 item["group_cardname"] = group_nick_name
                 self.sync_to_database()
-                logger.debug(f"更新用户 {self.person_id} 在群 {group_id} 的群昵称为 {group_nick_name}")
+                logger.debug("更新用户 {self_person_id} 在群 {group_id} 的群昵称为 {group_nick_name}", self_person_id=self.person_id, group_id=group_id, group_nick_name=group_nick_name)
                 return
 
         # 添加新记录
         self.group_cardname_list.append({"group_id": group_id, "group_cardname": group_nick_name})
         self.sync_to_database()
-        logger.debug(f"添加用户 {self.person_id} 在群 {group_id} 的群昵称 {group_nick_name}")
+        logger.debug("添加用户 {self_person_id} 在群 {group_id} 的群昵称 {group_nick_name}", self_person_id=self.person_id, group_id=group_id, group_nick_name=group_nick_name)
 
     def load_from_database(self):
         """从数据库加载个人信息数据"""
@@ -427,7 +427,7 @@ class Person:
                             else:
                                 self.memory_points = []
                         except (json.JSONDecodeError, TypeError):
-                            logger.warning(f"解析用户 {self.person_id} 的points字段失败，使用默认值")
+                            logger.warning("解析用户 {self_person_id} 的points字段失败，使用默认值", self_person_id=self.person_id)
                             self.memory_points = []
                     else:
                         self.memory_points = []
@@ -437,18 +437,18 @@ class Person:
                         try:
                             self.group_cardname_list = _to_group_cardname_records(record.group_cardname)
                         except (json.JSONDecodeError, TypeError):
-                            logger.warning(f"解析用户 {self.person_id} 的group_cardname字段失败，使用默认值")
+                            logger.warning("解析用户 {self_person_id} 的group_cardname字段失败，使用默认值", self_person_id=self.person_id)
                             self.group_cardname_list = []
                     else:
                         self.group_cardname_list = []
 
-                    logger.debug(f"已从数据库加载用户 {self.person_id} 的信息")
+                    logger.debug("已从数据库加载用户 {self_person_id} 的信息", self_person_id=self.person_id)
                 else:
                     self.sync_to_database()
-                    logger.info(f"用户 {self.person_id} 在数据库中不存在，使用默认值并创建")
+                    logger.info("用户 {self_person_id} 在数据库中不存在，使用默认值并创建", self_person_id=self.person_id)
 
         except Exception as e:
-            logger.error(f"从数据库加载用户 {self.person_id} 信息时出错: {e}")
+            logger.error("从数据库加载用户 {self_person_id} 信息时出错: {e}", self_person_id=self.person_id, e=e)
             # 出错时保持默认值
 
     def sync_to_database(self):
@@ -483,7 +483,7 @@ class Person:
                     record.memory_points = memory_points_value
                     record.group_cardname = group_cardname_value
                     session.add(record)
-                    logger.debug(f"已同步用户 {self.person_id} 的信息到数据库")
+                    logger.debug("已同步用户 {self_person_id} 的信息到数据库", self_person_id=self.person_id)
                 else:
                     record = PersonInfo(
                         person_id=self.person_id,
@@ -500,10 +500,10 @@ class Person:
                         group_cardname=group_cardname_value,
                     )
                     session.add(record)
-                    logger.debug(f"已创建用户 {self.person_id} 的信息到数据库")
+                    logger.debug("已创建用户 {self_person_id} 的信息到数据库", self_person_id=self.person_id)
 
         except Exception as e:
-            logger.error(f"同步用户 {self.person_id} 信息到数据库时出错: {e}")
+            logger.error("同步用户 {self_person_id} 信息到数据库时出错: {e}", self_person_id=self.person_id, e=e)
 
 
 async def store_person_memory_from_answer(
@@ -538,7 +538,7 @@ async def store_person_memory_from_answer(
         # 从 chat_id 获取 session
         session = _chat_manager.get_session_by_session_id(clean_chat_id)
         if not session:
-            logger.warning(f"无法获取session for chat_id: {clean_chat_id}")
+            logger.warning("无法获取session for chat_id: {clean_chat_id}", clean_chat_id=clean_chat_id)
             return
 
         session_platform = str(getattr(session, "platform", "") or "").strip()
@@ -551,7 +551,7 @@ async def store_person_memory_from_answer(
             user_id=session_user_id,
         )
         if not person_id:
-            logger.warning(f"无法确定person_id for person_name: {clean_person_name}, chat_id: {clean_chat_id}")
+            logger.warning("无法确定person_id for person_name: {clean_person_name}, chat_id: {clean_chat_id}", clean_person_name=clean_person_name, clean_chat_id=clean_chat_id)
             return
 
         person = Person(person_id=person_id)
@@ -597,4 +597,4 @@ async def store_person_memory_from_answer(
             )
 
     except Exception as e:
-        logger.error(f"存储人物记忆失败: {e}")
+        logger.error("存储人物记忆失败: {e}", e=e)

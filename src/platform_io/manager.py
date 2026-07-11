@@ -41,7 +41,8 @@ class PlatformIOManager:
         self._driver_registry = DriverRegistry()
         self._send_route_table = RouteTable()
         self._receive_route_table = RouteTable()
-        self._legacy_send_drivers: Dict[str, PlatformIODriver] = {}
+        # 仅作 legacy 平台索引缓存；权威数据源是 DriverRegistry。
+        self._legacy_platform_index: Dict[str, str] = {}
         self._deduplicator = MessageDeduplicator()
         self._outbound_tracker = OutboundTracker()
         self._inbound_dispatcher: Optional[InboundDispatcher] = None
@@ -289,28 +290,46 @@ class PlatformIOManager:
         removed_driver.clear_inbound_handler()
         self._send_route_table.remove_bindings_by_driver(driver_id)
         self._receive_route_table.remove_bindings_by_driver(driver_id)
-        self._legacy_send_drivers = {
-            platform: driver
-            for platform, driver in self._legacy_send_drivers.items()
-            if driver.driver_id != driver_id
+        self._legacy_platform_index = {
+            platform: kept_driver_id
+            for platform, kept_driver_id in self._legacy_platform_index.items()
+            if kept_driver_id != driver_id
         }
         return removed_driver
 
+    def _get_legacy_driver_for_platform(self, platform: str) -> Optional[PlatformIODriver]:
+        """从主注册表解析指定平台的 legacy 发送驱动。"""
+        driver_id = self._legacy_platform_index.get(platform)
+        if driver_id is not None:
+            driver = self._driver_registry.get(driver_id)
+            if driver is not None and driver.descriptor.kind == DriverKind.LEGACY:
+                return driver
+            # 索引过期时回落到注册表扫描
+            self._legacy_platform_index.pop(platform, None)
+        driver = self._driver_registry.find_legacy_by_platform(platform)
+        if driver is not None:
+            self._legacy_platform_index[platform] = driver.driver_id
+        return driver
+
     async def _sync_legacy_send_drivers(self) -> None:
-        """根据当前配置同步 legacy fallback driver。"""
+        """根据当前配置同步 legacy fallback driver 到主注册表。"""
         from src.chat.utils.utils import get_all_bot_accounts
         from src.platform_io.drivers.legacy_driver import LegacyPlatformDriver
 
         desired_accounts = get_all_bot_accounts()
         desired_platforms = set(desired_accounts.keys())
-        current_platforms = set(self._legacy_send_drivers.keys())
+        current_platforms = set(self._legacy_platform_index.keys())
+        # 同步扫描注册表，修复索引与注册表不一致
+        for driver in self._driver_registry.list(kind=DriverKind.LEGACY):
+            current_platforms.add(driver.descriptor.platform)
 
         for platform in sorted(current_platforms - desired_platforms):
             await self._remove_legacy_send_driver(platform)
 
         for platform, account_id in desired_accounts.items():
-            existing_driver = self._legacy_send_drivers.get(platform)
+            existing_driver = self._get_legacy_driver_for_platform(platform)
             if existing_driver is not None and existing_driver.descriptor.account_id == account_id:
+                self._legacy_platform_index[platform] = existing_driver.driver_id
                 continue
 
             if existing_driver is not None:
@@ -325,7 +344,7 @@ class PlatformIOManager:
                 await self.add_driver(driver)
             else:
                 self.register_driver(driver)
-            self._legacy_send_drivers[platform] = driver
+            self._legacy_platform_index[platform] = driver.driver_id
 
     async def _remove_legacy_send_driver(self, platform: str) -> None:
         """移除指定平台的 legacy fallback driver。
@@ -333,15 +352,16 @@ class PlatformIOManager:
         Args:
             platform: 要移除的目标平台。
         """
-        driver = self._legacy_send_drivers.get(platform)
+        driver = self._get_legacy_driver_for_platform(platform)
         if driver is None:
+            self._legacy_platform_index.pop(platform, None)
             return
 
         if self._started:
             await self.remove_driver(driver.driver_id)
         else:
             self.unregister_driver(driver.driver_id)
-        self._legacy_send_drivers.pop(platform, None)
+        self._legacy_platform_index.pop(platform, None)
 
     def bind_send_route(self, binding: RouteBinding) -> None:
         """为某个路由键绑定发送驱动。
@@ -417,7 +437,7 @@ class PlatformIOManager:
         if has_plugin_driver:
             return drivers
 
-        fallback_driver = self._legacy_send_drivers.get(route_key.platform)
+        fallback_driver = self._get_legacy_driver_for_platform(route_key.platform)
         if fallback_driver is not None:
             descriptor = fallback_driver.descriptor
             account_matches = descriptor.account_id is None or route_key.account_id in (None, descriptor.account_id)

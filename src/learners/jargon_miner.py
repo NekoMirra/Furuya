@@ -332,7 +332,7 @@ class JargonMiner:
         cleaned_evidence_messages = json.dumps(valid_groups, ensure_ascii=False) if valid_groups else None
         changed = removed_count > 0 or cleaned_evidence_messages != jargon_obj.evidence_messages
         if removed_count:
-            logger.info(f"jargon {jargon_obj.content} 移除了 {removed_count} 组缺失或无有效文本的证据消息引用")
+            logger.info("jargon {jargon_obj_content} 移除了 {removed_count} 组缺失或无有效文本的证据消息引用", jargon_obj_content=jargon_obj.content, removed_count=removed_count)
         return context_texts, cleaned_evidence_messages, changed
 
     @staticmethod
@@ -344,7 +344,7 @@ class JargonMiner:
         try:
             parsed = json.loads(value)
         except (json.JSONDecodeError, TypeError):
-            logger.warning(f"无法解析黑话 {field_name} 字段，按空列表处理")
+            logger.warning("无法解析黑话 {field_name} 字段，按空列表处理", field_name=field_name)
             return []
         return parsed if isinstance(parsed, list) else []
 
@@ -391,7 +391,7 @@ class JargonMiner:
                 metadata={"model_name": model_name},
             )
         except Exception as exc:
-            logger.warning(f"jargon {jargon_content} 推断 Prompt 保存失败: stage={stage_name}, error={exc}")
+            logger.warning("jargon {jargon_content} 推断 Prompt 保存失败: stage={stage_name}, error={exc}", jargon_content=jargon_content, stage_name=stage_name, exc=exc)
             return
 
         logger.debug(
@@ -409,7 +409,7 @@ class JargonMiner:
         """
         content = jargon_obj.content
         if jargon_obj.created_by == JargonCreatedBy.MANUAL:
-            logger.debug(f"jargon {content} 是手动记录，跳过含义推断")
+            logger.debug("jargon {content} 是手动记录，跳过含义推断", content=content)
             return
 
         raw_content_list, cleaned_evidence_messages, evidence_changed = self._load_evidence_contexts(jargon_obj)
@@ -420,7 +420,7 @@ class JargonMiner:
             self._cleanup_jargon_evidence_messages(jargon_obj, cleaned_evidence_messages)
 
         if not raw_content_list:
-            logger.warning(f"jargon {content} 没有可用证据上下文，跳过推断")
+            logger.warning("jargon {content} 没有可用证据上下文，跳过推断", content=content)
             return
 
         # 获取当前count和上一次的meaning
@@ -458,26 +458,26 @@ class JargonMiner:
             model_name=str(getattr(generation_result_1, "model_name", "") or ""),
         )
         if not llm_response_1:
-            logger.warning(f"jargon {content} 推断1失败：无响应")
+            logger.warning("jargon {content} 推断1失败：无响应", content=content)
             return
 
         # 解析推断1结果
         inference1 = self._parse_result(llm_response_1)
         if not inference1:
-            logger.warning(f"jargon {content} 推断1解析失败")
+            logger.warning("jargon {content} 推断1解析失败", content=content)
             return
 
         no_info = inference1.get("no_info", False)
         meaning1: str = inference1.get("meaning", "").strip()
         if no_info or not meaning1:
-            logger.info(f"jargon {content} 推断1表示信息不足无法推断，放弃本次推断，待下次更新")
+            logger.info("jargon {content} 推断1表示信息不足无法推断，放弃本次推断，待下次更新", content=content)
             # 更新最后一次判定的count值，避免在同一阈值重复尝试
             jargon_obj.last_inference_count = jargon_obj.count or 0
 
             try:
                 self._modify_jargon_entry(jargon_obj)
             except Exception as e:
-                logger.error(f"jargon {content} 推断1更新last_inference_count失败: {e}")
+                logger.error("jargon {content} 推断1更新last_inference_count失败: {e}", content=content, e=e)
             return
 
         # 步骤2: 基于content-only进行推断
@@ -497,13 +497,13 @@ class JargonMiner:
             model_name=str(getattr(generation_result_2, "model_name", "") or ""),
         )
         if not llm_response_2:
-            logger.warning(f"jargon {content} 推断2失败：无响应")
+            logger.warning("jargon {content} 推断2失败：无响应", content=content)
             return
 
         # 解析推断2结果
         inference2 = self._parse_result(llm_response_2)
         if not inference2:
-            logger.warning(f"jargon {content} 推断2解析失败")
+            logger.warning("jargon {content} 推断2解析失败", content=content)
             return
 
         # 步骤3: 比较两个推断结果
@@ -524,12 +524,12 @@ class JargonMiner:
             model_name=str(getattr(generation_result_3, "model_name", "") or ""),
         )
         if not llm_response_3:
-            logger.warning(f"jargon {content} 比较失败：无响应")
+            logger.warning("jargon {content} 比较失败：无响应", content=content)
             return
 
         comparison_result = self._parse_result(llm_response_3)
         if not comparison_result:
-            logger.warning(f"jargon {content} 比较解析失败")
+            logger.warning("jargon {content} 比较解析失败", content=content)
             return
 
         is_similar = comparison_result.get("is_similar", False)
@@ -553,7 +553,7 @@ class JargonMiner:
             last_inference_count=last_inference_count,
         )
         if finalize_result.aborted:
-            logger.info(f"jargon {content} 的推断结果被 Hook 中止写回")
+            logger.info("jargon {content} 的推断结果被 Hook 中止写回", content=content)
             return
 
         finalize_kwargs = finalize_result.kwargs
@@ -577,7 +577,7 @@ class JargonMiner:
         try:
             self._modify_jargon_entry(jargon_obj)
         except Exception as e:
-            logger.error(f"jargon {content} 推断结果更新失败: {e}")
+            logger.error("jargon {content} 推断结果更新失败: {e}", content=content, e=e)
         logger.debug(
             f"jargon {content} 推断完成: is_jargon={is_jargon}, meaning={jargon_obj.meaning}, last_inference_count={jargon_obj.last_inference_count}, is_complete={jargon_obj.is_complete}"
         )
@@ -588,12 +588,12 @@ class JargonMiner:
             meaning = jargon_obj.meaning or "无详细说明"
             is_global = jargon_obj.is_global  # 是否为全局的
             if is_global:
-                logger.info(f"[黑话]{content}的含义是 {meaning}")
+                logger.info("[黑话]{content}的含义是 {meaning}", content=content, meaning=meaning)
             else:
-                logger.info(f"[{self.session_name}]{content}的含义是 {meaning}")
+                logger.info("[{self_session_name}]{content}的含义是 {meaning}", self_session_name=self.session_name, content=content, meaning=meaning)
         else:
             # 不是黑话，输出格式：[聊天名]xxx 不是黑话
-            logger.info(f"[{self.session_name}]{content} 不是黑话")
+            logger.info("[{self_session_name}]{content} 不是黑话", self_session_name=self.session_name, content=content)
 
     async def process_extracted_entries(
         self, entries: List[JargonEntry], person_name_filter: Optional[Callable[[str], bool]] = None
@@ -612,7 +612,7 @@ class JargonMiner:
             content = entry["content"].strip()
 
             if person_name_filter and person_name_filter(content):
-                logger.info(f"条目 '{content}' 包含人物名称，已过滤")
+                logger.info("条目 '{content}' 包含人物名称，已过滤", content=content)
                 continue
             raw_list = entry["raw_content"] or set()
             evidence_groups = entry["evidence_messages"]
@@ -637,14 +637,14 @@ class JargonMiner:
             entries=self._serialize_jargon_entries(uniq_entries),
         )
         if before_persist_result.aborted:
-            logger.info(f"[{self.session_name}] 黑话提取结果被 Hook 中止，不写入数据库")
+            logger.info("[{self_session_name}] 黑话提取结果被 Hook 中止，不写入数据库", self_session_name=self.session_name)
             return 0, 0
 
         raw_hook_entries = before_persist_result.kwargs.get("entries")
         if raw_hook_entries is not None:
             uniq_entries = self._deserialize_jargon_entries(raw_hook_entries)
             if not uniq_entries:
-                logger.info(f"[{self.session_name}] Hook 过滤后没有可写入的黑话条目")
+                logger.info("[{self_session_name}] Hook 过滤后没有可写入的黑话条目", self_session_name=self.session_name)
                 return 0, 0
 
         saved = 0
@@ -656,7 +656,7 @@ class JargonMiner:
                 with get_db_session(auto_commit=False) as session:
                     jargon_items = session.exec(select(Jargon).filter_by(content=content)).all()
             except Exception as e:
-                logger.error(f"查询黑话 '{content}' 失败: {e}")
+                logger.error("查询黑话 '{content}' 失败: {e}", content=content, e=e)
                 continue
             related_session_ids, _ = JargonConfigUtils.resolve_jargon_group_scope(self.session_id)
             # 找匹配项
@@ -671,7 +671,7 @@ class JargonMiner:
                         session_id_dict = json.loads(item.session_id_dict)
                         item_matches_scope = bool(related_session_ids.intersection(session_id_dict))
                     except Exception as e:
-                        logger.error(f"解析Jargon id={item.id} session_id_list失败: {e}")
+                        logger.error("解析Jargon id={item_id} session_id_list失败: {e}", item_id=item.id, e=e)
                         continue
 
                 if not item_matches_scope:
@@ -684,7 +684,7 @@ class JargonMiner:
             matched_jargon = matched_jargon or matched_ai_jargon
             if matched_jargon:
                 if matched_jargon.created_by == JargonCreatedBy.MANUAL:
-                    logger.debug(f"黑话 '{content}' 已存在手动记录，跳过 AI 更新与推断")
+                    logger.debug("黑话 '{content}' 已存在手动记录，跳过 AI 更新与推断", content=content)
                     self._add_to_cache(content)
                     continue
                 # 已存在记录，更新 count 和证据消息引用
@@ -715,17 +715,17 @@ class JargonMiner:
                     saved += 1
                     self._add_to_cache(content)
                 except Exception as e:
-                    logger.error(f"保存新黑话 '{content}' 失败: {e}")
+                    logger.error("保存新黑话 '{content}' 失败: {e}", content=content, e=e)
                     continue
         # 固定输出提取的jargon结果，格式化为可读形式（只要有提取结果就输出）
         if uniq_entries:
             # 收集所有提取的jargon内容
             jargon_list = [entry["content"] for entry in uniq_entries]
             jargon_str = ",".join(jargon_list)
-            logger.info(f"[{self.session_name}]疑似黑话: {jargon_str}")
+            logger.info("[{self_session_name}]疑似黑话: {jargon_str}", self_session_name=self.session_name, jargon_str=jargon_str)
 
         if saved or updated:
-            logger.debug(f"jargon写入: 新增 {saved} 条，更新 {updated} 条，session_id={self.session_id}")
+            logger.debug("jargon写入: 新增 {saved} 条，更新 {updated} 条，session_id={self_session_id}", saved=saved, updated=updated, self_session_id=self.session_id)
 
         return saved, updated
 
@@ -743,7 +743,7 @@ class JargonMiner:
             # 如果超过限制，移除最旧的项
             if len(self.cache) > self.cache_limit:
                 removed_content, _ = self.cache.popitem(last=False)
-                logger.debug(f"缓存已满，移除最旧的黑话: {removed_content}")
+                logger.debug("缓存已满，移除最旧的黑话: {removed_content}", removed_content=removed_content)
 
     @classmethod
     def _merge_evidence_message_groups(
@@ -778,7 +778,7 @@ class JargonMiner:
             evidence_message_groups: 本次新增的证据消息引用组。
         """
         if db_jargon.created_by == JargonCreatedBy.MANUAL:
-            logger.debug(f"黑话 '{db_jargon.content}' 是手动记录，跳过 AI 更新")
+            logger.debug("黑话 '{db_jargon_content}' 是手动记录，跳过 AI 更新", db_jargon_content=db_jargon.content)
             return
 
         db_jargon.count += 1
@@ -807,9 +807,9 @@ class JargonMiner:
                     persisted_jargon.updated_timestamp = db_jargon.updated_timestamp
                     session.add(persisted_jargon)
                 else:
-                    logger.warning(f"黑话 ID {db_jargon.id} 在数据库中未找到，无法更新")
+                    logger.warning("黑话 ID {db_jargon_id} 在数据库中未找到，无法更新", db_jargon_id=db_jargon.id)
         except Exception as e:
-            logger.error(f"更新黑话 '{db_jargon.content}' 失败: {e}")
+            logger.error("更新黑话 '{db_jargon_content}' 失败: {e}", db_jargon_content=db_jargon.content, e=e)
 
     def _parse_result(self, response: str) -> Optional[Dict[str, str]]:
         try:
@@ -819,7 +819,7 @@ class JargonMiner:
                 repaired = repair_json(response.strip())
                 result = json.loads(repaired)
             except Exception as e2:
-                logger.error(f"推断结果解析失败: {e2}")
+                logger.error("推断结果解析失败: {e2}", e2=e2)
                 return None
         if not isinstance(result, dict):
             logger.warning("推断结果格式错误")
@@ -828,7 +828,7 @@ class JargonMiner:
 
     def _modify_jargon_entry(self, jargon_obj: MaiJargon) -> None:
         if jargon_obj.created_by == JargonCreatedBy.MANUAL:
-            logger.debug(f"黑话 '{jargon_obj.content}' 是手动记录，跳过推断结果写回")
+            logger.debug("黑话 '{jargon_obj_content}' 是手动记录，跳过推断结果写回", jargon_obj_content=jargon_obj.content)
             return
 
         with get_db_session() as session:
@@ -837,7 +837,7 @@ class JargonMiner:
             statement = select(Jargon).filter_by(id=jargon_obj.item_id).limit(1)
             if db_record := session.exec(statement).first():
                 if db_record.created_by == JargonCreatedBy.MANUAL:
-                    logger.debug(f"黑话 '{db_record.content}' 是手动记录，跳过推断结果写回")
+                    logger.debug("黑话 '{db_record_content}' 是手动记录，跳过推断结果写回", db_record_content=db_record.content)
                     return
                 db_record.is_jargon = jargon_obj.is_jargon
                 db_record.meaning = jargon_obj.meaning
@@ -884,7 +884,7 @@ class JargonMiner:
                 if db_record := session.exec(statement).first():
                     jargon_obj = MaiJargon.from_db_instance(db_record)
         except Exception as e:
-            logger.error(f"查询Jargon id={jargon_id}失败: {e}")
+            logger.error("查询Jargon id={jargon_id}失败: {e}", jargon_id=jargon_id, e=e)
             return
         if jargon_obj:
             await self.infer_meaning(jargon_obj)

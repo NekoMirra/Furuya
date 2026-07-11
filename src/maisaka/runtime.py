@@ -1,4 +1,4 @@
-﻿"""Maisaka 非 CLI 运行时。"""
+"""Maisaka 非 CLI 运行时。"""
 
 from collections import deque
 from datetime import datetime
@@ -304,7 +304,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
         self._ensure_background_tasks_running()
         self._schedule_message_turn()
         self._update_stage_status("空闲", "等待消息触发")
-        logger.info(f"{self.log_prefix} Maisaka 运行时已启动")
+        logger.info("{self_log_prefix} Maisaka 运行时已启动", self_log_prefix=self.log_prefix)
 
     async def _restore_recent_context_from_db(self) -> None:
         """启动时从消息库恢复最近上下文，避免重启后丢失短期对话窗口。"""
@@ -321,7 +321,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
                 filter_command=True,
             )
         except Exception as exc:
-            logger.warning(f"{self.log_prefix} 恢复最近上下文失败: {exc}", exc_info=True)
+            logger.warning("{self_log_prefix} 恢复最近上下文失败: {exc}", self_log_prefix=self.log_prefix, exc=exc, exc_info=True)
             return
 
         restored_user_messages: list[SessionMessage] = []
@@ -477,12 +477,12 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
             try:
                 await self._mcp_manager.close()
             except Exception as exc:
-                logger.warning(f"{self.log_prefix} 关闭 MCP 连接失败: {exc}")
+                logger.warning("{self_log_prefix} 关闭 MCP 连接失败: {exc}", self_log_prefix=self.log_prefix, exc=exc)
         self._mcp_manager = None
         self._mcp_host_bridge = None
         remove_stage_status(self.session_id)
 
-        logger.info(f"{self.log_prefix} Maisaka 运行时已停止")
+        logger.info("{self_log_prefix} Maisaka 运行时已停止", self_log_prefix=self.log_prefix)
 
     def adjust_talk_frequency(self, frequency: float) -> None:
         """调整当前会话的回复频率倍率。"""
@@ -553,7 +553,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
         try:
             asyncio.get_running_loop().create_task(self._recognize_sent_images(readable_images, message.message_id))
         except RuntimeError:
-            logger.debug(f"{self.log_prefix} 当前无运行中的事件循环，跳过已发送图片后台识图调度")
+            logger.debug("{self_log_prefix} 当前无运行中的事件循环，跳过已发送图片后台识图调度", self_log_prefix=self.log_prefix)
 
     def _collect_sent_image_components(self, components: Sequence[object]) -> list[ImageComponent]:
         """递归收集消息序列中的图片组件。"""
@@ -633,7 +633,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
         proactive_trigger_message = self._build_proactive_trigger_message(task_id)
         self._arm_forced_turn_state(message_id=task_id, reason="插件主动聊天任务")
         self._queue_proactive_turn(proactive_trigger_message)
-        logger.info(f"{self.log_prefix} 已接收插件主动聊天任务: plugin_id={normalized_plugin_id} task_id={task_id}")
+        logger.info("{self_log_prefix} 已接收插件主动聊天任务: plugin_id={normalized_plugin_id} task_id={task_id}", self_log_prefix=self.log_prefix, normalized_plugin_id=normalized_plugin_id, task_id=task_id)
         return {
             "stream_id": self.session_id,
             "task_id": task_id,
@@ -703,7 +703,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
                 )
             )
         except RuntimeError as exc:
-            logger.debug(f"{self.log_prefix} 广播已发送消息到监控面板失败: {exc}")
+            logger.debug("{self_log_prefix} 广播已发送消息到监控面板失败: {exc}", self_log_prefix=self.log_prefix, exc=exc)
 
     def _build_monitor_message_content(self, message: SessionMessage) -> str:
         """生成监控面板使用的消息可见文本。"""
@@ -774,7 +774,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
             asyncio.create_task(self._emit_monitor_message_updated(message, refresh_key))
         except RuntimeError as exc:
             self._monitor_visual_refresh_keys.discard(refresh_key)
-            logger.debug(f"{self.log_prefix} 调度监控消息图片刷新失败: {exc}")
+            logger.debug("{self_log_prefix} 调度监控消息图片刷新失败: {exc}", self_log_prefix=self.log_prefix, exc=exc)
 
     async def _emit_monitor_message_updated(
         self,
@@ -829,7 +829,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
                 )
             )
         except RuntimeError as exc:
-            logger.debug(f"{self.log_prefix} 广播收到消息到监控面板失败: {exc}")
+            logger.debug("{self_log_prefix} 广播收到消息到监控面板失败: {exc}", self_log_prefix=self.log_prefix, exc=exc)
 
     async def register_message(self, message: SessionMessage) -> None:
         """缓存一条新消息并唤醒主循环。"""
@@ -859,7 +859,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
             return True
 
         if message.is_at and focus_mode_manager.unblock_focus_entry(self.session_id):
-            logger.info(f"{self.log_prefix} 收到 @ 消息，已解除连续空闲退出 Focus 后的重新进入限制")
+            logger.info("{self_log_prefix} 收到 @ 消息，已解除连续空闲退出 Focus 后的重新进入限制", self_log_prefix=self.log_prefix)
         can_enter_focus = focus_mode_manager.try_enter_focus(
             self.session_id,
             is_group_chat=self.chat_stream.is_group_session,
@@ -992,7 +992,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
                 context_snapshot=context_snapshot,
             )
         except Exception as exc:
-            logger.warning(f"{self.log_prefix} 创建回复效果观察记录失败: {exc}")
+            logger.warning("{self_log_prefix} 创建回复效果观察记录失败: {exc}", self_log_prefix=self.log_prefix, exc=exc)
 
     def _build_reply_effect_context_snapshot(
         self,
@@ -1302,12 +1302,12 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
                 except Exception:
                     exc = None
                 if exc is not None:
-                    logger.error(f"{self.log_prefix} 内部循环任务异常退出: {exc}")
+                    logger.error("{self_log_prefix} 内部循环任务异常退出: {exc}", self_log_prefix=self.log_prefix, exc=exc)
             self._internal_loop_task = asyncio.create_task(self._reasoning_engine.run_loop())
             if is_restart:
-                logger.warning(f"{self.log_prefix} 已重新拉起 Maisaka 内部循环任务")
+                logger.warning("{self_log_prefix} 已重新拉起 Maisaka 内部循环任务", self_log_prefix=self.log_prefix)
             else:
-                logger.debug(f"{self.log_prefix} 已启动 Maisaka 内部循环任务")
+                logger.debug("{self_log_prefix} 已启动 Maisaka 内部循环任务", self_log_prefix=self.log_prefix)
 
         self._ensure_expression_vector_history_backfill_running()
 
@@ -1756,7 +1756,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
             if self._pending_wait_tool_call_id != tool_call_id:
                 return
 
-            logger.debug(f"{self.log_prefix} Maisaka 等待已超时")
+            logger.debug("{self_log_prefix} Maisaka 等待已超时", self_log_prefix=self.log_prefix)
             self._enter_running_state()
             await self._internal_turn_queue.put("timeout")
         except asyncio.CancelledError:
@@ -1788,7 +1788,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
         if not context_messages:
             return
         if self._trimmed_history_learning_task is not None and not self._trimmed_history_learning_task.done():
-            logger.info(f"{self.log_prefix} 裁切历史学习仍在后台运行，跳过新的学习批次")
+            logger.info("{self_log_prefix} 裁切历史学习仍在后台运行，跳过新的学习批次", self_log_prefix=self.log_prefix)
             return
 
         enable_expression_learning = self._enable_expression_learning
@@ -1801,7 +1801,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
             and not enable_jargon_learning
             and not enable_high_frequency_learning
         ):
-            logger.debug(f"{self.log_prefix} 表达学习、行为学习、黑话学习和高频词学习均未启用，跳过裁切历史学习")
+            logger.debug("{self_log_prefix} 表达学习、行为学习、黑话学习和高频词学习均未启用，跳过裁切历史学习", self_log_prefix=self.log_prefix)
             return
 
         pending_context_count = len(context_messages)
@@ -1886,9 +1886,9 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
                 logger.exception(f"{self.log_prefix} 裁切历史高频词学习异常")
                 return False
             if updated_count <= 0:
-                logger.debug(f"{self.log_prefix} 裁切历史高频词学习未产生词条")
+                logger.debug("{self_log_prefix} 裁切历史高频词学习未产生词条", self_log_prefix=self.log_prefix)
                 return False
-            logger.info(f"{self.log_prefix} 裁切历史高频词学习完成: 更新词条数={updated_count}")
+            logger.info("{self_log_prefix} 裁切历史高频词学习完成: 更新词条数={updated_count}", self_log_prefix=self.log_prefix, updated_count=updated_count)
             return True
 
         learner_tasks: list[asyncio.Task[bool]] = []
@@ -1905,9 +1905,9 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
 
         results = await asyncio.gather(*learner_tasks)
         if any(results):
-            logger.info(f"{self.log_prefix} 裁切历史学习成功")
+            logger.info("{self_log_prefix} 裁切历史学习成功", self_log_prefix=self.log_prefix)
         else:
-            logger.debug(f"{self.log_prefix} 裁切历史学习未产生结果")
+            logger.debug("{self_log_prefix} 裁切历史学习未产生结果", self_log_prefix=self.log_prefix)
 
     def _handle_trimmed_history_learning_done(self, task: asyncio.Task[None]) -> None:
         """清理裁切历史后台学习任务状态。"""
@@ -1915,12 +1915,12 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
         if self._trimmed_history_learning_task is task:
             self._trimmed_history_learning_task = None
         if task.cancelled():
-            logger.debug(f"{self.log_prefix} 裁切历史后台学习已取消")
+            logger.debug("{self_log_prefix} 裁切历史后台学习已取消", self_log_prefix=self.log_prefix)
             return
         try:
             task.result()
         except Exception as exc:
-            logger.error(f"{self.log_prefix} 裁切历史后台学习任务异常: {exc}")
+            logger.error("{self_log_prefix} 裁切历史后台学习任务异常: {exc}", self_log_prefix=self.log_prefix, exc=exc)
 
     async def _cancel_trimmed_history_learning_task(self) -> None:
         """取消当前会话正在运行的裁切历史后台学习任务。"""
@@ -1938,9 +1938,9 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
         except asyncio.CancelledError:
             pass
         except asyncio.TimeoutError:
-            logger.warning(f"{self.log_prefix} 等待裁切历史后台学习取消超时，继续停止运行时")
+            logger.warning("{self_log_prefix} 等待裁切历史后台学习取消超时，继续停止运行时", self_log_prefix=self.log_prefix)
         except Exception as exc:
-            logger.error(f"{self.log_prefix} 裁切历史后台学习取消时异常: {exc}")
+            logger.error("{self_log_prefix} 裁切历史后台学习取消时异常: {exc}", self_log_prefix=self.log_prefix, exc=exc)
         finally:
             if self._trimmed_history_learning_task is task:
                 self._trimmed_history_learning_task = None
@@ -1957,7 +1957,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
         """判断周期性学习任务是否满足执行条件。"""
 
         if not enabled:
-            logger.debug(f"{self.log_prefix} {feature_name}未启用，跳过本轮学习")
+            logger.debug("{self_log_prefix} {feature_name}未启用，跳过本轮学习", self_log_prefix=self.log_prefix, feature_name=feature_name)
             return False
 
         elapsed = time.time() - last_extraction_time
@@ -1981,7 +1981,7 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
     async def _init_mcp(self) -> None:
         """初始化 MCP 工具并注册到统一工具层。"""
         if not build_mcp_server_runtime_configs(global_config.mcp):
-            logger.debug(f"{self.log_prefix} 未配置可用的 MCP 服务，跳过 Maisaka MCP 初始化")
+            logger.debug("{self_log_prefix} 未配置可用的 MCP 服务，跳过 Maisaka MCP 初始化", self_log_prefix=self.log_prefix)
             return
 
         self._mcp_host_bridge = MCPHostLLMBridge(
@@ -1992,12 +1992,12 @@ class MaisakaHeartFlowChatting(MaisakaFocusRuntimeMixin, MaisakaRuntimeDisplayMi
             host_callbacks=self._mcp_host_bridge.build_callbacks(),
         )
         if self._mcp_manager is None:
-            logger.warning(f"{self.log_prefix} Maisaka MCP 管理器初始化失败，MCP 工具不会注册")
+            logger.warning("{self_log_prefix} Maisaka MCP 管理器初始化失败，MCP 工具不会注册", self_log_prefix=self.log_prefix)
             return
 
         mcp_tool_specs = self._mcp_manager.get_tool_specs()
         if not mcp_tool_specs:
-            logger.info(f"{self.log_prefix} Maisaka 没有可供使用的 MCP 工具")
+            logger.info("{self_log_prefix} Maisaka 没有可供使用的 MCP 工具", self_log_prefix=self.log_prefix)
             return
 
         self._tool_registry.register_provider(MCPToolProvider(self._mcp_manager))

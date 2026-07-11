@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import base64
 import hashlib
 from datetime import datetime
@@ -38,7 +38,7 @@ def _is_vlm_task_configured() -> bool:
         vlm_models = config_manager.get_model_config().model_task_config.vlm.model_list
         return any(str(model_name).strip() for model_name in vlm_models)
     except Exception as exc:
-        logger.warning(f"读取 VLM 模型配置失败，跳过图片识别: {exc}")
+        logger.warning("读取 VLM 模型配置失败，跳过图片识别: {exc}", exc=exc)
         return False
 
 
@@ -113,7 +113,7 @@ class ImageManager:
                 if record.vlm_processed and record.description:
                     return record.description
         except Exception as e:
-            logger.error(f"查询图片描述时发生错误: {e}")
+            logger.error("查询图片描述时发生错误: {e}", e=e)
 
         if not image_bytes:
             logger.warning("图片哈希值未找到，且未提供图片字节数据，返回无描述")
@@ -121,7 +121,7 @@ class ImageManager:
         try:
             saved_image = await self.ensure_image_saved(image_bytes)
         except Exception as e:
-            logger.error(f"保存图片文件时发生错误: {e}")
+            logger.error("保存图片文件时发生错误: {e}", e=e)
             return ""
         if not _is_vlm_task_configured():
             logger.info("未配置 VLM 模型，跳过图片识别")
@@ -129,12 +129,12 @@ class ImageManager:
         if not wait_for_build:
             self._schedule_description_build(hash_str, image_bytes, saved_image=saved_image)
             return ""
-        logger.info(f"图片描述未找到，哈希值: {hash_str}，准备生成新描述")
+        logger.info("图片描述未找到，哈希值: {hash_str}，准备生成新描述", hash_str=hash_str)
         try:
             image = await self.build_image_description(image_bytes, saved_image=saved_image)
             return image.description
         except Exception as e:
-            logger.error(f"生成图片描述时发生错误: {e}")
+            logger.error("生成图片描述时发生错误: {e}", e=e)
             return ""
 
     def _schedule_description_build(
@@ -179,11 +179,11 @@ class ImageManager:
             saved_image: 已保存的图片对象，避免重复查询和更新访问计数。
         """
         try:
-            logger.debug(f"图片描述后台构建已开始，哈希值: {image_hash}")
+            logger.debug("图片描述后台构建已开始，哈希值: {image_hash}", image_hash=image_hash)
             await self.build_image_description(image_bytes, saved_image=saved_image)
-            logger.debug(f"图片描述后台构建完成，哈希值: {image_hash}")
+            logger.debug("图片描述后台构建完成，哈希值: {image_hash}", image_hash=image_hash)
         except Exception as exc:
-            logger.warning(f"图片描述后台构建失败，哈希值: {image_hash}，错误: {exc}")
+            logger.warning("图片描述后台构建失败，哈希值: {image_hash}，错误: {exc}", image_hash=image_hash, exc=exc)
 
     def _finalize_description_build(self, image_hash: str, task: asyncio.Task[None]) -> None:
         """回收图片描述后台构建任务。
@@ -196,7 +196,7 @@ class ImageManager:
         try:
             task.result()
         except Exception as exc:
-            logger.debug(f"图片描述后台任务结束时捕获异常，哈希值: {image_hash}，错误: {exc}")
+            logger.debug("图片描述后台任务结束时捕获异常，哈希值: {image_hash}，错误: {exc}", image_hash=image_hash, exc=exc)
             return
 
         try:
@@ -204,7 +204,7 @@ class ImageManager:
 
             log_tracked_image_recognition_completed(image_hash)
         except Exception as exc:
-            logger.debug(f"通知 MaiSaka 图片识别完成状态失败，image_hash={image_hash}: {exc}")
+            logger.debug("通知 MaiSaka 图片识别完成状态失败，image_hash={image_hash}: {exc}", image_hash=image_hash, exc=exc)
 
     def get_image_from_db(self, image_hash: str) -> Optional[MaiImage]:
         """
@@ -215,10 +215,10 @@ class ImageManager:
             statement = select(Images).filter_by(image_hash=image_hash, image_type=ImageType.IMAGE).limit(1)
             if record := session.exec(statement).first():
                 if record.no_file_flag:
-                    logger.warning(f"数据库记录标记为文件不存在，哈希值: {image_hash}")
+                    logger.warning("数据库记录标记为文件不存在，哈希值: {image_hash}", image_hash=image_hash)
                     return None
                 return MaiImage.from_db_instance(record)
-            logger.info(f"未找到哈希值为 {image_hash} 的图片记录")
+            logger.info("未找到哈希值为 {image_hash} 的图片记录", image_hash=image_hash)
             return None
 
     def register_image_to_db(self, image: MaiImage) -> bool:
@@ -234,7 +234,7 @@ class ImageManager:
             logger.error("无效的图片对象，无法注册到数据库")
             return False
         if not image.full_path.exists():
-            logger.error(f"图片文件不存在，无法注册到数据库: {image.full_path}")
+            logger.error("图片文件不存在，无法注册到数据库: {image_full_path}", image_full_path=image.full_path)
             return False
 
         try:
@@ -246,9 +246,9 @@ class ImageManager:
                 session.add(record)
                 session.flush()  # 确保记录被写入数据库以获取ID
                 record_id = record.id
-                logger.debug(f"保存图片: ID: {record_id}，路径: {record.full_path}")
+                logger.debug("保存图片: ID: {record_id}，路径: {record_full_path}", record_id=record_id, record_full_path=record.full_path)
         except Exception as e:
-            logger.error(f"保存图片记录到数据库时发生错误: {e}")
+            logger.error("保存图片记录到数据库时发生错误: {e}", e=e)
             return False
         return True
 
@@ -266,16 +266,16 @@ class ImageManager:
                 statement = select(Images).filter_by(image_hash=image.file_hash, image_type=ImageType.IMAGE).limit(1)
                 record = session.exec(statement).first()
                 if not record:
-                    logger.error(f"未找到哈希值为 {image.file_hash} 的图片记录，无法更新描述")
+                    logger.error("未找到哈希值为 {image_file_hash} 的图片记录，无法更新描述", image_file_hash=image.file_hash)
                     return False
                 self._normalize_image_registration_fields(record)
                 record.description = image.description
                 record.last_used_time = datetime.now()
                 record.vlm_processed = image.vlm_processed
                 session.add(record)
-                logger.info(f"理解图片: {image.description}")
+                logger.info("理解图片: {image_description}", image_description=image.description)
         except Exception as e:
-            logger.error(f"更新图片描述时发生错误: {e}")
+            logger.error("更新图片描述时发生错误: {e}", e=e)
             return False
         return True
 
@@ -293,20 +293,20 @@ class ImageManager:
                 statement = select(Images).filter_by(image_hash=image.file_hash, image_type=ImageType.IMAGE).limit(1)
                 record = session.exec(statement).first()
                 if not record:
-                    logger.error(f"未找到哈希值为 {image.file_hash} 的图片记录，无法删除")
+                    logger.error("未找到哈希值为 {image_file_hash} 的图片记录，无法删除", image_file_hash=image.file_hash)
                     return False
                 session.delete(record)
-                logger.info(f"成功删除图片记录: {image.file_hash}")
+                logger.info("成功删除图片记录: {image_file_hash}", image_file_hash=image.file_hash)
 
             if image.full_path.exists():
                 image.full_path.unlink()
-                logger.info(f"成功删除图片文件: {image.full_path}")
+                logger.info("成功删除图片文件: {image_full_path}", image_full_path=image.full_path)
             else:
-                logger.warning(f"图片文件不存在，无法删除: {image.full_path}")
+                logger.warning("图片文件不存在，无法删除: {image_full_path}", image_full_path=image.full_path)
         except Exception as e:
-            logger.error(f"删除图片时发生错误: {e}")
+            logger.error("删除图片时发生错误: {e}", e=e)
             if image.full_path.exists():
-                logger.warning(f"图片文件未被删除: {image.full_path}")
+                logger.warning("图片文件未被删除: {image_full_path}", image_full_path=image.full_path)
             return False
         return True
 
@@ -321,18 +321,18 @@ class ImageManager:
                     self._normalize_image_registration_fields(record)
                     record_path = resolve_stored_image_path(record.full_path)
                     if not record.no_file_flag and record_path.is_file():
-                        logger.info(f"图片已存在于数据库中，哈希值: {hash_str}")
+                        logger.info("图片已存在于数据库中，哈希值: {hash_str}", hash_str=hash_str)
                         record.last_used_time = datetime.now()
                         record.query_count += 1
                         session.add(record)
                         session.flush()
                         return MaiImage.from_db_instance(record)
-                    logger.info(f"图片记录存在但文件缺失，准备重新保存图片文件，哈希值: {hash_str}")
+                    logger.info("图片记录存在但文件缺失，准备重新保存图片文件，哈希值: {hash_str}", hash_str=hash_str)
         except Exception as e:
-            logger.error(f"查询图片记录时发生错误: {e}")
+            logger.error("查询图片记录时发生错误: {e}", e=e)
             raise e
 
-        logger.debug(f"图片不存在或文件缺失，准备保存图片文件，哈希值: {hash_str}")
+        logger.debug("图片不存在或文件缺失，准备保存图片文件，哈希值: {hash_str}", hash_str=hash_str)
         tmp_file_path = IMAGE_DIR / f"{hash_str}.tmp"
         with tmp_file_path.open("wb") as f:
             f.write(image_bytes)
@@ -363,9 +363,9 @@ class ImageManager:
                 record.last_used_time = datetime.now()
                 session.add(record)
                 session.flush()
-                logger.info(f"保存图片: ID: {record.id}，路径: {record.full_path}")
+                logger.info("保存图片: ID: {record_id}，路径: {record_full_path}", record_id=record.id, record_full_path=record.full_path)
         except Exception as e:
-            logger.error(f"保存图片记录到数据库时发生错误: {e}")
+            logger.error("保存图片记录到数据库时发生错误: {e}", e=e)
             return False
         return True
 
@@ -382,7 +382,7 @@ class ImageManager:
         if mai_image.vlm_processed and mai_image.description:
             return mai_image
         if not _is_vlm_task_configured():
-            logger.info(f"未配置 VLM 模型，跳过图片识别: {mai_image.file_hash}")
+            logger.info("未配置 VLM 模型，跳过图片识别: {mai_image_file_hash}", mai_image_file_hash=mai_image.file_hash)
             return mai_image
 
         desc = await self._generate_image_description(image_bytes, mai_image.image_format)
@@ -423,18 +423,18 @@ class ImageManager:
                         if record.full_path and resolve_stored_image_path(record.full_path).exists():
                             try:
                                 resolve_stored_image_path(record.full_path).unlink()
-                                logger.info(f"已删除无效描述的图片文件: {record.full_path}")
+                                logger.info("已删除无效描述的图片文件: {record_full_path}", record_full_path=record.full_path)
                             except Exception as e:
-                                logger.error(f"删除无效描述的图片文件时发生错误: {e}")
+                                logger.error("删除无效描述的图片文件时发生错误: {e}", e=e)
                         session.delete(record)
                         invalid_counter += 1
                     elif record.full_path and not resolve_stored_image_path(record.full_path).exists():
                         session.delete(record)
                         null_path_counter += 1
         except Exception as e:
-            logger.error(f"清理数据库中无效图片记录时发生错误: {e}")
+            logger.error("清理数据库中无效图片记录时发生错误: {e}", e=e)
 
-        logger.info(f"清理完成: {invalid_counter} 条无效描述记录，{null_path_counter} 条文件路径不存在记录")
+        logger.info("清理完成: {invalid_counter} 条无效描述记录，{null_path_counter} 条文件路径不存在记录", invalid_counter=invalid_counter, null_path_counter=null_path_counter)
 
     def cleanup_legacy_image_registration_records(self) -> None:
         """Clean up legacy image records with mistaken registration fields."""
@@ -448,11 +448,11 @@ class ImageManager:
                     session.add(record)
                     fixed_counter += 1
         except Exception as e:
-            logger.error(f"Failed to clean image registration state: {e}")
+            logger.error("Failed to clean image registration state: {e}", e=e)
             return
 
         if fixed_counter:
-            logger.info(f"Cleaned mistaken registration state on {fixed_counter} image records")
+            logger.info("Cleaned mistaken registration state on {fixed_counter} image records", fixed_counter=fixed_counter)
 
     async def _generate_image_description(self, image_bytes: bytes, image_format: str) -> str:
         prompt_template = prompt_manager.get_prompt("image_description")
