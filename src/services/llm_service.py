@@ -30,6 +30,14 @@ from src.llm_models.payload_content.tool_option import ToolCall
 from src.llm_models.utils_model import LLMOrchestrator
 from src.services.embedding_service import EmbeddingServiceClient
 from src.services.llm_cache_stats import record_llm_cache_usage
+from src.services.llm_response_cache import (
+    build_response_cache_key,
+    cache_get,
+    cache_set,
+    is_response_cache_enabled,
+    record_cache_skip,
+    should_skip_response_cache,
+)
 from src.services.service_task_resolver import (
     get_available_models as _get_available_models,
     resolve_task_name as _resolve_task_name,
@@ -48,6 +56,11 @@ class LLMServiceClient:
     - `generate_response_for_image`
     - `transcribe_audio`
     - `embed_text`（兼容入口，推荐改用 `EmbeddingServiceClient`）
+
+    内容缓存策略（`src.services.llm_response_cache`）：
+    - 仅缓存语义可复用的文本/图像理解结果；默认关闭。
+    - 跳过：tools / interrupt_flag / 高温采样 / 模型相关消息工厂 / 工具调用结果。
+    - 不缓存：音频转写、embedding。
     """
 
     def __init__(self, task_name: str, request_type: str = "", session_id: str = "") -> None:
@@ -169,6 +182,31 @@ class LLMServiceClient:
             prompt_text=prompt_text,
         )
 
+    def _build_content_cache_key(
+        self,
+        *,
+        prompt_payload: str,
+        model_name: str | None,
+        temperature: float | None,
+        max_tokens: int | None,
+        response_format: Any = None,
+        tool_options: Any = None,
+        extra: Dict[str, Any] | None = None,
+    ) -> str:
+        """构建服务层语义内容缓存键。"""
+
+        return build_response_cache_key(
+            task_name=self.task_name,
+            request_type=self.request_type,
+            prompt_payload=prompt_payload,
+            model_name=model_name,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            response_format=response_format,
+            tool_options=tool_options,
+            extra=extra,
+        )
+
     async def generate_response(
         self,
         prompt: str,
@@ -191,6 +229,36 @@ class LLMServiceClient:
             tool_options=active_options.tool_options,
             response_format=active_options.response_format,
         )
+
+        skip_cache, skip_reason = should_skip_response_cache(
+            tool_options=active_options.tool_options,
+            temperature=active_options.temperature,
+            interrupt_flag=active_options.interrupt_flag,
+        )
+        cache_key: str | None = None
+        if not skip_cache:
+            cache_key = self._build_content_cache_key(
+                prompt_payload=prompt_text,
+                model_name=active_options.model_name,
+                temperature=active_options.temperature,
+                max_tokens=active_options.max_tokens,
+                response_format=active_options.response_format,
+                tool_options=active_options.tool_options,
+            )
+            cached = await cache_get(cache_key)
+            if cached is not None:
+                logger.debug(
+                    f"[LLMService] 内容缓存命中 task={self.task_name} request_type={self.request_type}"
+                )
+                self._record_cache_stats(cached, prompt_text=prompt_text, session_id=session_id)
+                return cached
+        elif is_response_cache_enabled():
+            record_cache_skip()
+            logger.debug(
+                f"[LLMService] 内容缓存跳过 reason={skip_reason} "
+                f"task={self.task_name} request_type={self.request_type}"
+            )
+
         result = await self._orchestrator.generate_response_async(
             prompt=prompt,
             temperature=active_options.temperature,
@@ -202,6 +270,8 @@ class LLMServiceClient:
             interrupt_flag=active_options.interrupt_flag,
             session_id=self._resolve_effective_session_id(session_id),
         )
+        if cache_key is not None:
+            await cache_set(cache_key, result)
         self._record_cache_stats(result, prompt_text=prompt_text, session_id=session_id)
         return result
 
@@ -224,6 +294,21 @@ class LLMServiceClient:
         active_options = self._normalize_generation_options(options)
         prompt_text_holder: dict[str, str] = {}
 
+        # 消息工厂若依赖 client/model_info（参数 >= 2），不同模型可能产出不同消息，
+        # 无法在调用前稳定构造缓存键，故跳过内容缓存。
+        model_dependent_messages = False
+        try:
+            model_dependent_messages = len(inspect.signature(message_factory).parameters) >= 2
+        except (TypeError, ValueError):
+            model_dependent_messages = True
+
+        skip_cache, skip_reason = should_skip_response_cache(
+            tool_options=active_options.tool_options,
+            temperature=active_options.temperature,
+            interrupt_flag=active_options.interrupt_flag,
+            model_dependent_messages=model_dependent_messages,
+        )
+
         async def cache_stats_message_factory(client: BaseClient, model_info: Any = None) -> List[Message]:
             if len(inspect.signature(message_factory).parameters) >= 2:
                 message_result = message_factory(client, model_info)
@@ -240,6 +325,50 @@ class LLMServiceClient:
             )
             return messages
 
+        # 仅当消息工厂不依赖模型时，可在请求前物化消息并计算缓存键。
+        cache_key: str | None = None
+        if not skip_cache:
+            try:
+                materialize_result = message_factory(None)  # type: ignore[arg-type]
+                if inspect.isawaitable(materialize_result):
+                    messages = await materialize_result
+                else:
+                    messages = materialize_result
+                prompt_text = self._build_cache_stats_prompt_text(
+                    messages=messages,
+                    tool_options=active_options.tool_options,
+                    response_format=active_options.response_format,
+                )
+                prompt_text_holder["prompt_text"] = prompt_text
+                cache_key = self._build_content_cache_key(
+                    prompt_payload=prompt_text,
+                    model_name=active_options.model_name,
+                    temperature=active_options.temperature,
+                    max_tokens=active_options.max_tokens,
+                    response_format=active_options.response_format,
+                    tool_options=active_options.tool_options,
+                )
+                cached = await cache_get(cache_key)
+                if cached is not None:
+                    logger.debug(
+                        f"[LLMService] 内容缓存命中 task={self.task_name} request_type={self.request_type}"
+                    )
+                    self._record_cache_stats(cached, prompt_text=prompt_text, session_id=session_id)
+                    return cached
+            except Exception as exc:
+                # 物化失败时退化为不缓存，不阻断主流程。
+                cache_key = None
+                record_cache_skip()
+                logger.debug(
+                    f"[LLMService] 内容缓存预构建失败，跳过缓存: {exc}"
+                )
+        elif is_response_cache_enabled():
+            record_cache_skip()
+            logger.debug(
+                f"[LLMService] 内容缓存跳过 reason={skip_reason} "
+                f"task={self.task_name} request_type={self.request_type}"
+            )
+
         result = await self._orchestrator.generate_response_with_message_async(
             message_factory=cache_stats_message_factory,
             temperature=active_options.temperature,
@@ -251,6 +380,8 @@ class LLMServiceClient:
             interrupt_flag=active_options.interrupt_flag,
             session_id=self._resolve_effective_session_id(session_id),
         )
+        if cache_key is not None:
+            await cache_set(cache_key, result)
         self._record_cache_stats(result, prompt_text=prompt_text_holder.get("prompt_text"), session_id=session_id)
         return result
 
@@ -310,6 +441,34 @@ class LLMServiceClient:
             ensure_ascii=False,
             sort_keys=True,
         )
+
+        skip_cache, skip_reason = should_skip_response_cache(
+            temperature=active_options.temperature,
+            interrupt_flag=active_options.interrupt_flag,
+        )
+        cache_key: str | None = None
+        if not skip_cache:
+            cache_key = self._build_content_cache_key(
+                prompt_payload=prompt_text,
+                model_name=None,
+                temperature=active_options.temperature,
+                max_tokens=active_options.max_tokens,
+                extra={"kind": "image"},
+            )
+            cached = await cache_get(cache_key)
+            if cached is not None:
+                logger.debug(
+                    f"[LLMService] 内容缓存命中 task={self.task_name} request_type={self.request_type}"
+                )
+                self._record_cache_stats(cached, prompt_text=prompt_text, session_id=session_id)
+                return cached
+        elif is_response_cache_enabled():
+            record_cache_skip()
+            logger.debug(
+                f"[LLMService] 内容缓存跳过 reason={skip_reason} "
+                f"task={self.task_name} request_type={self.request_type}"
+            )
+
         result = await self._orchestrator.generate_response_for_image(
             prompt=prompt,
             image_base64=image_base64,
@@ -319,6 +478,8 @@ class LLMServiceClient:
             interrupt_flag=active_options.interrupt_flag,
             session_id=self._resolve_effective_session_id(session_id),
         )
+        if cache_key is not None:
+            await cache_set(cache_key, result)
         self._record_cache_stats(result, prompt_text=prompt_text, session_id=session_id)
         return result
 
