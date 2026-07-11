@@ -29,8 +29,10 @@ from src.plugin_runtime import (
 from src.plugin_runtime.local_sdk import build_pythonpath_with_local_sdk
 from src.plugin_runtime.protocol.codec import MsgPackCodec
 from src.plugin_runtime.protocol.envelope import (
+    BootstrapPluginPayload,
     Envelope,
     HealthPayload,
+    RegisterPluginPayload,
     RunnerReadyPayload,
     ShutdownPayload,
 )

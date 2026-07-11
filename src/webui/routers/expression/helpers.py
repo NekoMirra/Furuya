@@ -34,9 +34,14 @@ from .common import (
 )
 from .schemas import (
     ChatInfo,
+    ExpressionClusterMemberResponse,
+    ExpressionClusterSummaryResponse,
     ExpressionExportItem,
     ExpressionResponse,
     ExpressionReviewLogResponse,
+    LegacyExpressionGroupPreview,
+    LegacyExpressionImportPreviewResponse,
+    LegacyExpressionMatchOption,
 )
 
 def get_configured_platform_accounts() -> set[tuple[str, str]]:

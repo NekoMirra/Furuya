@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+import contextlib
 import time
 
 from src.common.logger import get_logger
@@ -18,6 +19,7 @@ from src.platform_io import (
 from src.platform_io.drivers import PluginPlatformDriver
 from src.platform_io.route_key_factory import RouteKeyFactory
 from src.plugin_runtime.protocol.envelope import (
+    Envelope,
     MessageGatewayStateUpdatePayload,
     MessageGatewayStateUpdateResultPayload,
     ReceiveExternalMessageResultPayload,

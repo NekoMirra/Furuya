@@ -75,6 +75,7 @@ from .formatters import (
 from .report import StatisticReportMixin
 from .service_proxy import (
     _resolve_statistics_report_path,
+    count_tool_records_since,
     fetch_message_count_by_chat_since,
     fetch_model_usage_since,
     fetch_online_time_since,
