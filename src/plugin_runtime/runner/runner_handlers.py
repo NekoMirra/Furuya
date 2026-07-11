@@ -13,6 +13,7 @@ from src.plugin_runtime.protocol.envelope import (
     ConfigUpdatedPayload,
     Envelope,
     HealthPayload,
+    RunnerReadyPayload,
     InspectPluginConfigPayload,
     InspectPluginConfigResultPayload,
     InvokePayload,
@@ -26,6 +27,7 @@ from src.plugin_runtime.protocol.envelope import (
     ValidatePluginConfigResultPayload,
 )
 from src.plugin_runtime.protocol.errors import ErrorCode
+from src.plugin_runtime.runner.rpc_client import RPCClient
 
 from .runner_types import PluginActivationStatus, _PLUGIN_ALLOWED_RAW_HOST_METHODS
 

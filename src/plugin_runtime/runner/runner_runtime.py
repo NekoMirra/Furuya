@@ -2,19 +2,29 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple, cast
 import asyncio
 import contextlib
 import inspect
 import json
 import logging as stdlib_logging
+import os
 import time
 
 from src.common.logger import get_console_handler, get_logger
 from src.plugin_runtime.protocol.envelope import Envelope
 from src.plugin_runtime.runner.log_handler import RunnerIPCLogHandler
+from src.plugin_runtime.runner.plugin_paths import PluginPaths, build_plugin_paths
 
-from .runner_types import InFlightRPC, _ContextAwarePlugin, _ConfigAwarePlugin, _RUNNER_DEBUG_FILE_PATH
+from .runner_types import (
+    InFlightRPC,
+    _ConfigAwarePlugin,
+    _ContextAwarePlugin,
+    _PLUGIN_ALLOWED_RAW_HOST_METHODS,
+    _PROJECT_ROOT,
+    _RUNNER_DEBUG_FILE_PATH,
+)
 
 logger = get_logger("plugin_runtime.runner.main")
 

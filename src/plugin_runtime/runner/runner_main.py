@@ -14,6 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple, cast
 import asyncio
+import json
 import contextlib
 import logging as stdlib_logging
 import os
@@ -51,6 +52,7 @@ from src.plugin_runtime.runner.runner_handlers import PluginRunnerHandlersMixin
 from src.plugin_runtime.runner.runner_lifecycle import PluginRunnerLifecycleMixin
 from src.plugin_runtime.runner.runner_runtime import PluginRunnerRuntimeMixin
 from src.plugin_runtime.runner.runner_types import (
+    InFlightRPC,
     PluginActivationStatus,
     _disable_runner_console_logging,
     _install_shutdown_signal_handlers,

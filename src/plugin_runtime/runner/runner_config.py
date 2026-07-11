@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple, cast
 
 import tomllib
@@ -11,10 +12,13 @@ import tomlkit
 
 from src.common.logger import get_logger
 from src.config.config_utils import compare_versions
+from src.plugin_runtime.protocol.envelope import InspectPluginConfigResultPayload
+from src.plugin_runtime.runner.plugin_loader import PluginCandidate, PluginMeta
 
 from .runner_types import (
     PluginConfigNormalizationResult,
     PluginConfigVersionError,
+    _ConfigAwarePlugin,
     _deep_copy_plugin_config_mapping,
     _deep_copy_plugin_config_value,
     _is_plugin_config_value_type_compatible,
@@ -185,7 +189,7 @@ class PluginRunnerConfigMixin:
             if key in target:
                 target_value = target[key]
                 if isinstance(value, dict) and isinstance(target_value, dict):
-                    PluginRunner._merge_plugin_config_document(target_value, value)
+                    PluginRunnerConfigMixin._merge_plugin_config_document(target_value, value)
                 else:
                     try:
                         target[key] = tomlkit.item(value)
@@ -218,7 +222,7 @@ class PluginRunnerConfigMixin:
         for key, existing_value in existing_config.items():
             if key not in latest_config:
                 return True
-            if PluginRunner._has_extra_config_keys(existing_value, latest_config[key]):
+            if PluginRunnerConfigMixin._has_extra_config_keys(existing_value, latest_config[key]):
                 return True
         return False
 
@@ -265,8 +269,8 @@ class PluginRunnerConfigMixin:
                 with config_path.open("r", encoding="utf-8") as handle:
                     existing_document = tomlkit.load(handle)
                 existing_config = existing_document.unwrap()
-                if not PluginRunner._has_extra_config_keys(existing_config, config_data):
-                    PluginRunner._merge_plugin_config_document(existing_document, config_data)
+                if not PluginRunnerConfigMixin._has_extra_config_keys(existing_config, config_data):
+                    PluginRunnerConfigMixin._merge_plugin_config_document(existing_document, config_data)
                     with config_path.open("w", encoding="utf-8") as handle:
                         handle.write(tomlkit.dumps(existing_document))
                     return

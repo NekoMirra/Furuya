@@ -6,14 +6,21 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Protocol, Set, Tuple, cast
+from typing import Any, Callable, Dict, List, Optional, Protocol, Set, Tuple, cast
 
+import asyncio
 import copy
+import logging as stdlib_logging
+import signal
+import sys
 import tomllib
 
 import tomlkit
 
+from src.common.logger import get_console_handler, get_logger
 from src.config.config_utils import compare_versions
+
+logger = get_logger("plugin_runtime.runner.main")
 
 _PLUGIN_ALLOWED_RAW_HOST_METHODS = frozenset(
     {
